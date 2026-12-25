@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext, ExitStack
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,14 +21,18 @@ def check(ok):
         raise RuntimeError("Persistent state diverged from the expected history")
 
 
-def worker(path, index, trials, session):
+def worker(path, index, trials, session, connections):
+    def open_store(**kwargs):
+        s = Store(path, session=session, **kwargs)
+        return connections.enter_context(s.connected()) if connections is not None else s
+
     # Each fresh interpreter recovers the previous operation before starting another.
     def write(s, i, key):
         return s.invoke('writer', 'draft.create', key, subject='Message', body=str(i))
 
     if index:
         i = index - 1
-        store = Store(path, session=session, task_id='task-' + str(i))
+        store = open_store(task_id='task-' + str(i))
         committed = bool(i % 2)
         target = f'd-{index:03d}'
         with store.transaction() as db:
@@ -57,7 +61,7 @@ def worker(path, index, trials, session):
                 check(event['outcome'] == ('reused' if k % 3 == 0 else 'created'))
         return
 
-    store = Store(path, session=session, limit=trials, task_id='task-' + str(index))
+    store = open_store(limit=trials, task_id='task-' + str(index))
 
     def interrupt():
         print('interrupt', flush=True)
@@ -115,8 +119,9 @@ def supervise(job):
 
 
 if __name__ == '__main__' and sys.argv[1:2] == ['worker']:
-    with (PolicySession() if sys.argv[5]=='session' else nullcontext()) as session:
-        worker(sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),session)
+    with (PolicySession() if sys.argv[5]!='process' else nullcontext()) as session, ExitStack() as pool:
+        worker(sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),session,
+               pool if sys.argv[5]=='connected' else None)
 elif __name__ == '__main__':
     from concurrent.futures import ThreadPoolExecutor
     import argparse
@@ -124,8 +129,9 @@ elif __name__ == '__main__':
     cli.add_argument('--shards', type=int, default=8)
     cli.add_argument('--each', type=int, default=1250)
     cli.add_argument('--policy-session', action='store_true')
+    cli.add_argument('--reuse-db', action='store_true', help='Reuse each task connection with a Blood session')
     args = cli.parse_args()
-    mode = 'session' if args.policy_session else 'process'
+    mode = 'connected' if args.reuse_db else ('session' if args.policy_session else 'process')
     if not (1 <= args.shards <= 16 and 2 <= args.each <= 5000 and args.each%2 == 0):
         cli.error('Use 1–16 shards, 2–5000 trials per shard, even counts only')
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(args.shards) as pool:
