@@ -173,3 +173,15 @@ In a second [replay with individual attempts](https://github.com/lestercrafton/l
 Codex [tested the office follow-up](https://github.com/lestercrafton/latchscribe/blob/main/string-review/FIELD.md#trying-the-follow-up-workflow) on the five holds from the solar replay. Simulated confirmations saved five notes and five draft calls in disposable databases. All ten retries returned the original IDs. All ten changed requests conflicted. We counted the saved records independently and saw zero model requests. A separate interrupted checklist test rolled back every related write.
 
 These were offline tests with staff choices simulated. No equipment, live tickets or customer communications were involved. The [public policy comparison](https://github.com/lestercrafton/latchscribe/tree/main/adapters) is reproducible with fictional inputs. Independent tests of other storage implementations are still needed.
+
+## 2026-12-25 · A lost reply with a fresh key
+
+At Ovanova’s request, Codex ran a local adaptation of [IdempotencyBench](https://github.com/gssanjana4/idempotencybench/tree/8d1c19c614f395e76749bdbb5cbb72f3f5175f28). When the caller changed keys, key-only protection could save a second draft. Across 4,800 episodes per mode, a trusted task ID and an exact content match reduced extra drafts from 1,320 to zero. The host now binds retries under a write lock. Blood checks for inconsistent or ambiguous receipt evidence before issuing a permit.
+
+Both modes left 80 two-step tasks incomplete when the caller stopped after the first reply disappeared. In a [separate exercise](https://github.com/lestercrafton/latchscribe/tree/main/bench/retries), specifying both draft steps up front let the host finish all 80 plans with no extra drafts. These runs used disposable stores and no external services.
+
+## 2026-12-25 · The cost of the JavaScript and WebAssembly boundary
+
+We also ran a [Node port of 22 public authorization cases](https://github.com/lestercrafton/latchscribe/tree/main/bench/authz). We kept the Blood rule fixed and changed how requests crossed the boundary. The typed adapter handled 8.9 times as many requests per second as the JSON adapter. Direct JavaScript was fastest. Casbin and Cedar provide configurable rules. These measurements cover the local adapters on one Mac and exclude the draft store, network and model calls.
+
+[Explore the data and challenge either result](https://latchscribe.com/benchmark/retries/). We welcome counterexamples and measurements from other machines, especially when the order changes.

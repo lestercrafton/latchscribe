@@ -75,3 +75,8 @@ public/.well-known/mcp/
 /supply/choice/choice
 !public/compare/offers.json
 !supply/recount-example.json
+
+# Derived from the checked-in benchmark evidence at site build time.
+/public/benchmark/retries/data.json
+/public/benchmark/retries/runs.csv
+/public/benchmark/retries/results.csv

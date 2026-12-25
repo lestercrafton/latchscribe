@@ -1,0 +1,4 @@
+/policy.wasm
+/node_modules/
+!/package.json
+!/package-lock.json

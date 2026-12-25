@@ -2,6 +2,8 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
+[Retry and policy comparison](https://latchscribe.com/benchmark/retries/) · [Reproduce the draft results](bench/retries/README.md) · [Compare Blood, Casbin and Cedar](bench/authz/README.md) · [Challenge the results](https://github.com/lestercrafton/latchscribe/discussions/4)
+
 [Useful work per kWh](https://latchscribe.com/workrate/) · [Replay the scorecard](promises/workrate/README.md)
 
 [Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md) · [Compare the energy used](https://latchscribe.com/escrow/power/)
@@ -68,6 +70,25 @@ python3 latch.py replay run-42.json
 
 `drill` uses a seed to order ten simulated operations, including two requests competing for the last unit, a conflicting retry, an unauthorized read and an approved deletion. Reuse the seed with the same Python version and code to reproduce that application-level order. The separate concurrent tests exercise real SQLite contention.
 
+## Recover a draft when the agent changes keys
+
+For an agent that may generate a fresh key on each attempt, let the trusted workflow host assign a **task ID** before the first write. Persist it across retries and restarts. A new task ID marks an intentional repeat. With the local policy built, try three commands against a new database.
+
+```sh
+db="$(mktemp -d)/review.db"
+printf 'Visit\nMeet Tuesday?\n' | python3 latch.py --db "$db" create attempt-1 --task-id visit-17
+printf 'Visit\nMeet Tuesday?\n' | python3 latch.py --db "$db" create attempt-2 --task-id visit-17
+printf 'Visit\nMeet Tuesday?\n' | python3 latch.py --db "$db" create attempt-3 --task-id visit-18
+```
+
+The first two calls return `d-001`. The third creates `d-002`. The host binds each accepted attempt key to the receipt for the exact subject and body within that task, role and database. A bound key with changed content conflicts. A new key **and** different text create a distinct draft if authorized. Even changing whitespace counts. Use separate task IDs for two intentional copies of identical text. A deleted draft stays deleted on retry.
+
+Task IDs use the operation key format, up to 64 characters. Keep them opaque. The private database retains the task and attempt IDs. Exported replay traces show equality of canonical receipt IDs and omit the underlying IDs. Replay verifies the decisions after the host resolves keys. It cannot prove the host chose the right task. Keep retries in the same mode. Reusing a bound key across modes is rejected. A fresh key after losing the task ID has no link back to the old receipt.
+
+The Blood policy checks scoped receipt evidence before allowing a new write. For an ordered list of drafts authorized in advance, a trusted host can use [Store.create_plan](bench/retries/README.md#recover-only-steps-specified-in-advance) to retry a lost reply and check the saved draft before continuing. Each step commits separately.
+
+See [local MCP launch options](MCP.md#keep-a-task-id-across-retries), [retry measurements](bench/retries/README.md) and the [separate authorization comparison](bench/authz/README.md).
+
 ## Use it for drafts
 
 [The desktop review desk](DESK.md) lets an operator compose, inspect, copy, request deletion and approve a specific deletion. It uses Tk. On a Mac, build first and then double-click **Open LatchScribe.command**. You can also run `python3 -I desk.py`.
@@ -95,7 +116,7 @@ To test deletion on that disposable database, run `python3 latch.py --db "$db" r
 | Researcher | No | No | No | No | No |
 
 * Blood's manifest allows only standard I/O. Its linear permit is consumed once to issue an allow decision. The trusted host sets the role, scope, cost, budget, approval and receipt flags. Never expose the raw policy executable as the agent interface.
-* An agent retries with the same operation key and identical text. A committed create or pending deletion binds the role and key to that request. Changed content or a changed action conflicts. Keys are scoped by role and database. Use opaque, unique values. Multiple writers sharing a database share the same role, drafts and keys.
+* Without a task ID, an agent retries with the same operation key and identical text. A committed create or pending deletion binds the role and key to that request. Changed content or a changed action conflicts. Keys are scoped by role and database. Use opaque, unique values. Multiple writers sharing a database share the same role, drafts and keys.
 * The limit counts lifetime draft creations. Deletion does not refund units. Identifiers are never reused. Retrying a deleted creation returns the historical ID without recreating it. An approval binds one pending request to one draft and is consumed in the deletion transaction.
 * The CLI and MCP default to three units on a new database. The desk starts a new database at 25. Existing limits do not change. Use a new database for a fresh budget.
 

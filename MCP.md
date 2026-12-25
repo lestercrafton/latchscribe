@@ -74,6 +74,18 @@ Expect `allow`, then `deduplicate` on a new database. Both attempts refer to the
 
 Request deletion with `draft_delete` and `{"key":"remove-1","target":"d-001"}`. A pending decision means the draft remains. Only the operator can approve outside MCP. A reviewer can inspect recent decisions with `audit_read` and `{}`. Invalid input, unavailable tools and throttled requests stop at the bridge before the store sees them.
 
+## Keep a task ID across retries
+
+When a trusted launcher knows the workflow identity, use one local writer process per task and keep that ID when restarting the process.
+
+```sh
+python3 -I mcp_stdio.py --db /private/directory/drafts.sqlite3 --agent writer --task-id visit-17
+```
+
+The host supplies the ID at launch. Tool callers cannot change it through arguments or metadata. A second `draft_create` with the same subject and body can recover the original ID even with a fresh key. Using an already bound attempt key for different text still conflicts. Use a different task ID for an intentional second copy. Never configure one permanent task ID for unrelated work. A fresh key and any change to the text represent a different action.
+
+The flag applies to creation. Delete requests retain their separate key and operator approval requirements. Keep the original mode and task ID across restarts. A caller without task context should continue to supply its original key and exact text on every retry. The hosted simulator has no draft store.
+
 ## Protocol
 
 This small server handles the [MCP handshake](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), ping and [tool discovery and calls](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) over [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). It negotiates 2025-11-25, 2025-06-18 and 2025-03-26. Each message is one UTF-8 JSON line, up to 1 MiB including its newline. Each process accepts 120 tool calls per rolling minute. Results contain JSON text for store decisions. Denials and pending approvals set `isError` to true. Use the original key and identical arguments if a reply is lost.

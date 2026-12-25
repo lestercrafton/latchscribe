@@ -75,15 +75,44 @@ priv fn decide(r: Request) -> Verdict {
     } catch { v => v }
 }
 
-// Derived decoding checks required fields and types. Counting fields also
-// rejects extras and repeated keys, even when the duplicate values agree.
-priv fn evaluate(bytes: [u8]) -> Verdict fails { std.json.Bad } {
-    let cursor = std.json.Cursor.new(bytes)
+// For scoped creates, independently check the task index against the receipt
+// read under the host's transaction. Only facts cross this boundary, never IDs.
+@derive(std.Json)
+priv struct ScopedCreate {
+    request: Request
+    bound: bool
+    matches: u64
+}
+
+priv fn scoped(s: ScopedCreate) -> Verdict {
+    if s.request.action != "draft.create" || s.request.approved {
+        return deny("invalid_request")
+    }
+    // Preserve access and collision denials. A missing or ambiguous receipt
+    // must never let a previously bound attempt acquire a fresh permit.
+    if s.request.conflict { return decide(s.request) }
+    if s.matches > 1 || (s.bound && s.matches == 0) || s.request.duplicate != (s.matches == 1) {
+        return deny("receipt_mismatch")
+    }
+    decide(s.request)
+}
+
+// Count fields at each level in addition to checking the derived types.
+priv fn fields(obj: std.json.Cursor) -> u64 fails { std.json.Bad } {
+    let cursor = obj
     let count: u64 = 0
     while cursor.next_field()?.is_some() { count += 1 }
+    count
+}
+
+priv fn evaluate(bytes: [u8]) -> Verdict fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(bytes)
+    let count = fields(cursor)?
+    if count == 3 && fields(cursor.field("request")?)? == 9 {
+        return scoped(std.json.decode_bytes<ScopedCreate>(bytes)?)
+    }
     if count != 9 { return deny("invalid_request") }
-    let request = std.json.decode_bytes<Request>(bytes)?
-    decide(request)
+    decide(std.json.decode_bytes<Request>(bytes)?)
 }
 
 priv const MAX_INPUT: u64 = 4096

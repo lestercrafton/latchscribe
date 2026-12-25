@@ -137,3 +137,40 @@ test "invalid input fails closed" {
     while padded.len() <= MAX_INPUT { padded.push("                ") }
     assert std.json.decode<Verdict>(respond(padded))?.decision == "deny"
 }
+
+test "a task binding without one matching receipt can never spend twice" {
+    let s = ScopedCreate { request: sample(), bound: false, matches: 0 }
+    assert scoped(s).decision == "allow"
+    s.bound = true
+    assert scoped(s).reason == "receipt_mismatch"
+    s.matches = 1
+    assert scoped(s).reason == "receipt_mismatch"
+    s.request.duplicate = true
+    assert scoped(s).decision == "deduplicate"
+    s.bound = false
+    assert scoped(s).decision == "deduplicate"
+    s.matches = 2
+    assert scoped(s).reason == "receipt_mismatch"
+    s.request.conflict = true
+    assert scoped(s).reason == "idempotency_conflict"
+    s.request.action = "draft.delete"
+    assert scoped(s).reason == "invalid_request"
+}
+
+test "property: a previously indexed creation never gets a second permit" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let s = ScopedCreate { request: sample(), bound: t.bool(), matches: t.pick(4) }
+    s.request.conflict = t.bool()
+    s.request.duplicate = t.bool()
+    assert (!s.bound && s.matches == 0) || scoped(s).decision != "allow"
+}
+
+test "the scoped envelope rejects extra fields inside and outside the request" {
+    let s = ScopedCreate { request: sample(), bound: false, matches: 0 }
+    let text = std.json.encode(s)
+    assert std.json.decode<Verdict>(respond(text))?.decision == "allow"
+    let nested = text.replace("\"units\":1", "\"units\":1,\"other\":0")
+    let outer = text.replace("\"matches\":0", "\"matches\":0,\"matches\":1")
+    assert std.json.decode<Verdict>(respond(nested))?.reason == "invalid_request"
+    assert std.json.decode<Verdict>(respond(outer))?.reason == "invalid_request"
+}

@@ -26,6 +26,12 @@ CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), cap INTE
 CREATE TABLE IF NOT EXISTS drafts(id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS receipts(actor TEXT, op TEXT, digest TEXT NOT NULL, target TEXT NOT NULL,
   state TEXT CHECK(state IN ('pending','applied')), PRIMARY KEY(actor,op));
+CREATE TABLE IF NOT EXISTS task_plans(task TEXT PRIMARY KEY, digest TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS task_attempts(
+  actor TEXT NOT NULL, task TEXT NOT NULL, attempt TEXT NOT NULL, digest TEXT NOT NULL,
+  op TEXT NOT NULL, PRIMARY KEY(actor,task,attempt));
+CREATE INDEX IF NOT EXISTS task_attempt ON task_attempts(actor,attempt);
+CREATE INDEX IF NOT EXISTS task_intent ON task_attempts(actor,task,digest);
 CREATE TABLE IF NOT EXISTS journal(seq INTEGER PRIMARY KEY, event TEXT NOT NULL, digest TEXT NOT NULL);
 """
 
@@ -34,13 +40,14 @@ def pack(v):
     return json.dumps(v, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
 
 
-def policy(agent, action, spent, limit, approved, duplicate, conflict):
+def policy(agent, action, spent, limit, approved, duplicate, conflict, *, evidence=None):
     """No draft text, database handle, credentials or keys cross the Blood boundary."""
     request = dict(agent=agent, action=action, scope="audit" if action == "audit.read" else "drafts",
                    spent=spent, limit=limit, units=int(action == "draft.create"),
                    approved=approved, duplicate=duplicate, conflict=conflict)
+    wire = request if evidence is None else dict(request=request, **evidence)
     try:
-        proc = subprocess.run([str(BINARY)], input=pack(request).encode(), capture_output=True,
+        proc = subprocess.run([str(BINARY)], input=pack(wire).encode(), capture_output=True,
                               check=True, env={}, timeout=5, cwd=BINARY.parent)
         reply = json.loads(proc.stdout, object_pairs_hook=unique)
         if (not isinstance(reply, dict) or set(reply) != {"decision", "reason"}
@@ -80,7 +87,11 @@ def history(db, count=100):
 class Store:
     """Trusted host. The role and operator approval come from separate entry points."""
 
-    def __init__(self, path, limit=None):
+    def __init__(self, path, limit=None, *, task_id=None):
+        # Only the host sets this scope. Never read it from a tool argument.
+        if task_id is not None and (not isinstance(task_id, str) or not KEY.fullmatch(task_id)):
+            raise ValueError("Expected an opaque task ID in the operation key format")
+        self.task_id = task_id
         self.path = Path(path).absolute()
         if limit is not None and (type(limit) is not int or not 0 <= limit <= MAX_LIMIT):
             raise ValueError("Invalid draft limit")
@@ -128,11 +139,87 @@ class Store:
         """Trusted operator only. Approval and deletion are a single transaction."""
         return self._apply("writer", "draft.delete", key, target, "", "", operator=True)
 
+    def create_plan(self, steps):
+        """Trusted host only. Recover a bounded, predeclared list of local drafts.
+
+        Each step commits separately. Rerun the exact plan in the same scope
+        after interruption. No draft text is stored in the plan index.
+        """
+        if self.task_id is None or not isinstance(steps, list) or not 1 <= len(steps) <= 32:
+            raise ValueError("A task ID and 1 to 32 draft steps are required")
+        plan = []
+        for step in steps:
+            if not isinstance(step, dict) or set(step) != {"key", "subject", "body"}:
+                raise ValueError("Expected a draft key, subject and body")
+            key, subject, body = step["key"], step["subject"], step["body"]
+            validate("writer", "draft.create", key, "", subject, body)
+            plan.append((key, subject, body))
+        texts = [(s, b) for _, s, b in plan]
+        if len(set(texts)) != len(plan) or len({k for k, _, _ in plan}) != len(plan):
+            raise ValueError("Use distinct steps and keys. Put intentional copies in separate tasks.")
+        fingerprint = hashlib.sha256(pack(texts).encode()).hexdigest()
+        with self.transaction() as db:
+            db.execute("INSERT INTO task_plans VALUES(?,?) ON CONFLICT(task) DO NOTHING",
+                       (self.task_id, fingerprint))
+            saved, = db.execute("SELECT digest FROM task_plans WHERE task=?", (self.task_id,)).fetchone()
+            if saved != fingerprint:
+                raise ValueError("The ordered task plan changed")
+        ids = []
+        for key, subject, body in plan:
+            args = ("writer", "draft.create", key, "", subject, body)
+            try:
+                result = self.invoke(*args)
+            except TimeoutError:
+                # Retry only this exact authorized operation, once. The
+                # original transaction may already have spent its unit.
+                result = self.invoke(*args)
+            if result["outcome"] not in ("created", "reused"):
+                raise RuntimeError("Draft plan stopped at step " + str(len(ids) + 1) + ": " + result["reason"])
+            with self.transaction() as db:
+                row = db.execute("SELECT subject,body FROM drafts WHERE id=?", (result["target"],)).fetchone()
+            if row != (subject, body):
+                raise RuntimeError("Draft plan stopped because the saved result is missing or changed")
+            ids.append(result["target"])
+        return ids
+
+    def _receipt_key(self, db, agent, action, attempt, digest):
+        """Resolve a scoped create under the same write lock as its receipt.
+
+        A bound attempt wins over a content match, so changing a retry's
+        payload cannot claim another receipt. Internal IDs are outside KEY.
+        """
+        scope = (agent, self.task_id)
+        if self.task_id is not None:
+            bound = db.execute("SELECT op FROM task_attempts WHERE actor=? AND task=? AND attempt=?",
+                               (*scope, attempt)).fetchone()
+            if bound:
+                return bound[0]
+        if self.task_id is None or action != "draft.create":
+            if action in ("draft.create", "draft.delete") and db.execute(
+                    "SELECT 1 FROM task_attempts WHERE actor=? AND attempt=? LIMIT 1",
+                    (agent, attempt)).fetchone():
+                raise ValueError("This key belongs to a task. Retry in the original task scope.")
+            return attempt
+        # A previous unscoped receipt, including an approved deletion, owns
+        # its key. Never turn it into a new grant or guess a scope transition.
+        legacy = db.execute("SELECT digest FROM receipts WHERE actor=? AND op=?",
+                            (agent, attempt)).fetchone()
+        if legacy:
+            if legacy[0] == digest:
+                raise ValueError("This key belongs to an unscoped draft. Retry without a task ID.")
+            return attempt  # Blood will reject the conflicting payload.
+        prior = db.execute("SELECT op FROM task_attempts WHERE actor=? AND task=? AND digest=? LIMIT 1",
+                           (*scope, digest)).fetchone()
+        return prior[0] if prior else "task:" + uuid.uuid4().hex
+
     def _apply(self, agent, action, key, target, subject, body, *, operator=False, lose_reply=False):
         validate(agent, action, key, target, subject, body)
         digest = hashlib.sha256(pack([agent, action, target, subject, body]).encode()).hexdigest()
         data = {}
+        attempt = key
         with self.transaction() as db:
+            if not operator:
+                key = self._receipt_key(db, agent, action, attempt, digest)
             limit, spent = db.execute("SELECT cap,spent FROM settings").fetchone()
             rec = db.execute("SELECT digest,target,state FROM receipts WHERE actor=? AND op=?",
                              (agent, key)).fetchone()
@@ -140,7 +227,20 @@ class Store:
             duplicate = rec is not None and not conflict and rec[2] == "applied"
             if operator and (not rec or conflict or rec[1] != target or rec[2] != "pending"):
                 raise ValueError("No matching pending request. Reload before approving.")
-            event = policy(agent, action, spent, limit, operator, duplicate, conflict)
+            evidence = None
+            if self.task_id is not None and action == "draft.create":
+                # Independent checks on both indexes under the same write lock.
+                bound = db.execute("SELECT 1 FROM task_attempts WHERE actor=? AND task=? AND attempt=?",
+                                   (agent, self.task_id, attempt)).fetchone() is not None
+                matches, = db.execute("""SELECT count(*) FROM (
+                    SELECT DISTINCT op FROM task_attempts WHERE actor=? AND task=? AND digest=? LIMIT 2
+                    )""", (agent, self.task_id, digest)).fetchone()
+                evidence = dict(bound=bound, matches=matches)
+            event = policy(agent, action, spent, limit, operator, duplicate, conflict, evidence=evidence)
+            if evidence is not None and event["reason"] in ("receipt_mismatch", "invalid_request"):
+                # An inconsistent store or an older policy build must not
+                # produce a new effect or an apparently replayable event.
+                raise RuntimeError("Check task receipts and the scoped policy build")
             decision = event["decision"]
             seq = db.execute("SELECT coalesce(max(seq),0)+1 FROM journal").fetchone()[0]
             if decision == "deny":
@@ -178,11 +278,17 @@ class Store:
                     raise RuntimeError("No handler for this action")
             else:
                 raise RuntimeError("Inconsistent policy verdict")
+            if (self.task_id is not None and action == "draft.create"
+                    and outcome in ("created", "response_lost", "reused")):
+                db.execute("""INSERT INTO task_attempts(actor,task,attempt,digest,op) VALUES(?,?,?,?,?)
+                              ON CONFLICT(actor,task,attempt) DO NOTHING""",
+                           (agent, self.task_id, attempt, digest, key))
+            # Replay uses the canonical receipt, independent of the transport key.
             event.update(seq=seq, key=key, target=target, outcome=outcome)
             db.execute("INSERT INTO journal VALUES(?,?,?)", (seq, pack(event), digest))
         if outcome == "response_lost":
             raise TimeoutError("Simulated lost acknowledgement after commit")
-        return {**event, **data}
+        return {**event, "key": attempt, **data}
 
     def trace(self):
         """Replace identifiers and private-content digests with per-file equality labels."""
@@ -361,6 +467,7 @@ def main():
     commands.add_parser("export").add_argument("path", type=Path)
     create = commands.add_parser("create", help="Read subject from line 1 and body from remaining stdin")
     create.add_argument("key")
+    create.add_argument("--task-id", help="Trusted task ID. Same task and exact text reuse a receipt.")
     commands.add_parser("read").add_argument("target")
     for verb in ("request-delete", "approve-delete"):
         sub = commands.add_parser(verb)
@@ -385,7 +492,7 @@ def main():
             cli.error("Pass --db PATH before this command")
         if args.cmd not in ("init", "create") and not args.db.is_file():
             cli.error("Choose an existing database")
-        store = Store(args.db, getattr(args, "limit", None))
+        store = Store(args.db, getattr(args, "limit", None), task_id=getattr(args, "task_id", None))
         if args.cmd == "create":
             subject, _, body = sys.stdin.read(20164).partition("\n")
             result = store.invoke("writer", "draft.create", args.key, subject=subject, body=body)
