@@ -120,3 +120,9 @@ Share a minimal synthetic reproduction in [discussion #4](https://github.com/les
 **Keep raw samples private.** They can contain provider-returned fields, handles, IDs and operation tags. Remove credentials, real identifiers, internal URLs, local paths, private logs and customer data. Report security concerns through the [private reporting process](../SECURITY.md).
 
 The fixture runs one writer per ledger. It simulates interruptions by replacing a guard over the same live database. A pass establishes behavior only for the tested cases. It gives no guarantee about multi-host races, durable crash recovery, real billing or arbitrary MCP servers.
+
+## Comparing implementations
+
+After building the gate, run `python3 -I -B bench/compare.py` in the offline environment above. The script generates 100,000 rows, checks decisions in order and records six timed runs each with alternating order. It includes a Python buffered-output control so that per-line flushing does not explain the whole comparison. The buffered control assumes the generated bounded, newline-terminated rows. For the actual service, keep per-line replies enabled. Read [measured data](https://latchscribe.com/benchmark/comparison.json) and [limitations](../WORKLOG.md).
+
+The short Python policy is straightforward to read. The Blood gate needs more explicit code for typed requests, failure paths, permit consumption and input framing. Only the Blood version checks the two demonstrated resource mistakes during compilation. The reference code measures neither long-term maintenance time nor security against a hostile host.

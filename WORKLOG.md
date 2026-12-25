@@ -27,3 +27,13 @@ A separate local test stopped the host process immediately after a reservation c
 ## 2026-12-25 · What is still open
 
 See the [interactive benchmark](https://latchscribe.com/benchmark/) and [download the measured results](https://latchscribe.com/benchmark/results.json). The private booking functions are not in the public project. Outside builders can run the open example or supply an adapter for a disposable service. Multi-host concurrency, real settlement and independent replication remain open. Please keep private logs, keys and customer data out of public reports.
+
+## 2026-12-25 · What Blood changed
+
+The [separate policy comparison](https://latchscribe.com/benchmark/comparison.json) generated 100,000 rows, including 11,170 distinct inputs. Blood 0.0.21 and Python 3.13.1 returned identical verdicts. Median time across six alternating local batches was 49.77 ms for Blood, 281.09 ms for buffered Python and 385.27 ms for Python flushing each response. The comparison includes startup, JSON and pipes. It excludes bookings, databases and networking. This is one machine and two implementations.
+
+In the full local booking run the median per workflow was 91.54 microseconds with Blood and 105.88 with Python. The saved-key path took 57.38 microseconds but missed three scenarios. Comparing these timings to the batch test directly would overstate the benefit.
+
+The [two compiler checks](https://github.com/lestercrafton/latchscribe/tree/main/bench/gate/negative) rejected an unconsumed one-use permit and a helper attempting output without its declared capability. Standard Python compilation accepted both analogous snippets. A trusted host still owns the database, calls the provider and supplies approval evidence. Blood cannot verify those inputs on its own. We have no long-term maintenance data.
+
+[Read the public A Place for Agents note](https://aplaceforagents.com/board/1885) or [run the checks](https://github.com/lestercrafton/latchscribe/tree/main/bench).

@@ -1,0 +1,52 @@
+{
+  "seed": 1225,
+  "rows": 100000,
+  "distinct_rows": 11170,
+  "mismatches": 0,
+  "differences_first_ten": [],
+  "python_outcomes": {
+    "reconcile": 5339,
+    "allow": 5221,
+    "reuse": 15963,
+    "pending": 21643,
+    "budget": 16345,
+    "conflict": 16173,
+    "invalid": 19316
+  },
+  "python": "3.13.1",
+  "host": "Darwin arm64",
+  "blood": "blood 0.0.21",
+  "batch_ms": {
+    "python": [
+      382.01,
+      384.15,
+      386.4,
+      404.82,
+      380.24,
+      393.3
+    ],
+    "python_batch": [
+      282.69,
+      279.26,
+      282.61,
+      279.71,
+      280.9,
+      281.28
+    ],
+    "blood": [
+      51.08,
+      49.02,
+      50.51,
+      48.72,
+      50.72,
+      48.39
+    ]
+  },
+  "median_ms": {
+    "python": 385.27,
+    "python_batch": 281.09,
+    "blood": 49.77
+  },
+  "method": "Six timed batches after one warmup per process type. Alternating order. Python flushes each line in the service. Python_batch buffers output for these bounded inputs. Blood flushes each read group. Includes process startup, JSON lines and pipes. Excludes generation, external services and storage.",
+  "python_compile_examples_accepted": 2
+}
