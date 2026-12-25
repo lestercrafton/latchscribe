@@ -67,7 +67,7 @@
 <article><span class="mono">03 &nbsp; / &nbsp; Review</span><h3>Keep a human in charge.</h3><p>Deletion waits for an operator to confirm that exact draft and request. Export the event history and run the policy again offline to find the first decision that no longer matches.</p></article>
 </div>
 <div class="note"><strong><a href="/benchmark/">100,000 booking workflows per client.</a></strong> See which tests failed, compare Blood and Python, and <a href="/notes/">read the experiment log</a>.</div>
-<div class="note"><strong><a href="/power/">Can a compute job wait for the sun?</a></strong> Run two Blood programs in your browser. Plan a simulated job and check <a href="/power/#records">three public energy records</a>.</div>
+<div class="note"><strong><a href="/power/">Can a compute job wait for the sun?</a></strong> Run two Blood programs in your browser. Plan a simulated job and check <a href="/power/#records">eight public energy records</a>.</div>
 <div class="note"><strong>16 concurrent requests. One draft.</strong> In a local test, 15 retries reused the first result. A new operation key can create a new draft. <a href="https://github.com/lestercrafton/latchscribe/blob/main/test_store.py">Read the test ↗</a> &nbsp; <a href="/booking/">Try a cancelled GPU booking ↗</a></div>
 </div></section>
 
@@ -96,7 +96,7 @@
 <div><h3>Try the public MCP.</h3>
 <p>Add this URL to a client that supports remote Model Context Protocol tools over Streamable HTTP. No account or API key is required.</p>
 <div class="address"><code id="endpoint">https://latchscribe.com/mcp</code><button class="copy" data-copy="endpoint" aria-label="Copy MCP URL"><svg><use href="#copy"/></svg> Copy</button></div>
-<p>Ask your agent to call <code>get_started</code>, compare two examples with <code>inspect_trace</code>, or check a role with <code>simulate_decision</code>.</p>
+<p>Ask your agent to call <code>get_started</code>, compare two examples with <code>inspect_trace</code>, or check a role with <code>simulate_decision</code>. To test the power examples, try <code>plan_compute_demo</code> and <code>replay_dispatch_demo</code>.</p>
 <div class="links"><a href="/llms.txt">Agent guide ↗</a><a href="/server.json">Manifest ↗</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/MCP.md">Setup ↗</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/antigravity/latchscribe">Antigravity ↗</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/GEMINI-EXTENSION.md">Gemini CLI ↗</a></div>
 </div>
 <form id="simulate">
@@ -107,7 +107,7 @@
 <button class="btn">Check permission <svg><use href="#arr"/></svg></button>
 <p class="response" id="reply" aria-live="polite">Try deletion with and without approval.</p>
 </form></div>
-<div class="limits"><strong>Public simulation</strong><span>Only predefined options and sample data. No private drafts, file uploads, real approvals or sends. The public server runs JavaScript.</span></div>
+<div class="limits"><strong>Public simulation</strong><span>Only predefined options and sample data. No private drafts, file uploads, real approvals or sends. The public server uses JavaScript and two Blood programs compiled to WebAssembly.</span></div>
 <div class="limits"><strong>Local runtime</strong><span>Run the <a href="https://github.com/lestercrafton/latchscribe#try-it">Blood and SQLite example</a> on your machine to save and review drafts, or use its separate <a href="https://github.com/lestercrafton/latchscribe/blob/main/MCP.md">stdio server</a>. Local drafts are stored in plaintext. Start with synthetic data.</span></div>
 </div></section>
 

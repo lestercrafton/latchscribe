@@ -107,3 +107,43 @@ test "property: all late intervals follow the v3 eligibility cutoffs" (seed: u64
     let accepted = lag <= 15000 || (lag <= 70000 && lag < restore)
     assert (verify(b).verdict == "consistent") == accepted
 }
+
+test "historical AC-charge event retains its strict boundary" {
+    let r = HistoricalRefusal {
+        kind: "historical_refusal", mode: "ac_charge", status: "refused",
+        soc_pct: 28, event_above_pct: 30, event_below_pct: 90,
+        current_above_pct: 15, current_below_pct: 90,
+    }
+    assert historical_gate(r).reason == "below_historical_start_soc"
+    r.soc_pct = 30
+    assert historical_gate(r).verdict == "consistent"
+    r.soc_pct = 31
+    assert historical_gate(r).verdict == "indeterminate"
+    r.soc_pct = 28
+    r.event_above_pct = 15
+    assert historical_gate(r).verdict == "indeterminate"
+}
+
+test "recipe rounds the binary64 ratio after converting to kWh" {
+    assert ratio_ppm(300741, 400000) == 751852
+    assert ratio_ppm(2009321, 2000000) == 1004661
+    assert ratio_ppm(480223, 700000) == 686033
+}
+
+test "v2 clips overlapping charge intervals and excludes readings over 15 seconds late" {
+    let b = booking()
+    b.version = 2
+    b.mode = "ac_charge"
+    b.restore_ms = .None
+    b.samples.clear()
+    b.samples.push(Sample { from_ms: -100000, to_ms: 900000, battery_w: 1000 })
+    b.samples.push(Sample { from_ms: 600000, to_ms: 1215000, battery_w: 1000 })
+    b.candidate_count = 2
+    b.used = 2
+    assert verify(b).verdict == "consistent"
+    for s in mut b.samples { if s.to_ms > 1200000 { s.to_ms += 1 } }
+    b.delivered_ukwh = 250000
+    b.ratio_ppm = 750001
+    b.used = 1
+    assert verify(b).verdict == "consistent"
+}

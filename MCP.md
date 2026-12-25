@@ -9,6 +9,10 @@ For a remote client, use **https://latchscribe.com/mcp** with Streamable HTTP. T
 | `get_started` | `{}` | Return public setup links and a walkthrough |
 | `inspect_trace` | `{"scenario":"changed-key"}` | Find the difference at event two. Also try `baseline`, `approval`, `changed-content` and `late-retry`. |
 | `simulate_decision` | `{"role":"writer","action":"draft.delete","approved":false}` | Predict the result of a hypothetical request |
+| `plan_compute_demo` | `{"scene":"clouds","battery_wh":200}` | Check the synthetic morning with a limited energy allowance. Compare with `{}` and `{"scene":"booked"}`. |
+| `replay_dispatch_demo` | `{"record":"6-altered"}` | Compare the altered timestamp with `{"record":"6"}`, or choose any record ID as a string from `"1"` through `"8"`. |
+
+Both energy tools run the same Blood WebAssembly modules as [the page](https://latchscribe.com/power/). Only the bounded demonstration parameters listed in tools/list are accepted. The planner uses a simulated calendar. The arithmetic check reads a fixed public snapshot. No remote telemetry is fetched. The Gemini and Antigravity extensions retain their original three-tool allowlists.
 
 Example for clients that accept remote server URLs in their configuration
 

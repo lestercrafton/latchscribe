@@ -143,13 +143,14 @@ if (action==='record') {
 const review = new WebAssembly.Module(readFileSync(resolve(here, '../public/power/review.wasm')))
 assert.deepEqual(WebAssembly.Module.imports(review),WebAssembly.Module.imports(wasm))
 const inputs = JSON.parse(readFileSync(resolve(here, '../public/power/readings.json')))
-assert.deepEqual(Object.keys(inputs),['2','5','6'])
+assert.deepEqual(Object.keys(inputs),['1','2','3','4','5','6','7','8'])
 for (const [id, row] of Object.entries(inputs)) {
-  assert.deepEqual(row,JSON.parse(readFileSync(resolve(here,'../dispatch-review/fixtures/'+id+'.json'))))
+  assert.deepEqual(row,JSON.parse(readFileSync(resolve(here,'../dispatch-review/', ['2','5','6'].includes(id) ? 'fixtures' : 'additional',id+'.json'))))
   const report = runBlood(review,row)
   assert.equal(report.verdict,'consistent')
   assert.equal(report.signatures,'unverified')
-  if (id === '5') assert.equal(report.reason,'below_start_soc')
+  if (id === '1') assert.equal(report.reason,'below_historical_start_soc')
+  else if (id === '5') assert.equal(report.reason,'below_start_soc')
   else for(const k of ['delivered_ukwh','reserved_ukwh','used','ratio_ppm','status']) assert.equal(report.replay[k],row[k])
 }
 const changed = runBlood(review,{...inputs[6],restore_ms:1244325})

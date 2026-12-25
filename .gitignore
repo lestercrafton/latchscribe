@@ -36,3 +36,10 @@ public/.well-known/mcp/
 !dispatch-review/fixtures/2.json
 !dispatch-review/fixtures/5.json
 !dispatch-review/fixtures/6.json
+!dispatch-review/additional/1.json
+!dispatch-review/additional/3.json
+!dispatch-review/additional/4.json
+!dispatch-review/additional/7.json
+!dispatch-review/additional/8.json
+!compute-replay/checkpoints.json
+/compute-replay/replay

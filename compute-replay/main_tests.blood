@@ -1,0 +1,31 @@
+namespace replay
+
+priv fn sample() -> Fixture {
+    let zeros = std.enc.hex_32([0; 32])
+    let checkpoints = [zeros.clone() for _ in 0..COUNT]
+    Fixture { checkpoints, count: COUNT, end_sha256: zeros }
+}
+
+test "missing, duplicate and additional fields are rejected" {
+    let row = std.json.encode(sample())
+    let before = row[..row.len() - 1]
+    for input in ["{}", "$before,\"count\":21}", "$before,\"other\":0}"] {
+        assert evaluate(input)?.status == "invalid"
+    }
+}
+
+test "require correct count, sequence length and lowercase digest format" {
+    let f = sample()
+    assert well_formed(f)
+    f.count = 20
+    assert !well_formed(f)
+    f = sample()
+    f.checkpoints.clear()
+    assert !well_formed(f)
+    f = sample()
+    f.checkpoints[10] = "short"
+    assert !well_formed(f)
+    f = sample()
+    f.end_sha256 = f.end_sha256.replace("0", "G")
+    assert !well_formed(f)
+}

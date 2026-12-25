@@ -10,7 +10,7 @@ Include the affected component, commit or release, platform, expected boundary a
 
 LatchScribe is an experimental local reference implementation. Prefer the current `main` branch for reproducing reports. Use synthetic or low-risk data. [Blood v0.0.21](https://github.com/anomalyco/blood/blob/v0.0.21/.github/SECURITY.md) is pre-alpha.
 
-- **Public demo.** The web demo and `https://latchscribe.com/mcp` use synthetic fixtures. They have no connection to your local draft store. Keep private text and credentials off the public endpoint.
+- **Public demo.** The web demo and `https://latchscribe.com/mcp` use synthetic fixtures and saved, minimized public APFA observations. They have no connection to your local draft store. Keep private text and credentials off the public endpoint.
 - **Local tools.** A trusted operator starts one [stdio bridge](MCP.md) per role. Writers sharing a database share drafts and operation keys. A role grants access without identifying an individual user. An MCP client or model provider may see tool inputs and results.
 - **Trusted components.** Keep the interpreter, host, policy binary, CLI, [review desk](DESK.md), launch arguments and database outside an agent's control. Grant the agent only its intended tool interface. Anyone with control of the operator process or database can bypass policy. The host does not sandbox arbitrary code.
 - **Approvals and retries.** Only the operator can approve a pending deletion. A stored receipt protects retries of the same local operation. A linear permit applies to one decision in one process. A future external integration would need its own way to resolve uncertain results.

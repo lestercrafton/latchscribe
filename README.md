@@ -12,7 +12,7 @@ LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime.
 
 ## Power and compute
 
-[Plan a simulated job](https://latchscribe.com/power/) and [check three public APFA records](https://latchscribe.com/power/#records). Both Blood programs run in your browser. Read the [planner contract](power/README.md) and [dispatch arithmetic](dispatch-review/README.md). The planner has no booking or hardware connection.
+[Plan a simulated job](https://latchscribe.com/power/) and [check eight public APFA records](https://latchscribe.com/power/#records). Both Blood programs run in your browser. Read the [planner contract](power/README.md) and [dispatch arithmetic](dispatch-review/README.md). The planner has no booking or hardware connection. A separate [offline Blood replay](compute-replay/README.md) reproduced the 21 published checkpoints of the December 18 compute example.
 
 ## Reproduce the booking benchmark
 
@@ -24,7 +24,7 @@ The local comparison uses four clients and ten deliberately selected scenarios. 
 
 [Who can use it](https://latchscribe.com/#uses) · [Connect an agent](https://latchscribe.com/#connect) · [Gemini CLI](GEMINI-EXTENSION.md) · [Google Antigravity](antigravity/latchscribe/README.md) · [Contribute](CONTRIBUTING.md)
 
-Use **`https://latchscribe.com/mcp`** over Streamable HTTP. The hosted JavaScript simulation offers three read-only tools. Try `get_started`, `inspect_trace` and `simulate_decision`. Use only predefined synthetic examples. This server cannot access a local draft store or issue real approvals. [Server manifest](server.json) · [Agent guide](https://latchscribe.com/llms.txt)
+Use **`https://latchscribe.com/mcp`** over Streamable HTTP. The hosted demo offers five read-only tools. Try `get_started`, `inspect_trace`, `simulate_decision`, `plan_compute_demo` and `replay_dispatch_demo`. Use only the example inputs. Power tools run the same Blood WebAssembly modules as the website. This server cannot access a local draft store or issue real approvals. [Server manifest](server.json) · [Agent guide](https://latchscribe.com/llms.txt)
 
 ## A retry test for compute bookings
 

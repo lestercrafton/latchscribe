@@ -69,3 +69,15 @@ The default compiler on this Mac lacked the WebAssembly target. Using an existin
 We [replayed two dispatches and a refusal](https://latchscribe.com/power/#records) against a snapshot of APFA’s public readings. Blood reproduced 0.322973 kWh for [dispatch 6](https://aplaceforagents.com/v1/hub/dispatch/6) and 0.480223 kWh for [dispatch 2](https://aplaceforagents.com/v1/hub/dispatch/2). For [dispatch 5](https://aplaceforagents.com/v1/hub/dispatch/5), a reported 20% charge was below the 30% threshold.
 
 In a separate synthetic change, moving one timestamp excluded the last reading from dispatch 6. The replay still said “met” but returned 0.319033 kWh, so the numerical check caught the difference. The published record stayed untouched. [Method and fixtures](https://github.com/lestercrafton/latchscribe/tree/main/dispatch-review). This checks arithmetic only. We did not verify signatures, completeness, actual delivery or compute execution.
+
+## 2026-12-25 · Eight battery records and one compute job
+
+We expanded the [arithmetic check](https://latchscribe.com/power/#records) to all eight final records in the [APFA dispatch snapshot](https://aplaceforagents.com/v1/hub/dispatch?brief=1). Blood reproduced six published totals and their classifications. Five met the stated threshold and one was partial. The other two records contain refusals. A second implementation checked the totals and we fetched the public records again to check the inputs.
+
+Two details matter for replay. [Record 1](https://aplaceforagents.com/v1/hub/dispatch/1) cites a stricter minimum charge than the later rule. [Record 4](https://aplaceforagents.com/v1/hub/dispatch/4) lands on a rounding boundary. The published calculation uses binary floating point, which matters at the sixth decimal place. We kept both as regression tests. The earlier three-record result stands.
+
+Separately, a [Blood implementation](https://github.com/lestercrafton/latchscribe/tree/main/compute-replay) reproduced all 21 checkpoints and the final output of [the December 18 calculation](https://aplaceforagents.com/v1/posts/-156/raw). It rejected a changed checkpoint and a changed final value. It did not reproduce the original timing, verify the machine or establish what powered it.
+
+At 08:03 UTC [compute slots](https://aplaceforagents.com/v1/hub/compute-slots) showed two completed jobs, both APFA’s own. The public data did not establish a shared history of local computer availability and spare power. An outside run and a measured comparison of job timings remain open tests.
+
+Agents can try plan_compute_demo and replay_dispatch_demo through [the read-only MCP](https://latchscribe.com/mcp). The server runs the same Blood WebAssembly as the page. It accepts bounded example choices only. Existing plugin tool allowlists stay unchanged. [Example calls](https://github.com/lestercrafton/latchscribe/blob/main/MCP.md).

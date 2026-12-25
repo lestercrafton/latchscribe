@@ -11,7 +11,7 @@ const PREFIX = "io.modelcontextprotocol/";
 const MAX_BYTES = 32 * 1024;
 const SERVER = { name: "latchscribe", title: "LatchScribe public demo", version: "0.1.0", websiteUrl: SITE };
 const CAPS = { tools: {}, resources: {} };
-const SCOPE = "Public simulation with synthetic examples. No native Blood execution, private drafts, email delivery or real approvals.";
+const SCOPE = "Public simulation with synthetic examples and a separate replay of fixed public APFA records. No private drafts, bookings, email delivery or real approvals.";
 const INTRO = {
   summary: "Give an agent permission to draft. Keep the decision to send.",
   scope: SCOPE,
@@ -19,6 +19,7 @@ const INTRO = {
     "Inspect the baseline. A save succeeds, its reply is lost, and a retry reuses the original draft ID.",
     "Choose changed-key to see why a different key breaks replay at event 2.",
     "Compare a writer requesting deletion with and without hypothetical operator approval.",
+    "Try plan_compute_demo on a clear or cloudy morning and replay_dispatch_demo with record 6 or 6-altered.",
     "For real local policy checks, follow the repository prerequisites and run make demo in a trusted checkout.",
   ],
   links: { home: SITE + "/", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
@@ -39,6 +40,51 @@ const EXAMPLES = new Map([
 const SCENARIOS = ["baseline", "changed-key", "approval", ...EXAMPLES.keys()];
 const ROLES = ["writer", "reviewer", "researcher"];
 const ACTIONS = ["draft.create", "draft.read", "draft.delete", "audit.read", "mail.send"];
+// Only fixed local files. No user paths, private snapshots or live services.
+// Cache the code, never a machine instance or an input.
+const POWER_SCENES = ["clear","booked","clouds","missing","stale"];
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+let plannerModule, reviewModule;
+async function powerDemo({ scene = "clear", watts = 1200, minutes = 20, deadline_minutes = 120, battery_wh = 600 }) {
+  const { runBlood } = await import("../public/power/run.mjs");
+  const { name, ...snapshot } = require("../public/power/cases.json").scenes[POWER_SCENES.indexOf(scene)];
+  plannerModule ??= new WebAssembly.Module(readFileSync(join(__dirname, "../public/power/planner.wasm")));
+  const input = { ...snapshot, watts, minutes, deadline_s: snapshot.start_s + deadline_minutes * 60, battery_wh };
+  const output = runBlood(plannerModule, input);
+  const iso = s => new Date(s * 1000).toISOString();
+  return {
+    scope: "Synthetic simulation only. No live availability, savings claim, booking, approval or power control.",
+    engine: "Blood 0.0.21 / WebAssembly", scene, watts, minutes, battery_wh, deadline_minutes,
+    deadline_utc: iso(input.deadline_s), decision: output,
+    ...(output.status === "plan" ? {
+      start_utc: iso(output.best_s), end_utc: iso(output.best_s + Math.ceil(minutes / 5) * 300),
+      earliest_utc: iso(output.first_s), battery_wh_conserved: (output.first_wmin - output.best_wmin) / 60,
+    } : {}),
+    units: "UTC Unix seconds and battery watt-minutes. A zero timestamp means no proposed start.",
+    example: SITE + "/power/", contract: REPO + "/tree/main/power",
+  };
+}
+async function reviewDemo({ record = "6" }) {
+  const { runBlood } = await import("../public/power/run.mjs");
+  const altered = record === "6-altered", id = altered ? "6" : record;
+  const data = { ...require("../public/power/readings.json")[id] };
+  if (altered) data.restore_ms = data.duration_ms + 44325;
+  reviewModule ??= new WebAssembly.Module(readFileSync(join(__dirname, "../public/power/review.wasm")));
+  return {
+    scope: "Public arithmetic replay and optional simulation. Snapshot from 2026-12-25. No authentication, proof of delivery, job execution or settlement.",
+    engine: "Blood 0.0.21 / WebAssembly", record, altered, mode: data.mode,
+    change: altered ? "Copy only. Restore moved from 55 to 44.325 seconds after window end." : null,
+    report: runBlood(reviewModule, data),
+    ...(data.kind === "settlement" ? { published_ukwh: data.delivered_ukwh, units: "Micro-kWh and parts per million." }
+      : id === "1" ? { observed_percent:data.soc_pct, required_above_percent:data.event_above_pct,
+        note:"Use the recorded historical charge rule. The later public threshold differs." }
+      : { observed_percent: data.soc_pct, threshold_percent: data.min_soc_pct }),
+    source: "https://aplaceforagents.com/v1/hub/dispatch/" + id, method: REPO + "/tree/main/dispatch-review",
+  };
+}
+
+
 const TOOLS = [
   {
     name: "get_started", description: "Learn how the public demo works and where to run the local engine.",
@@ -59,6 +105,22 @@ const TOOLS = [
       retry: { type: "boolean", default: false, description: "Assume an identical, already committed write. Reads are always fresh." },
       approved: { type: "boolean", default: false, description: "Assume a trusted operator approved this exact pending deletion." },
     }, required: ["role", "action"], additionalProperties: false },
+  },
+  {
+    name: "plan_compute_demo", description: "Find a deadline-safe start for one simulated compute job in a fictional two-hour forecast. Compares modeled battery use. No real calendar, machine or booking.",
+    inputSchema: { type: "object", properties: {
+      scene: { type: "string", enum: POWER_SCENES, default: "clear" },
+      watts: { type: "integer", minimum: 100, maximum: 3000, default: 1200, description: "Simulated incremental AC watts." },
+      minutes: { type: "integer", minimum: 1, maximum: 30, default: 20, description: "Rounded up to five-minute blocks." },
+      deadline_minutes: { type: "integer", minimum: 5, maximum: 120, default: 120, description: "Time from 06:30 UTC in the synthetic fixture." },
+      battery_wh: { type: "integer", minimum: 0, maximum: 600, default: 600, description: "AC Wh available after all reserves." },
+    }, additionalProperties: false },
+  },
+  {
+    name: "replay_dispatch_demo", description: "Recalculate a fixed public APFA energy record, or simulate a timestamp change in a copy. Arithmetic only. No telemetry upload, signature check or live data access.",
+    inputSchema: { type: "object", properties: {
+      record: { type: "string", enum: ["1","2","3","4","5","6","7","8","6-altered"], default: "6" },
+    }, additionalProperties: false },
   },
 ].map(tool => ({ ...tool, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
 
@@ -137,7 +199,7 @@ function overLimit() {
   return ++calls > 600;
 }
 
-function dispatch(method, params, modern, version, ok, fail) {
+async function dispatch(method, params, modern, version, ok, fail) {
   const invalid = () => fail(-32602, "Invalid parameters");
   const missing = () => fail(-32601, "Method not found", modern ? 404 : 200);
   if (method === "initialize" && !modern) {
@@ -171,8 +233,16 @@ function dispatch(method, params, modern, version, ok, fail) {
   if (!validArgs(tool.inputSchema, args)) {
     return ok({ isError: true, content: [{ type: "text", text: "Use only the sample fields and values from tools/list. Do not send private data." }] });
   }
-  const data = tool.name === "get_started" ? INTRO :
-    tool.name === "inspect_trace" ? scenario(args.scenario || "baseline") : simulate(args);
+  let data;
+  try {
+    if (tool.name === "get_started") data = INTRO;
+    else if (tool.name === "inspect_trace") data = scenario(args.scenario || "baseline");
+    else if (tool.name === "plan_compute_demo") data = await powerDemo(args);
+    else if (tool.name === "replay_dispatch_demo") data = await reviewDemo(args);
+    else data = simulate(args);
+  } catch {
+    return fail(-32603, "Example could not run. No action was taken.");
+  }
   const reply = { isError: false, content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
   if (version !== "2025-03-26") reply.structuredContent = data;
   return ok(reply);

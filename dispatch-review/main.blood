@@ -1,6 +1,6 @@
 namespace review
 
-// Relative offsets only. v1 uses the sensor's interval end; v3 uses retrieval time.
+// Relative offsets only. v1 uses the sensor's interval end; v2/v3 use retrieval time.
 @derive(Copy, std.Json)
 priv struct Sample { from_ms: i64, to_ms: i64, battery_w: i64 }
 
@@ -28,6 +28,18 @@ priv struct Refusal {
     status: str
     soc_pct: u64
     min_soc_pct: u64
+}
+
+@derive(std.Json)
+priv struct HistoricalRefusal {
+    kind: str
+    mode: str
+    status: str
+    soc_pct: u64
+    event_above_pct: u64
+    event_below_pct: u64
+    current_above_pct: u64
+    current_below_pct: u64
 }
 
 @derive(std.Json)
@@ -61,10 +73,37 @@ priv fn gate(r: Refusal) -> Report {
     Report { verdict: "consistent", reason: "below_start_soc", signatures: "unverified", replay: .None }
 }
 
-// Positive energy only. 3,600 W·ms = 1 micro-kWh. Round each interval
-// independently, then sum the integers as in recipe v1's running r6.
+// This record predates the current AC-charge rule. Use the event's strict
+// lower bound. Do not infer the other start conditions or any energy delivery.
+priv fn historical_gate(r: HistoricalRefusal) -> Report {
+    if r.kind != "historical_refusal" || r.mode != "ac_charge" || r.status != "refused"
+        || r.soc_pct > 100 || r.event_above_pct != 30 || r.event_below_pct != 90
+        || r.current_above_pct != 15 || r.current_below_pct != 90 {
+        return unknown("unsupported_gate")
+    }
+    if r.soc_pct > r.event_above_pct { return unknown("other_gates_not_checked") }
+    Report {
+        verdict: "consistent", reason: "below_historical_start_soc",
+        signatures: "unverified", replay: .None,
+    }
+}
+
+// Recipe v1 applies Math.round(x * 1e6) to nonnegative binary64 values.
+// Round each interval before summing the integer micro-kWh contributions.
+priv fn micros(x: f64) -> i64 {
+    let scaled = x * 1000000.0
+    let lower = scaled.floor()
+    if scaled - lower >= 0.5 { lower.to_i64() + 1 } else { lower.to_i64() }
+}
+
 priv fn energy(watts: i64, ms: i64) -> i64 {
-    (watts * ms + 1800) / 3600
+    micros((watts.to_f64() / 1000.0) * (ms.to_f64() / 3600000.0))
+}
+
+priv fn ratio_ppm(delivered: i64, reserved: i64) -> i64 {
+    // Convert back to kWh before dividing. Dividing the two integers
+    // directly changes the last digit on dispatch 4.
+    micros((delivered.to_f64() / 1000000.0) / (reserved.to_f64() / 1000000.0))
 }
 
 priv fn classify(ppm: i64) -> str {
@@ -73,7 +112,8 @@ priv fn classify(ppm: i64) -> str {
 
 priv fn verify(s: Settlement) -> Report {
     let discharge = s.version == 3 && s.mode == "discharge"
-    let charge = s.version == 1 && s.mode == "ac_charge"
+    let charge = (s.version == 1 || s.version == 2) && s.mode == "ac_charge"
+    let sequential = s.version != 1
     if s.kind != "settlement" || !(discharge || charge) { return unknown("unsupported_rule") }
 
     // Bounds are implementation limits for this focused replay. They also
@@ -101,26 +141,26 @@ priv fn verify(s: Settlement) -> Report {
            || row.battery_w < -100000 || row.battery_w > 100000 {
             return unknown("unsupported_sample")
         }
-        if discharge && row.to_ms < previous { return unknown("out_of_order") }
+        if sequential && row.to_ms < previous { return unknown("out_of_order") }
         previous = row.to_ms
-        let key = if charge { row.from_ms } else { row.to_ms }
+        let key = if sequential { row.to_ms } else { row.from_ms }
         if seen.contains(key) { continue }
         seen.push(key)
 
-        if discharge && row.to_ms > end + 15000
-            && (row.to_ms > end + 70000 || row.to_ms >= restore) { continue }
+        if sequential && row.to_ms > end + 15000
+            && (!discharge || row.to_ms > end + 70000 || row.to_ms >= restore) { continue }
         let start = if row.from_ms > ptr { row.from_ms } else { ptr }
         let stop = if row.to_ms < end { row.to_ms } else { end }
         if stop <= start { continue }
-        // v1 allows overlapping intervals. Only v3 moves the coverage cursor.
-        if discharge { ptr = stop }
+        // v1 allows overlapping intervals. v2 and v3 advance the cursor.
+        if sequential { ptr = stop }
         let watts = if discharge { -row.battery_w } else { row.battery_w }
         if watts > 0 { delivered += energy(watts, stop - start) }
         used += 1
     }
     if used == 0 { return unknown("no_usable_samples") }
     let reserved = energy(s.reserved_w, end)
-    let ppm = (delivered * 1000000 + reserved / 2) / reserved
+    let ppm = ratio_ppm(delivered, reserved)
     let status = classify(ppm)
     let same = delivered == s.delivered_ukwh && reserved == s.reserved_ukwh
         && ppm == s.ratio_ppm && used == s.used && status == s.status
@@ -138,6 +178,9 @@ priv fn review_input(bytes: [u8]) -> Report fails { std.json.Bad } {
     while root.next_field()?.is_some() { count += 1 }
     if kind == "refusal" && count == 5 {
         return gate(std.json.decode_bytes<Refusal>(bytes)?)
+    }
+    if kind == "historical_refusal" && count == 8 {
+        return historical_gate(std.json.decode_bytes<HistoricalRefusal>(bytes)?)
     }
     if kind == "settlement" && count == 13 {
         let cursor = std.json.Cursor.new(bytes)

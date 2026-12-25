@@ -141,6 +141,7 @@ try {
       'Blood counted '+r.used+' readings and calculated '+amount(r.delivered_ukwh)+' of '+amount(r.reserved_ukwh)+' reserved. The result is “'+r.status+'.” '+
       (altered?'Moving the return to normal from 55 to 44.325 seconds after the window removes one reading. The status stays the same, but the total differs from the public record by '+amount(data.delivered_ukwh-r.delivered_ukwh)+'. The public record is unchanged.':
       'APFA reported '+amount(data.delivered_ukwh)+'.'):
+      key==='1'?'The record reports 28% charge. The rule recorded for that event required more than 30%. The later rule in our snapshot uses a different lower limit. Applying it retroactively would miss the reason for this refusal.':
       'The record reports a '+data.soc_pct+'% battery level, below the '+data.min_soc_pct+'% start threshold. The check explains the refusal without asserting an energy delivery.')
   }
   byId('record').disabled=false

@@ -1,0 +1,10 @@
+{
+  "kind": "historical_refusal",
+  "mode": "ac_charge",
+  "status": "refused",
+  "soc_pct": 28,
+  "event_above_pct": 30,
+  "event_below_pct": 90,
+  "current_above_pct": 15,
+  "current_below_pct": 90
+}

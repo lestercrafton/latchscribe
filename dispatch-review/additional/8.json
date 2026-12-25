@@ -1,0 +1,96 @@
+{
+  "kind": "settlement",
+  "version": 3,
+  "mode": "discharge",
+  "duration_ms": 600000,
+  "reserved_w": 12000,
+  "restore_ms": 655000,
+  "candidate_count": 16,
+  "samples": [
+    {
+      "from_ms": -853359,
+      "to_ms": -554728,
+      "battery_w": -251
+    },
+    {
+      "from_ms": -553994,
+      "to_ms": -253994,
+      "battery_w": -240
+    },
+    {
+      "from_ms": -253994,
+      "to_ms": -72913,
+      "battery_w": -257
+    },
+    {
+      "from_ms": -72913,
+      "to_ms": -15744,
+      "battery_w": -257
+    },
+    {
+      "from_ms": -15744,
+      "to_ms": 44717,
+      "battery_w": -12055
+    },
+    {
+      "from_ms": 44717,
+      "to_ms": 107005,
+      "battery_w": -12055
+    },
+    {
+      "from_ms": 107005,
+      "to_ms": 165595,
+      "battery_w": -12055
+    },
+    {
+      "from_ms": 165595,
+      "to_ms": 224490,
+      "battery_w": -12055
+    },
+    {
+      "from_ms": 224490,
+      "to_ms": 284473,
+      "battery_w": -12059
+    },
+    {
+      "from_ms": 284473,
+      "to_ms": 345628,
+      "battery_w": -12059
+    },
+    {
+      "from_ms": 345628,
+      "to_ms": 405880,
+      "battery_w": -12058
+    },
+    {
+      "from_ms": 405880,
+      "to_ms": 469595,
+      "battery_w": -12058
+    },
+    {
+      "from_ms": 469595,
+      "to_ms": 525258,
+      "battery_w": -12055
+    },
+    {
+      "from_ms": 525258,
+      "to_ms": 586884,
+      "battery_w": -12055
+    },
+    {
+      "from_ms": 586884,
+      "to_ms": 644407,
+      "battery_w": -12032
+    },
+    {
+      "from_ms": 644617,
+      "to_ms": 944617,
+      "battery_w": -156
+    }
+  ],
+  "reserved_ukwh": 2000000,
+  "delivered_ukwh": 2009321,
+  "ratio_ppm": 1004661,
+  "used": 11,
+  "status": "met"
+}

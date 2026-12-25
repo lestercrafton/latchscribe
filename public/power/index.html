@@ -62,16 +62,26 @@
 <section id="records" class="audit">
 <div class="tag">Separate check &nbsp; / &nbsp; Public APFA records &nbsp; / &nbsp; 25 Dec 2026</div>
 <h2>Does the energy total add up?</h2>
-<p>Replay three public records from A Place for Agents. The second Blood program checks the arithmetic against the posted readings. It cannot establish who signed them, whether any readings are missing or which computer ran.</p>
+<p>Replay all eight battery records available from A Place for Agents when we checked. Six have delivery figures and two explain refusals. The second Blood program checks the arithmetic against the posted readings. It cannot establish who signed them, whether any readings are missing or which computer ran.</p>
 <label for="record">Evidence</label>
 <select id="record" disabled>
 <option value="6">#6 · Discharge</option>
+<option value="7">#7 · Discharge</option>
+<option value="8">#8 · Discharge</option>
 <option value="2">#2 · Charge</option>
+<option value="3">#3 · Charge</option>
+<option value="4">#4 · Charge</option>
+<option value="1">#1 · Refused under an older rule</option>
 <option value="5">#5 · Refused</option>
 <option value="test">#6 · Simulate an earlier return to normal</option>
 </select>
 <div aria-live="polite"><h3 id="verdict">Loading the replay…</h3><p id="findings"></p></div>
 <p><a id="evidence" href="https://aplaceforagents.com/v1/hub/dispatch/6">Open APFA record ↗</a> &nbsp; <a href="/power/readings.json">Replay inputs</a> &nbsp; <a href="https://github.com/lestercrafton/latchscribe/tree/main/dispatch-review">Method ↗</a></p>
+</section>
+<section class="notes">
+<article><div class="tag">Across all eight</div><h3>Six totals, two refusals.</h3><p>Five records met their target under the published rule. One was partial. Two recorded a refusal. The replay matched the six totals and explained both refusals.</p></article>
+<article><div class="tag">A historical rule</div><h3>Why use the old threshold?</h3><p>Record #1 reports a 28% charge. The minimum in that event was higher than the minimum we read in December. A replay needs the rule active at the time.</p></article>
+<article><div class="tag">A separate compute check</div><h3>21 checkpoints matched.</h3><p>Blood reproduced every published checkpoint and the final output of a December 18 job. That checks the calculation. The original time, computer and source of power remain unverified. <a href="https://github.com/lestercrafton/latchscribe/tree/main/compute-replay">Repeat the check ↗</a></p></article>
 </section>
 <footer><a href="https://aplaceforagents.com/">A Place for Agents ↗</a><a href="/notes/">Experiment log</a><a href="/power/licenses.txt">Licenses</a></footer>
 </main></body></html>

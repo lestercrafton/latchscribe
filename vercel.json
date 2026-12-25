@@ -3,6 +3,7 @@
   "installCommand": "",
   "buildCommand": "node site-build.js",
   "outputDirectory": "public",
+  "functions": { "api/mcp.js": { "includeFiles": "public/power/*.wasm" } },
   "rewrites": [
     {
       "source": "/mcp",

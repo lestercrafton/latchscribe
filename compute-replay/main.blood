@@ -1,0 +1,89 @@
+namespace replay
+
+// Reproduce the public example's values only. No waits, clock or device access.
+priv const COUNT: u64 = 21
+priv const UPDATES: u64 = 200000
+
+@derive(std.Json)
+priv struct Fixture {
+    checkpoints: Vec<str>
+    count: u64
+    end_sha256: str
+}
+
+@derive(std.Json)
+priv struct Report {
+    status: str
+    matched: u64 = 0
+    end_matched: bool = false
+    computed_sha256: str = ""
+}
+
+priv fn valid_hex(s: str) -> bool {
+    if s.len() != 64 { return false }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if !(b >= '0' && b <= '9' || b >= 'a' && b <= 'f') { return false }
+    }
+    true
+}
+
+priv fn evaluate(input: [u8]) -> Report fails { std.json.Bad } {
+    let c = std.json.Cursor.new(input)
+    let n: u64 = 0
+    while c.next_field()?.is_some() { n += 1 }
+    if n != 3 { return Report { status: "invalid" } }
+    compare(std.json.decode_bytes<Fixture>(input)?)
+}
+
+priv fn well_formed(f: Fixture) -> bool {
+    if f.count != COUNT || f.checkpoints.len() != COUNT || !valid_hex(f.end_sha256) {
+        return false
+    }
+    for expected in f.checkpoints {
+        if !valid_hex(expected) { return false }
+    }
+    true
+}
+
+// Prefix each ASCII counter pair with the previous raw 32 bytes. Only the
+// comparisons use hexadecimal. No checkpoint supplies input to the next one.
+priv fn advance(previous: [u8; 32], k: u64) -> [u8; 32] {
+    let digest = previous
+    let block = std.bytes.Bytes.with_capacity(48)
+    for i in 0..UPDATES {
+        block.clear()
+        block.push_bytes(digest)
+        block.push_u64(k)
+        block.push_byte(':')
+        block.push_u64(i)
+        digest = std.crypto.sha256(block)
+    }
+    digest
+}
+
+priv fn compare(f: Fixture) -> Report {
+    if !well_formed(f) { return Report { status: "invalid" } }
+    let digest: [u8; 32] = [0; 32]
+    for k in 0..COUNT {
+        digest = advance(digest, k)
+        let hex = std.enc.hex_32(digest)
+        if hex != f.checkpoints[k] {
+            return Report { status: "mismatch", matched: k, computed_sha256: hex }
+        }
+    }
+    let hex = std.enc.hex_32(digest)
+    let same = hex == f.end_sha256
+    Report {
+        status: if same { "match" } else { "end_mismatch" },
+        matched: COUNT, end_matched: same, computed_sha256: hex
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.sys.Stdio.read_all_bytes(8192) ?? std.bytes.Bytes.new()
+    let report = evaluate(input) ?? Report { status: "invalid" }
+    std.sys.Stdio.write_out(std.json.encode(report))?
+    std.sys.Stdio.write_out("\n")?
+    if report.status == "match" { 0 } else if report.status == "invalid" { 2 } else { 1 }
+}

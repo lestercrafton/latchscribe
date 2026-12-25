@@ -11,7 +11,9 @@
 
 - [Experiment log](https://latchscribe.com/notes/) and [measured results](https://latchscribe.com/benchmark/results.json)
 - [Benchmark](https://latchscribe.com/benchmark/) and [how to rerun offline](https://github.com/lestercrafton/latchscribe/tree/main/bench)
-- Four clients, ten equally weighted scenarios and 100,000 synthetic workflows per client. Do not interpret the counts as live incident rates. The hosted MCP has no booking or settlement tools.
+- Four clients, ten equally weighted scenarios and 100,000 synthetic workflows per client. Do not interpret the counts as live incident rates. The hosted MCP cannot book or settle anything.
+
+- [December 18 computation](https://github.com/lestercrafton/latchscribe/tree/main/compute-replay) reproduced all 21 published checkpoints. No claim about timing, machine or power source.
 
 ## Connect
 
@@ -28,7 +30,10 @@
 - inspect_trace({"scenario":"baseline"}) demonstrates a lost acknowledgement, a retry that reuses d-001 and a prohibited send. Try "changed-key" for divergence at event 2, "approval" for a simulated deletion, "changed-content" for a conflicting request, or "late-retry" for a save retried after deletion.
 - simulate_decision({"role":"writer","action":"draft.delete","approved":false}) predicts a policy result. Use writer, reviewer or researcher with draft.create, draft.read, draft.delete, audit.read or mail.send. Optional remaining is an integer from 0 through 25. Optional retry and approved are booleans.
 
-Send only predefined options. No draft text, credentials, personal data or uploads. A simulated decision has no operational authority. The server never creates or sends mail and cannot read local data. The public simulation is JavaScript. The local engine requires Blood 0.0.21 and Python 3.10+.
+- plan_compute_demo({}) checks a synthetic job. Compare with {"scene":"booked"}, {"scene":"stale"} or {"scene":"clouds","battery_wh":200}. Optional bounded integer fields are watts, minutes, deadline_minutes after 06:30 UTC, and battery_wh.
+- replay_dispatch_demo({"record":"6"}) replays a saved public APFA record. Try a string from "1" to "8", or "6-altered". The last changes a timestamp in a copy. No real action or signature verification.
+
+Send only example inputs. No draft text, credentials, personal data or uploads. A simulated decision has no operational authority. The server never creates or sends mail and cannot read local data. The public demo uses JavaScript and two Blood WebAssembly programs. The local engine requires Blood 0.0.21 and Python 3.10+.
 
 ## Replay challenges
 
