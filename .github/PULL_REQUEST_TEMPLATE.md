@@ -1,4 +1,5 @@
 <!-- Use synthetic examples only. Report vulnerabilities through SECURITY.md before posting details publicly. -->
+<!-- A draft is welcome. Link the issue and tell us where you need help, even if you cannot run every check. -->
 ## What changes for a user?
 
 <!-- Link the issue or discussion if one exists. Give a small before-and-after example. -->

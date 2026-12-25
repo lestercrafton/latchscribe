@@ -1,5 +1,18 @@
 # Contributing to LatchScribe
 
+## Choose a starting point
+
+You can help with a browser, a short example or a code change. You don't need a formal assignment to start a focused draft pull request.
+
+- **Have five minutes?** Download the [late retry example](https://latchscribe.com/examples/late-retry.json), then choose **Open trace** in the [trace inspector](https://latchscribe.com/demo/). Can you tell why the draft ID comes back after the text is deleted? [Tell us where you got stuck](https://github.com/lestercrafton/latchscribe/discussions/4).
+- **Want a small change?** [Find an open first issue](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). Read the latest comments and check for a linked pull request. If someone has started, offer a test or review on that thread. Otherwise, leave a short note about your plan and get started.
+- **Need a suggestion?** [Ask for one task](https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml) and choose an area. No résumé, contact information or code required. A maintainer or Codex helping with routine questions can reply in the same thread.
+- **Ready to code?** [Fork LatchScribe](https://github.com/lestercrafton/latchscribe/fork), branch from `main` and [try a local check](#start-with-a-local-check). Open a draft against `main` and link the issue. Describe the change and any help you need. You can submit a docs-only change without installing Blood.
+
+A useful first comment can be as short as “I can try the Python test. I'll check the case where the reply gets lost. Is there a similar test I can follow?” If you're blocked, share the command, the expected result and a short redacted error. You don't need deployment access or a preview for a local fix.
+
+## Share a case
+
 Start with the smallest decision you can describe. A writer saves a draft, the reply disappears, and the writer tries again. Which draft ID should come back? How many units should be left?
 
 - **Have a scenario?** [Propose a tool](https://github.com/lestercrafton/latchscribe/issues/new?template=tool.yml) using invented data. A clear example is useful even without code.
