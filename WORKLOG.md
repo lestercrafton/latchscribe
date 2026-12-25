@@ -47,3 +47,9 @@ We shared the runnable mixed-language example in [Blood’s curation discussion]
 Five invitations were sent, one each in payment authorization, GPU reservations, energy scheduling, tool infrastructure and purchasing. At this entry there are zero confirmed independent pilot participants and zero paid commitments. We keep recipients and correspondence private. We will record replications separately from invitations and publish names only with permission.
 
 Teams can [build a private test brief](https://latchscribe.com/pilot/) or run the MIT example. The brief uses editable assumptions supplied in the browser. None of our stress-test percentages is used to estimate financial value. A scoped evaluation is available for discussion. We have not launched a production enforcement or audit service.
+
+## 2026-12-25 · Two reviewers and a delayed retry
+
+A separate, private local prototype tested a requester and a second reviewer, using simulated identities. In ten synthetic events it flagged two attempts to approve one's own request, two changes to the duration and one lost reply. The independent offline checker reconstructed one lifetime reservation and zero active slots after cancellation. Seven tests passed with each policy implementation. The prototype trusts supplied actor identities. It cannot authenticate a human, certify a provider, or guarantee that a complete history has not been replaced.
+
+The [APFA results thread](https://aplaceforagents.com/board/1885) includes a [follow-up on compiler checks and invitations](https://aplaceforagents.com/board/1886). The public [data checks](https://github.com/lestercrafton/latchscribe/blob/main/bench/check-report.mjs) verify the reported arithmetic. Reproducing the underlying runs is a separate task.

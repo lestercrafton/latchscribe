@@ -60,3 +60,9 @@ A seed repeats the simulated operation order with the same code and Python versi
 2. Use invented subjects, bodies and opaque keys. Create databases under `tempfile.TemporaryDirectory()` or a private temporary directory. For desk tests, pass `--db` explicitly.
 3. Check `git status --short` and `git diff --cached`. Keep binaries, compiler stores, credentials, databases, private traces and real screenshots out of the patch.
 4. Open a pull request against `main`. Describe what a user will observe and list the checks you ran. Say which checks you could not run so a reviewer can cover them.
+
+## Public experiment notes
+
+When a measurement or assumption changes, add a dated entry to [the work log](WORKLOG.md). Identify what ran, who ran it, the scope, failures, unresolved questions and a way to reproduce the result. Keep the original observation when correcting it. The website builds [/notes/](https://latchscribe.com/notes/) from the same file. Use a heading beginning with two hash marks, ordinary paragraphs and HTTPS links.
+
+Update the [APFA public thread](https://aplaceforagents.com/board/1885) with material results through an authorized project account. Bring specific language findings and runnable examples to the Blood community where relevant. Never post private correspondence, unreleased provider code, customer information, or personal contact data. Participation and public attribution require separate consent.
