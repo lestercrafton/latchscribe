@@ -1,0 +1,117 @@
+namespace escrow
+
+// Read-only replay of a closed contract with no holder transfers. The host
+// pairs the two balanced postings of each entry and supplies ledger order.
+// All amounts are integer millionths of a share.
+@derive(std.Json)
+priv struct Row {
+    entry: u64
+    kind: str
+    from: str
+    to: str
+    amount: u64
+}
+
+@derive(std.Json)
+priv struct Contract {
+    bidder: str
+    holder: str
+    escrow: str
+    committed: u64
+    released: u64
+    rows: Vec<Row>
+}
+
+@derive(std.Json)
+priv struct Report {
+    verdict: str
+    reason: str
+    released: u64 = 0
+    returned: u64 = 0
+    remaining: u64 = 0
+}
+
+priv const MAX_AMOUNT: u64 = 9007199254740991
+priv const MAX_ROWS: u64 = 128
+priv const MAX_INPUT: u64 = 65537
+
+priv fn invalid() -> Report { Report { verdict: "hold", reason: "invalid" } }
+
+priv fn agent(account: str) -> bool {
+    account.starts_with("agent:") && account.len() > 6
+}
+
+priv fn reconcile(c: Contract) -> Report {
+    if !agent(c.bidder) || !agent(c.holder)
+        || !c.escrow.starts_with("escrow:contract:") || c.escrow.len() <= 16
+        || c.committed == 0 || c.committed > MAX_AMOUNT || c.released > c.committed
+        || c.rows.is_empty() || c.rows.len() > MAX_ROWS {
+        return invalid()
+    }
+
+    let previous: u64 = 0
+    let released: u64 = 0
+    let returned: u64 = 0
+    let remaining = c.committed
+    let wrong = false
+    for row in c.rows {
+        if row.entry <= previous || row.amount == 0 || row.amount > MAX_AMOUNT { return invalid() }
+        if previous == 0 {
+            if row.kind != "commit" || row.from != c.bidder || row.to != c.escrow
+                || row.amount != c.committed { return invalid() }
+        } else {
+            // Check before subtracting. Both accumulated totals are bounded
+            // by the original commitment, even on a misdirected credit.
+            if row.from != c.escrow || !agent(row.to) || row.amount > remaining { return invalid() }
+            remaining -= row.amount
+            if row.kind == "release" {
+                released += row.amount
+                if row.to != c.holder { wrong = true }
+            } else if row.kind == "return" {
+                returned += row.amount
+                if row.to != c.bidder { wrong = true }
+            } else { return invalid() }
+        }
+        previous = row.entry
+    }
+    if released != c.released { return invalid() }
+    let reason = if wrong { "wrong_recipient" } else if remaining > 0 { "residual" } else { "reconciled" }
+    let verdict = if reason == "reconciled" { "close" } else { "hold" }
+    Report { verdict, reason, released, returned, remaining }
+}
+
+priv fn evaluate(bytes: [u8]) -> Report fails { std.json.Bad } {
+    // Count fields as well as decoding required typed fields to reject
+    // duplicate names and extras in both the contract and its entries.
+    let root = std.json.Cursor.new(bytes)
+    let rows = root.field("rows")?
+    let fields: u64 = 0
+    while root.next_field()?.is_some() { fields += 1 }
+    if fields != 6 { return invalid() }
+    let count: u64 = 0
+    loop {
+        let .Some(row) = rows.next_elem()? else { break }
+        count += 1
+        if count > MAX_ROWS { return invalid() }
+        let n: u64 = 0
+        while row.next_field()?.is_some() { n += 1 }
+        if n != 5 { return invalid() }
+    }
+    let contract = std.json.decode_bytes<Contract>(bytes)?
+    reconcile(contract)
+}
+
+priv fn respond(bytes: [u8]) -> str {
+    let result = if bytes.len() > MAX_INPUT { invalid() } else { evaluate(bytes) ?? invalid() }
+    let line = std.json.encode(result)
+    line.push("\n")
+    line
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

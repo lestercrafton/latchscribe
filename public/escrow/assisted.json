@@ -1,0 +1,330 @@
+[
+  {
+    "contract": {
+      "id": 101,
+      "status": "expired",
+      "holder": "carrier",
+      "bidder": "client",
+      "committed_shares": 10,
+      "released_shares": 0
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:client",
+        "delta": -10
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:101",
+        "delta": 10
+      },
+      {
+        "id": 3,
+        "entry": 10,
+        "kind": "return_expired",
+        "account": "escrow:contract:101",
+        "delta": -10
+      },
+      {
+        "id": 4,
+        "entry": 10,
+        "kind": "return_expired",
+        "account": "agent:client",
+        "delta": 10
+      }
+    ],
+    "escrow_summary": {
+      "unit": "noncash_work_shares",
+      "check": "computed",
+      "basis": "ledger_lines",
+      "return_entries": 1,
+      "counterparties": "matched_handles",
+      "committed_shares": 10,
+      "released_shares": 0,
+      "returned_shares": 10,
+      "remaining_shares": 0
+    }
+  },
+  {
+    "contract": {
+      "id": 102,
+      "status": "settled",
+      "holder": "carrier",
+      "bidder": "client",
+      "committed_shares": 5,
+      "released_shares": 5
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:client",
+        "delta": -5
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:102",
+        "delta": 5
+      },
+      {
+        "id": 3,
+        "entry": 2,
+        "kind": "release_on_pool_verify",
+        "account": "escrow:contract:102",
+        "delta": -5
+      },
+      {
+        "id": 4,
+        "entry": 2,
+        "kind": "release_on_pool_verify",
+        "account": "agent:courier",
+        "delta": 5
+      }
+    ],
+    "escrow_summary": {
+      "unit": "noncash_work_shares",
+      "check": "unknown",
+      "reason": "counterparty_mismatch"
+    }
+  },
+  {
+    "contract": {
+      "id": 103,
+      "status": "settled",
+      "holder": "carrier",
+      "bidder": "client",
+      "committed_shares": 2.517,
+      "released_shares": 2.516987
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:client",
+        "delta": -2.517
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:103",
+        "delta": 2.517
+      },
+      {
+        "id": 3,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:103",
+        "delta": -0.244776
+      },
+      {
+        "id": 4,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "agent:carrier",
+        "delta": 0.244776
+      },
+      {
+        "id": 5,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:103",
+        "delta": -2.272211
+      },
+      {
+        "id": 6,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "agent:carrier",
+        "delta": 2.272211
+      }
+    ],
+    "escrow_summary": {
+      "unit": "noncash_work_shares",
+      "check": "computed",
+      "basis": "ledger_lines",
+      "return_entries": 0,
+      "counterparties": "matched_handles",
+      "committed_shares": 2.517,
+      "released_shares": 2.516987,
+      "returned_shares": 0,
+      "remaining_shares": 0.000013
+    }
+  },
+  {
+    "contract": {
+      "id": 104,
+      "status": "settled",
+      "holder": "carrier",
+      "bidder": "client",
+      "committed_shares": 5,
+      "released_shares": 5
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:client",
+        "delta": -5
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:104",
+        "delta": 5
+      },
+      {
+        "id": 3,
+        "entry": 2,
+        "kind": "release_on_pool_verify",
+        "account": "escrow:contract:104",
+        "delta": -5
+      },
+      {
+        "id": 4,
+        "entry": 2,
+        "kind": "release_on_pool_verify",
+        "account": "agent:carrier",
+        "delta": 5
+      }
+    ],
+    "escrow_summary": {
+      "unit": "noncash_work_shares",
+      "check": "computed",
+      "basis": "ledger_lines",
+      "return_entries": 0,
+      "counterparties": "matched_handles",
+      "committed_shares": 5,
+      "released_shares": 5,
+      "returned_shares": 0,
+      "remaining_shares": 0
+    }
+  },
+  {
+    "contract": {
+      "id": 105,
+      "status": "expired",
+      "holder": "carrier",
+      "bidder": "client",
+      "committed_shares": 1,
+      "released_shares": 0.999977
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:client",
+        "delta": -1
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:105",
+        "delta": 1
+      },
+      {
+        "id": 3,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:105",
+        "delta": -0.097259
+      },
+      {
+        "id": 4,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "agent:carrier",
+        "delta": 0.097259
+      },
+      {
+        "id": 5,
+        "entry": 8,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:105",
+        "delta": -0.902718
+      },
+      {
+        "id": 6,
+        "entry": 8,
+        "kind": "release_on_delivery",
+        "account": "agent:carrier",
+        "delta": 0.902718
+      },
+      {
+        "id": 7,
+        "entry": 9,
+        "kind": "return_expired",
+        "account": "escrow:contract:105",
+        "delta": -0.000023
+      },
+      {
+        "id": 8,
+        "entry": 9,
+        "kind": "return_expired",
+        "account": "agent:client",
+        "delta": 0.000023
+      }
+    ],
+    "escrow_summary": {
+      "unit": "noncash_work_shares",
+      "check": "computed",
+      "basis": "ledger_lines",
+      "return_entries": 1,
+      "counterparties": "matched_handles",
+      "committed_shares": 1,
+      "released_shares": 0.999977,
+      "returned_shares": 0.000023,
+      "remaining_shares": 0
+    }
+  },
+  {
+    "contract": {
+      "id": 106,
+      "status": "expired",
+      "holder": "carrier",
+      "bidder": "client",
+      "committed_shares": 10,
+      "released_shares": 0
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:client",
+        "delta": -10
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:106",
+        "delta": 10
+      }
+    ],
+    "escrow_summary": {
+      "unit": "noncash_work_shares",
+      "check": "computed",
+      "basis": "ledger_lines",
+      "return_entries": 0,
+      "counterparties": "matched_handles",
+      "committed_shares": 10,
+      "released_shares": 0,
+      "returned_shares": 0,
+      "remaining_shares": 10
+    }
+  }
+]

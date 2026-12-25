@@ -56,3 +56,6 @@ public/.well-known/mcp/
 /supply/gate/gate
 !public/supply/pilot.json
 /supply/delivery/delivery
+/promises/escrow/escrow
+!public/escrow/cases.json
+!public/escrow/assisted.json

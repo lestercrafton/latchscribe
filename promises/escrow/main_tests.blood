@@ -1,0 +1,148 @@
+namespace escrow
+
+priv fn demo() -> Contract {
+    let rows = Vec.new<Row>()
+    rows.push(Row {
+        entry: 7, kind: "commit", from: "agent:client", to: "escrow:contract:101", amount: 1000000,
+    })
+    rows.push(Row {
+        entry: 11, kind: "release", from: "escrow:contract:101", to: "agent:carrier", amount: 999977,
+    })
+    rows.push(Row {
+        entry: 12, kind: "return", from: "escrow:contract:101", to: "agent:client", amount: 23,
+    })
+    Contract {
+        bidder: "agent:client", holder: "agent:carrier", escrow: "escrow:contract:101",
+        committed: 1000000, released: 999977, rows,
+    }
+}
+
+priv fn rejected(c: Contract) -> bool {
+    let r = reconcile(c)
+    r.verdict == "hold" && r.reason == "invalid"
+        && r.released == 0 && r.returned == 0 && r.remaining == 0
+}
+
+test "a balanced ledger closes and a bidder may also be the holder" {
+    let c = demo()
+    let expected = r#"{"verdict":"close","reason":"reconciled","released":999977,"returned":23,"remaining":0}"#
+    expected.push("\n")
+    assert respond(std.json.encode(c)) == expected
+    c.holder = c.bidder.clone()
+    for row in mut c.rows { if row.kind == "release" { row.to = "agent:client" } }
+    assert reconcile(c).verdict == "close"
+}
+
+test "misdirected releases and returns retain the actual totals" {
+    for kind in ["release", "return"] {
+        let c = demo()
+        for row in mut c.rows { if row.kind == kind { row.to = "agent:other" } }
+        let r = reconcile(c)
+        assert r.verdict == "hold" && r.reason == "wrong_recipient"
+        assert r.released == 999977 && r.returned == 23 && r.remaining == 0
+    }
+}
+
+test "a residual stays visible even when a wrong recipient takes priority" {
+    let c = demo()
+    for row in mut c.rows { if row.kind == "return" { row.amount = 10 } }
+    let r = reconcile(c)
+    assert r.verdict == "hold" && r.reason == "residual" && r.remaining == 13
+    assert r.released == 999977 && r.returned == 10
+    c.holder = "agent:other"
+    let wrong = reconcile(c)
+    assert wrong.reason == "wrong_recipient" && wrong.remaining == 13
+    c.released -= 1
+    assert rejected(c)
+}
+
+test "missing initial commit, second commit and unknown kinds are invalid" {
+    let c = demo()
+    c.rows.clear()
+    assert rejected(c)
+    for kind in ["release", "return", "other"] {
+        let d = demo()
+        for row in mut d.rows { if row.entry == 7 { row.kind = kind.clone() } }
+        assert rejected(d)
+    }
+    for kind in ["commit", "fee"] {
+        let d = demo()
+        for row in mut d.rows { if row.entry == 12 { row.kind = kind.clone() } }
+        assert rejected(d)
+    }
+}
+
+test "ledger order must be strictly increasing from a positive entry" {
+    let c = demo()
+    for row in mut c.rows { if row.entry == 7 { row.entry = 0 } }
+    assert rejected(c)
+    let d = demo()
+    for row in mut d.rows { if row.entry == 12 { row.entry = 11 } }
+    assert rejected(d)
+    for row in mut d.rows { if row.entry == 11 { row.entry = 3 } }
+    assert rejected(d)
+}
+
+test "debit accounts, initial credit and declared commitment must match" {
+    for entry in 7..=12 {
+        if entry != 7 && entry != 11 && entry != 12 { continue }
+        let c = demo()
+        for row in mut c.rows { if row.entry == entry { row.from = "agent:other" } }
+        assert rejected(c)
+    }
+    let d = demo()
+    for row in mut d.rows { if row.kind == "commit" { row.to = "escrow:contract:102" } }
+    assert rejected(d)
+    let e = demo()
+    e.committed += 1
+    assert rejected(e)
+}
+
+test "zero amounts, overdraw and values above the shared integer range fail closed" {
+    let c = demo()
+    for row in mut c.rows { if row.kind == "return" { row.amount = 0 } }
+    assert rejected(c)
+    for row in mut c.rows { if row.kind == "return" { row.amount = 24 } }
+    assert rejected(c)
+    for row in mut c.rows { if row.kind == "return" { row.amount = std.u64.MAX } }
+    assert rejected(c)
+    c.committed = MAX_AMOUNT + 1
+    assert rejected(c)
+}
+
+test "128 valid rows are supported and extra rows are rejected" {
+    let c = demo()
+    c.committed = 127
+    c.released = 127
+    c.rows.clear()
+    c.rows.push(Row { entry: 1, kind: "commit", from: c.bidder.clone(), to: c.escrow.clone(), amount: 127 })
+    for i in 2..=128 {
+        c.rows.push(Row { entry: i, kind: "release", from: c.escrow.clone(), to: c.holder.clone(), amount: 1 })
+    }
+    assert respond(std.json.encode(c)).contains("reconciled")
+    c.rows.push(Row { entry: 129, kind: "return", from: c.escrow.clone(), to: c.bidder.clone(), amount: 1 })
+    assert respond(std.json.encode(c)).contains("invalid")
+}
+
+test "malformed input never produces totals" {
+    let expected = r#"{"verdict":"hold","reason":"invalid","released":0,"returned":0,"remaining":0}"#
+    expected.push("\n")
+    assert respond("[]") == expected
+    assert respond("{}") == expected
+    assert respond(r#"{"rows":[],"rows":[]}"#) == expected
+}
+
+test "property: consecutive positive payouts exactly exhaust a safe commitment" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let c = demo()
+    c.committed = if t.bool() { MAX_AMOUNT } else { 2 + t.pick(MAX_AMOUNT - 1) }
+    c.released = 1 + t.pick(c.committed - 1)
+    for row in mut c.rows {
+        row.amount = if row.kind == "commit" { c.committed }
+            else if row.kind == "release" { c.released }
+            else { c.committed - c.released }
+    }
+    let result = reconcile(c)
+    assert result.verdict == "close" && result.remaining == 0
+    assert result.released + result.returned == c.committed
+}

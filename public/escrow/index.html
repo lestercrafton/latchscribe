@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Close or hold? · LatchScribe</title>
+<meta name="description" content="Check six fictional work-share ledgers. Make a decision, then compare it with the Blood checker running in your browser.">
+<link rel="canonical" href="https://latchscribe.com/escrow/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="../promises/style.css">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./game.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="/"><img src="/mark.svg" width="34" height="34" alt="">LatchScribe</a>
+  <a href="/notes/">Field notes</a>
+  <a href="https://github.com/lestercrafton/latchscribe/blob/main/promises/ESCROW.md">Method ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div class="eyebrow">Escrow challenge · Six cases</div>
+    <h1>Close or hold?</h1>
+    <p>Try the same fictional contracts as two internal agent runs. Follow each transfer, then compare your decision with Blood.</p>
+  </div>
+  <p id="loading" role="status">Loading the cases and local checker…</p>
+  <noscript>Enable JavaScript and WebAssembly to try the challenge.</noscript>
+  <div id="game" hidden>
+    <div class="track">
+      <strong id="position"></strong>
+      <div id="steps" aria-hidden="true"></div>
+      <strong id="score"></strong>
+    </div>
+    <div class="panel">
+      <section class="ledger" aria-labelledby="contract">
+        <div class="title"><h2 id="contract" tabindex="-1"></h2><span id="status"></span></div>
+        <dl class="facts">
+          <div><dt>Bidder</dt><dd id="bidder"></dd></div>
+          <div><dt>Holder</dt><dd id="holder"></dd></div>
+          <div><dt>Committed</dt><dd id="committed"></dd></div>
+          <div><dt>Reported release</dt><dd id="reported"></dd></div>
+        </dl>
+        <table>
+          <caption class="eyebrow">Ledger transfers</caption>
+          <thead><tr><th scope="col">Entry</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Shares</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+      <section class="screen" aria-label="Your decision">
+        <div id="ask">
+          <div class="eyebrow">Your call</div>
+          <h2>Can this close?</h2>
+          <p>Releases go to the holder. Returns go to the bidder. Close only if the amounts agree and escrow is empty.</p>
+          <div class="actions">
+            <button type="button" data-choice="close">Close</button>
+            <button type="button" data-choice="hold">Hold</button>
+          </div>
+          <small>Choose Hold if anything needs another look.</small>
+        </div>
+        <div id="answer" hidden>
+          <div class="eyebrow" id="choice"></div>
+          <h2 id="result" tabindex="-1" aria-describedby="choice why finish"></h2>
+          <p id="why"></p>
+          <dl id="amounts"></dl>
+          <p id="finish"></p>
+          <button type="button" id="next"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="wrap">
+  <p>Work shares have no cash value. After loading, checks run locally in your browser.<br>Your choices stay on this page. No ledger changes.</p>
+  <a href="/escrow/cases.json">Six cases · JSON</a>
+  <a href="https://github.com/lestercrafton/latchscribe/blob/main/promises/ESCROW.md">Replay guide ↗</a>
+</footer>
+</body>
+</html>

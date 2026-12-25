@@ -2,6 +2,8 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
+[Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md)
+
 [Try the interactive demo](https://latchscribe.com/demo/) · [Connect an MCP client](MCP.md) · [Open the review desk](DESK.md) · [Read the Blood policy](policy/main.blood)
 
 An agent saves a draft. The reply times out. It tries again. Should it create a second draft? What if it tries to send one?

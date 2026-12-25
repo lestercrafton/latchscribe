@@ -1,0 +1,55 @@
+[hidden]{display:none!important}
+.wrap{width:min(1020px,92%)}
+.intro{padding:clamp(22px,4vw,44px) 0 14px}
+.intro p{max-width:700px}
+.track,.title,.actions,#amounts div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.track{margin:0 0 12px;font-size:14px;color:var(--green)}
+#steps{flex:1;display:flex;gap:5px}
+#steps span{flex:1;height:6px;border-radius:4px;background:#dae3d9}
+#steps .current{background:#428574}
+#steps .done{background:var(--green)}
+.panel{grid-template-columns:54% 46%}
+.ledger,.screen{padding:clamp(20px,3vw,34px);min-width:0}
+.screen{display:flex;flex-direction:column;justify-content:center}
+.screen h2{font-size:clamp(28px,3.4vw,36px);margin:10px 0}
+.screen p{margin:12px 0 18px}
+.screen small{display:block;color:#cde8da;margin-top:14px}
+.title h2{margin:0;font-size:clamp(23px,3vw,32px)}
+#status{font-size:14px;padding:3px 11px;border-radius:16px;background:#f2f3eb;color:#43574d}
+#status::first-letter{text-transform:uppercase}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 24px}
+.facts dt{font-size:13px;color:#455e54}
+dd{margin:0;font-weight:620;font-variant-numeric:tabular-nums}
+caption{text-align:left;margin-bottom:4px}
+td,th{color:var(--ink);border-color:#dce4da;padding:9px 6px 9px 0}
+td:first-child,th:first-child{color:#4c665a}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+button{flex:1;border:none;min-height:48px;font-size:17px;background:var(--mint)}
+[data-choice=hold]{background:var(--gold)}
+button:hover{background:#fff}
+button:focus-visible{outline-color:#fff}
+#result:focus,#contract:focus{outline:none}
+#next{width:100%}
+#amounts div{border-top:1px solid #ffffff45;padding:5px 0;font-size:15px}
+#finish{font-weight:600;color:var(--gold)}
+#finish:empty{display:none}
+footer.wrap{margin-top:25px;font-size:14px}
+footer a{white-space:nowrap}
+@media(max-width:760px){
+  .panel{grid-template-columns:1fr}
+  .screen,.ledger{padding:18px}
+  .intro{padding:18px 0 6px}
+  .intro p{font-size:16px;line-height:1.4}
+  .facts{gap:6px;margin:11px 0 13px}
+  table{margin-top:0}
+  td,th{padding:6px 4px 6px 0}
+  .screen h2{margin:6px 0}
+  .screen p{margin:8px 0 12px}
+  footer.wrap{gap:14px}
+}
+@media(max-width:360px){
+  .ledger{padding:13px}
+  table{font-size:12px}
+  .track{gap:6px}
+  .facts dt{font-size:12px}
+}

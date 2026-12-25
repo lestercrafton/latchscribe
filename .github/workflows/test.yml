@@ -29,6 +29,7 @@ jobs:
           node power/check.mjs fixtures
           node power/recheck.mjs
           node promises/tests.mjs
+          node promises/test-escrow.mjs
           node promises/test-grant.mjs
           python3 -IB promises/precision.py
           python3 -IB promises/window.py
