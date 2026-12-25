@@ -1,4 +1,6 @@
 # LatchScribe
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lestercrafton-latchscribe-093350ae/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lestercrafton-latchscribe-093350ae)
+
 
 **Give an agent permission to draft. Keep the decision to send.**
 
