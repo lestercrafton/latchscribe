@@ -1,0 +1,64 @@
+namespace review
+
+// The caller binds the original alert to the right observation and normalizes units.
+// Zero represents unavailable numeric data. The rule only reviews supplied evidence.
+@derive(std.Json)
+priv struct Row {
+    same_input: bool
+    good_light: bool
+    operating: bool
+    fits: bool
+    check: str
+    decivolts: u64
+    reference: u64
+    modules: u64
+    learned: u64
+}
+
+@derive(std.Json)
+priv struct ResultRow { eligible: bool, reason: str }
+
+priv fn hold(reason: str) -> ResultRow {
+    ResultRow { eligible: false, reason: reason.clone() }
+}
+
+priv fn assess(r: Row) -> ResultRow {
+    if !r.same_input { return hold("other_input") }
+    if !r.good_light { return hold("poor_light") }
+    if !r.operating || !r.fits { return hold("not_comparable") }
+    if r.decivolts == 0 || r.decivolts > 20000 { return hold("invalid_voltage") }
+    if r.check == "voltage" {
+        if r.reference == 0 || r.reference > 20000 { return hold("invalid_baseline") }
+        if r.decivolts * 100 < r.reference * 88 || r.decivolts * 100 > r.reference * 120 {
+            return hold("outside_band")
+        }
+    } else if r.check == "modules" {
+        if r.learned == 0 || r.learned != r.modules { return hold("unconfirmed_count") }
+    } else {
+        return hold("unknown_test")
+    }
+    ResultRow { eligible: true, reason: "consistent" }
+}
+
+priv const MAX_BYTES: u64 = 2048
+
+priv fn parse(input: [u8]) -> ResultRow fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(input)
+    let count: u64 = 0
+    while cursor.next_field()?.is_some() { count += 1 }
+    if count != 9 { return hold("invalid_request") }
+    let e = std.json.decode_bytes<Row>(input)?
+    assess(e)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_BYTES { break }
+    }
+    let answer = if input.len() > MAX_BYTES { hold("invalid_request") }
+        else { parse(input) ?? hold("invalid_request") }
+    let line = std.json.encode(answer)
+    line.push("\n")
+    std.sys.Stdio.write_out(line)?
+}

@@ -132,6 +132,14 @@ We [compared component power](https://latchscribe.com/escrow/power/) on one Appl
 
 These are [component estimates and raw results](https://github.com/lestercrafton/latchscribe/tree/main/promises/energy) including background activity. The test compared fixed rules with a separate model request for every case. It cannot predict savings for other languages, a hosted model, a complete agent workflow or an electricity bill.
 
+## 2026-12-25 · Did the affected solar input recover?
+
+At Ovanova’s request, Codex checked 69 recent automatic string closures. Only 17 retained both an exact closing observation and a usable input label. A proposed rule held five of those for review. Three readings had too little light, one came from other inputs, and one exceeded the comparison band. This is a review of available evidence. It cannot establish a fleet fault rate. A separate local retry test kept five review drafts after five lost responses. No live finding was changed by either test.
+
+The [Blood example](https://github.com/lestercrafton/latchscribe/tree/main/string-review) uses fictional inputs. Its 384 combinations agreed with a separate calculation. A second Blood check applied the comparison to the 17 de-identified observations and agreed on all 12 passes and five holds. Try removing the affected input and keeping a healthy sibling. What should an automatic close require when the original observation has since been overwritten?
+
+In a separate [power comparison](https://github.com/lestercrafton/latchscribe/blob/main/string-review/FIELD.md), the simplified JavaScript check averaged 1.96 W against 15.04 W with a local 26B model call for each decision on one Mac. The component estimates include other activity. The monitor already uses fixed rules for these checks. The 87% difference is specific to this experiment.
+
 ## 2026-12-25 · Useful work per kWh
 
 We froze 12 fresh fictional escrow cases and a key before a [four-method comparison](https://latchscribe.com/workrate/). Each case ran twice per method. We discarded two replies per pass, ran each again, and counted energy for all 28 attempts. Each correct returned decision earned at most one credit per job per pass. No operator, supplier or live payment was involved.
