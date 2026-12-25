@@ -41,3 +41,9 @@ The [two compiler checks](https://github.com/lestercrafton/latchscribe/tree/main
 ## 2026-12-25 · Community review
 
 We shared the runnable mixed-language example in [Blood’s curation discussion](https://github.com/anomalyco/blood/issues/2962#issuecomment-8060004645) and [submitted it to Awesome Blood](https://github.com/ExtraBinoss/awesome-blood/issues/52). These submissions carry no endorsement. The [independent test invitation](https://github.com/lestercrafton/latchscribe/blob/main/PILOT.md) welcomes different results and offers a private route for sensitive reports.
+
+## 2026-12-25 · Independent invitations and pilot scope
+
+Five invitations were sent, one each in payment authorization, GPU reservations, energy scheduling, tool infrastructure and purchasing. At this entry there are zero confirmed independent pilot participants and zero paid commitments. We keep recipients and correspondence private. We will record replications separately from invitations and publish names only with permission.
+
+Teams can [build a private test brief](https://latchscribe.com/pilot/) or run the MIT example. The brief uses editable assumptions supplied in the browser. None of our stress-test percentages is used to estimate financial value. A scoped evaluation is available for discussion. We have not launched a production enforcement or audit service.

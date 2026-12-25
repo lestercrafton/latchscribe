@@ -34,6 +34,8 @@ Send only predefined options. No draft text, credentials, personal data or uploa
 
 ## Contribute
 
+- [Prepare a team evaluation](https://latchscribe.com/pilot/). The calculator works locally. It makes no promises of future savings and sends no input.
+
 - [Independent pilots](https://github.com/lestercrafton/latchscribe/blob/main/PILOT.md) and [Blood comparison](https://latchscribe.com/benchmark/comparison.json)
 
 - [MIT source and verification](https://github.com/lestercrafton/latchscribe)

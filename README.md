@@ -97,7 +97,7 @@ Local drafts are plaintext. The decision log records valid requests reaching the
 
 ## Build with us
 
-[Try an independent replication](PILOT.md). We welcome counterexamples, including cases the current checks miss.
+[Try an independent replication](PILOT.md) or [design an evaluation for one workflow](https://latchscribe.com/pilot/). We welcome counterexamples, including cases the current checks miss.
 
 What real tool should we model next? [Open an issue](https://github.com/lestercrafton/latchscribe/issues) with a synthetic example of a timeout, retry or approval boundary and the outcome you expect. Please keep customer information, tokens, private logs and production traces out of issues.
 

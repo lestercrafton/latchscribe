@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test one agent workflow · LatchScribe for teams</title>
+<meta name="description" content="Evaluate one agent workflow in a disposable environment. Measure duplicate actions, approval failures and review time. Build a private pilot brief.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<link rel="canonical" href="https://latchscribe.com/pilot/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/benchmark/report.css"><link rel="stylesheet" href="/pilot/pilot.css">
+<script defer src="/pilot/pilot.js"></script></head><body>
+<header><div class="wrap nav"><a class="brand" href="/"><img src="/mark.svg" width="35" height="35" alt="">LatchScribe</a><a href="/notes/">Field notes</a><a class="button" href="/benchmark/">View benchmark ↗</a></div></header>
+<main>
+<section class="wrap intro"><div>
+<div class="label">Pilot program &nbsp; / &nbsp; Ovanova</div>
+<h1>Test one action<br>before it costs you.</h1>
+<p class="lead">Choose a task your agent can repeat. Decide what the system should contain after a lost reply. Then check that state independently.</p>
+<p>Start with a disposable test environment. The pilot uses synthetic data and requires no access to production accounts.</p>
+<a class="button" href="#plan">Build a pilot brief ↓</a></div>
+<aside><div class="label">Choose a workflow</div>
+<label for="sector">Where would a retry matter?</label><select id="sector">
+<option>GPU reservation</option><option>Payment approval</option><option>Energy dispatch</option><option>Agent tool call</option><option>Purchase request</option>
+</select>
+<div aria-live="polite"><h3 id="test"></h3><p id="read"></p></div>
+<a href="/booking/">Try the booking experiment ↗</a></aside></section>
+<section class="paper"><div class="wrap">
+<div class="label">Two ways to evaluate</div><h2>Choose who runs the test.</h2>
+<div class="pair"><div><h3>Run it yourself · MIT</h3>
+<p>Use the open example, build an adapter for your isolated test system, or question a result. You keep the code and run history.</p>
+<a href="https://github.com/lestercrafton/latchscribe/blob/main/PILOT.md">Open the free replication guide ↗</a></div>
+<div><h3>Request a scoped evaluation</h3><p>Discuss a paid pilot for one workflow with Ovanova. Proposed work includes defining the expected result, testing one disposable adapter, comparing the existing controls and preparing a reproducible findings report.</p>
+<p>Available by inquiry. Scope and price require a separate agreement. There is no subscription, live monitoring service or certification offered here.</p>
+<a href="#request">Request a conversation ↓</a></div></div>
+</div></section>
+<section class="wrap section" id="plan">
+<div class="label">Build a private test brief</div><h2>What would count as a win?</h2>
+<p class="sub">These editable examples are assumptions, independent of the published benchmark. Use the number of errors your own pilot shows could be prevented, and count only the cost left after refunds or recovery.</p>
+<div class="pair"><div class="inputs">
+<label>Preventable incidents per month<input id="incidents" min="0" max="1000000" step="1" type="number" value="2"></label>
+<label>Net loss per incident in USD<input id="loss" min="0" max="10000000" step=".01" type="number" value="250"></label>
+<label>Monthly review hours saved<input id="hours" min="0" max="100000" step=".1" type="number" value="4"></label>
+<label>Cost per review hour in USD<input id="rate" min="0" max="100000" step=".01" type="number" value="50"></label>
+<label>Additional monthly operating cost in USD<input id="ops" min="0" max="10000000" step=".01" type="number" value="150"></label>
+<button id="reset">Restore example values</button></div>
+<article class="import">
+<div class="label">Monthly estimate before a pilot fee</div>
+<div aria-live="polite"><strong id="value"></strong><p id="math"></p><p id="sensitivity"></p></div>
+<p class="small">Exclude review labor already included in the loss figure. Separate setup costs still need to be deducted. No data leaves this calculator.</p>
+<button class="button" id="download">Save test brief ↓</button>
+</article>
+</div></section>
+<section class="wrap section" id="request"><div class="label">Independent pilots</div>
+<h2>Bring one hard case.</h2>
+<p class="sub">Use Ovanova’s general inquiry form. Mention LatchScribe, your workflow and the specific result you need to verify. A one-sentence example is enough. Keep customer records, account details, production access and private logs out of the inquiry. Ovanova’s form has its own contact and consent fields.</p>
+<div class="flex actions"><a class="button" href="https://ovanova.co/contact">Contact Ovanova ↗</a><a href="https://github.com/lestercrafton/latchscribe/issues/new?template=replication.yml">Share a synthetic result publicly ↗</a></div>
+<p class="small">A successful local test cannot establish that a live system is safe. Production use would require authenticated approvals, storage controls, recovery procedures and a review of the actual provider’s behavior.</p></section>
+</main><footer><div class="wrap flex"><a href="/">LatchScribe</a><a href="/notes/">Public field notes</a><a href="/llms.txt">For agents</a></div></footer>
+</body></html>

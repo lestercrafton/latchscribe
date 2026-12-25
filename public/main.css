@@ -118,7 +118,7 @@ footer span{color:var(--mute);margin-right:auto}
 .roles button{font-size:15px;padding-inline:11px}
 .connect{gap:4%}
 }
-@media(max-width:875px){
+@media(max-width:1000px){
 .hero,.connect,.usegrid{grid-template-columns:1fr;gap:36px}
 .hero{padding-top:54px}.wrap{width:min(90%,690px)}
 .ticketbody{padding-block:26px}.ticket h2{font-size:42px}.ticket li{gap:16px}.ticket small{font-size:15px}

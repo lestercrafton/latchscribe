@@ -1,0 +1,11 @@
+h1{font-size:clamp(45px,5.1vw,72px)}
+aside label{display:block;margin:20px 0 6px}
+select,input{font:inherit;color:#113935;background:#fff;border:1px solid #b0beba;padding:10px 14px;border-radius:8px;max-width:100%}
+select{width:100%;margin-bottom:25px}select:focus-visible{outline:3px solid #a7f0cf}
+aside p{margin-top:10px;font-size:17px}aside a{display:inline-block;margin-top:25px;color:#aeffdc}
+.sub{max-width:770px}.inputs label{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+input{width:138px;text-align:right}
+#value{font:normal clamp(38px,4vw,56px)/1.2 Georgia,serif;display:block;margin:22px 0 0;color:var(--green);overflow-wrap:anywhere}
+#reset{margin-top:22px;font-size:14px;text-decoration:underline;padding:0}
+#download:disabled{opacity:.5;cursor:default}
+@media(max-width:500px){input{width:110px;padding:8px}.inputs label{font-size:14px}}
