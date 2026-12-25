@@ -51,3 +51,11 @@ The [sampler](https://github.com/lestercrafton/latchscribe/blob/7500d248f455e945
 Background power differed between passes, so we repeated both orders with the same cases, model, prompt, rule, counter channels and two-second schedule. We preserved the first run above. The repeat measured **2.34 W for the rule and 11.86 W for the model**, a 80.25% difference. Individual passes differed by 80.4% and 80.1%. Mean energy per slot was 4.71 J and 23.84 J, respectively. The agreement counts remained 34 of 34 and 26 of 34. These are repeated decisions on the same 17 observations.
 
 The direction held up across runs. The size varied with machine activity. Run `python3 -IB power/verify.py repeat.json` to recompute the [repeat counters](power/repeat.json). The experiment does not establish savings in the operating portal.
+
+## Trying the follow-up workflow
+
+On December 25 we joined the proposed monitor and the proposed office workflow in an offline test. The same 17 closing observations produced the same 12 passes and five holds. We simulated a person choosing to record one internal note and confirm one draft service call for each hold. The reports contained reason categories only. A hold alone does not authorize a call.
+
+The test used the proposed application handlers, the [JavaScript draft policy](../adapters/README.md) and disposable SQLite databases. We discarded the first ten responses, read the saved state independently and retried. All ten retries returned the original IDs. Changing the text under the same keys produced ten conflicts. The five cases retained five notes, five draft calls and ten standard review steps. No questions went to the assistant inbox and there were no model requests. A separate test in the local Worker environment interrupted a write at the second checklist step and verified that no partial call, receipt or alert acknowledgement survived.
+
+These are controlled tests of the proposed workflow with simulated confirmations. No live alerts were changed or service calls dispatched. The private records and application code remain internal. The public adapter checks a proposed decision. The host still needs to enforce uniqueness, compare the saved payload and commit every related write in one transaction.
