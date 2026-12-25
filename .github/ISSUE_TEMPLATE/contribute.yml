@@ -1,0 +1,29 @@
+name: Find a way to help
+description: Tell us what interests you and ask for one small task. No coding experience needed.
+title: "Help me choose a first task"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome! If you [found an open task](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22), comment there instead. You can start a small draft pull request without waiting for an assignment.
+
+        This thread is public. Skip contact details, credentials, private data and logs. [Report security concerns privately](https://github.com/lestercrafton/latchscribe/security/advisories/new).
+  - type: dropdown
+    id: interest
+    attributes:
+      label: What would you like to try?
+      options:
+        - Test the browser demo or explain something confusing
+        - Improve documentation or examples
+        - Write a test or fix a bug
+        - Repeat a benchmark or compare another tool
+        - Suggest a use case
+        - Help me choose
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What would make it easy to start?
+      description: Optional. Mention a tool you already use, how much time you have, or a step that got in the way.
+      placeholder: I have 20 minutes and a browser. Could I try a retry example?

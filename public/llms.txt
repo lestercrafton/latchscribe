@@ -2,6 +2,10 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Contribute
+
+[Find an open first issue](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22), [ask for a task](https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml) or read the [contributor guide](https://github.com/lestercrafton/latchscribe/blob/main/CONTRIBUTING.md). Check existing work before starting. Small draft pull requests are welcome. Use synthetic data and keep security reports private.
+
 ## Challenge a result
 
 - [Compare retry runtimes and policy engines](https://latchscribe.com/benchmark/peers/) and [recount all measured rows](https://github.com/lestercrafton/latchscribe/tree/main/bench/peers) with Node.

@@ -2,6 +2,8 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
+**Want to help?** [Find a first issue](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Ask for a task](https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml) · [Contribute without writing code](CONTRIBUTING.md#choose-a-starting-point)
+
 [Head-to-head runtime results](https://latchscribe.com/benchmark/peers/) · [Reproduce the comparison](bench/peers/README.md)
 
 [Million-call endurance test](https://latchscribe.com/benchmark/endurance/) · [Mac and Linux results](bench/endurance/replication/README.md) · [Recount the results](bench/endurance/README.md) · [Submit a counterexample](https://github.com/lestercrafton/latchscribe/discussions/4)
