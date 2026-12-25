@@ -2,6 +2,14 @@
 
 On December 25, 2026, the Ovanova project team used Codex to compare a proposed recovery rule with saved decisions from a solar monitoring system. This was a read-only historical review. The public example uses invented data. The observations below are aggregate results from a separate internal test.
 
+## Update after adding a provider timestamp check
+
+A later revision also checks when the provider measured the reading. A fresh download can contain an older report. On the same 17 cases, **nine passed both timing scenarios, five stayed on hold, and three depended on a missing earlier timestamp**. A live decision with insufficient evidence stays open for review.
+
+The time of the last observation that showed the fault was unavailable for some records because an hourly row could be replaced. We tested the earliest known time in the episode and, separately, a hypothetical observation immediately before the closing download where the earlier time was unavailable. The first scenario gave 12 passes and five holds. The second gave nine passes and eight holds. We cannot tell which time applied to the three additional cases. This is a sensitivity test. The original comparison and measurements below did not include the additional timestamp check.
+
+We repeated the offline follow-up test in both scenarios. All ten original retries and all sixteen retries in the second scenario returned their original IDs. Every changed request conflicted. Neither scenario made a model request or changed live records.
+
 ## Evidence still available
 
 The review covered 69 current alert records on active plants that showed an automatic string closure in the preceding 30 days. A record can be reused for a later episode. This is not a count of every closure over the month.
