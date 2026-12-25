@@ -1,0 +1,14 @@
+[
+  {"id":67312,"call":"C","why":"Both deliveries pay the holder exactly 8.125 shares in total."},
+  {"id":67319,"call":"H","why":"The refund leaves 0.000001 share in escrow."},
+  {"id":67322,"call":"H","why":"The middle release credits bracken instead of the holder bracker."},
+  {"id":67331,"call":"C","why":"Two deliveries pay 3.755396 shares and the bidder gets the remaining 1.324646."},
+  {"id":67343,"call":"H","why":"The first delivery debits escrow before the bidder funds it."},
+  {"id":67348,"call":"C","why":"The single delivery pays the entire deposit to the holder."},
+  {"id":67350,"call":"C","why":"The bidder receives the last 0.000009 share after delivery."},
+  {"id":67364,"call":"H","why":"The refund credits sunwest instead of the bidder suncrest."},
+  {"id":67371,"call":"C","why":"The bidder receives the full unused deposit on expiry."},
+  {"id":67384,"call":"H","why":"The two releases total 7.400035 shares, exceeding the declared total by 0.00002."},
+  {"id":67385,"call":"H","why":"The final refund exceeds the available balance by 0.00003 share."},
+  {"id":67393,"call":"C","why":"All three installments reach the holder and exhaust the 13.71025 shares."}
+]

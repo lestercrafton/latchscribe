@@ -63,3 +63,8 @@ public/.well-known/mcp/
 !public/escrow/power/measurements.json
 !public/escrow/cases.json
 !public/escrow/assisted.json
+
+!public/workrate/cases.json
+!public/workrate/key.json
+!public/workrate/receipt.json
+!public/workrate/samples.json

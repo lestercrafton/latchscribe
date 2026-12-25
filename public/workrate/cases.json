@@ -1,0 +1,678 @@
+[
+  {
+    "contract": {
+      "id": 67312,
+      "status": "settled",
+      "holder": "meridian",
+      "bidder": "alto",
+      "committed_shares": 8.125,
+      "released_shares": 8.125
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:alto",
+        "delta": -8.125
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67312",
+        "delta": 8.125
+      },
+      {
+        "id": 3,
+        "entry": 4,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67312",
+        "delta": -2.724999
+      },
+      {
+        "id": 4,
+        "entry": 4,
+        "kind": "release_on_delivery",
+        "account": "agent:meridian",
+        "delta": 2.724999
+      },
+      {
+        "id": 5,
+        "entry": 8,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67312",
+        "delta": -5.400001
+      },
+      {
+        "id": 6,
+        "entry": 8,
+        "kind": "release_on_delivery",
+        "account": "agent:meridian",
+        "delta": 5.400001
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67319,
+      "status": "expired",
+      "holder": "rook",
+      "bidder": "clearbay",
+      "committed_shares": 6.71244,
+      "released_shares": 4.100171
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:clearbay",
+        "delta": -6.71244
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67319",
+        "delta": 6.71244
+      },
+      {
+        "id": 3,
+        "entry": 3,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67319",
+        "delta": -4.100171
+      },
+      {
+        "id": 4,
+        "entry": 3,
+        "kind": "release_on_delivery",
+        "account": "agent:rook",
+        "delta": 4.100171
+      },
+      {
+        "id": 5,
+        "entry": 12,
+        "kind": "return_expired",
+        "account": "escrow:contract:67319",
+        "delta": -2.612268
+      },
+      {
+        "id": 6,
+        "entry": 12,
+        "kind": "return_expired",
+        "account": "agent:clearbay",
+        "delta": 2.612268
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67322,
+      "status": "settled",
+      "holder": "bracker",
+      "bidder": "marsh",
+      "committed_shares": 9.376,
+      "released_shares": 9.376
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:marsh",
+        "delta": -9.376
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67322",
+        "delta": 9.376
+      },
+      {
+        "id": 3,
+        "entry": 2,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67322",
+        "delta": -1.25
+      },
+      {
+        "id": 4,
+        "entry": 2,
+        "kind": "release_on_delivery",
+        "account": "agent:bracker",
+        "delta": 1.25
+      },
+      {
+        "id": 5,
+        "entry": 7,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67322",
+        "delta": -3.126
+      },
+      {
+        "id": 6,
+        "entry": 7,
+        "kind": "release_on_delivery",
+        "account": "agent:bracken",
+        "delta": 3.126
+      },
+      {
+        "id": 7,
+        "entry": 11,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67322",
+        "delta": -5
+      },
+      {
+        "id": 8,
+        "entry": 11,
+        "kind": "release_on_delivery",
+        "account": "agent:bracker",
+        "delta": 5
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67331,
+      "status": "expired",
+      "holder": "silverpine",
+      "bidder": "campo",
+      "committed_shares": 5.080042,
+      "released_shares": 3.755396
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:campo",
+        "delta": -5.080042
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67331",
+        "delta": 5.080042
+      },
+      {
+        "id": 3,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67331",
+        "delta": -1.112212
+      },
+      {
+        "id": 4,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "agent:silverpine",
+        "delta": 1.112212
+      },
+      {
+        "id": 5,
+        "entry": 9,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67331",
+        "delta": -2.643184
+      },
+      {
+        "id": 6,
+        "entry": 9,
+        "kind": "release_on_delivery",
+        "account": "agent:silverpine",
+        "delta": 2.643184
+      },
+      {
+        "id": 7,
+        "entry": 16,
+        "kind": "return_expired",
+        "account": "escrow:contract:67331",
+        "delta": -1.324646
+      },
+      {
+        "id": 8,
+        "entry": 16,
+        "kind": "return_expired",
+        "account": "agent:campo",
+        "delta": 1.324646
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67343,
+      "status": "settled",
+      "holder": "cedar",
+      "bidder": "bridgeport",
+      "committed_shares": 5.2,
+      "released_shares": 5.2
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67343",
+        "delta": -2.1375
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "release_on_delivery",
+        "account": "agent:cedar",
+        "delta": 2.1375
+      },
+      {
+        "id": 3,
+        "entry": 2,
+        "kind": "commit",
+        "account": "agent:bridgeport",
+        "delta": -5.2
+      },
+      {
+        "id": 4,
+        "entry": 2,
+        "kind": "commit",
+        "account": "escrow:contract:67343",
+        "delta": 5.2
+      },
+      {
+        "id": 5,
+        "entry": 7,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67343",
+        "delta": -3.0625
+      },
+      {
+        "id": 6,
+        "entry": 7,
+        "kind": "release_on_delivery",
+        "account": "agent:cedar",
+        "delta": 3.0625
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67348,
+      "status": "settled",
+      "holder": "lagoon",
+      "bidder": "alpine",
+      "committed_shares": 16.203143,
+      "released_shares": 16.203143
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:alpine",
+        "delta": -16.203143
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67348",
+        "delta": 16.203143
+      },
+      {
+        "id": 3,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67348",
+        "delta": -16.203143
+      },
+      {
+        "id": 4,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "agent:lagoon",
+        "delta": 16.203143
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67350,
+      "status": "expired",
+      "holder": "wharf",
+      "bidder": "glendale",
+      "committed_shares": 4.675,
+      "released_shares": 4.674991
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:glendale",
+        "delta": -4.675
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67350",
+        "delta": 4.675
+      },
+      {
+        "id": 3,
+        "entry": 3,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67350",
+        "delta": -4.674991
+      },
+      {
+        "id": 4,
+        "entry": 3,
+        "kind": "release_on_delivery",
+        "account": "agent:wharf",
+        "delta": 4.674991
+      },
+      {
+        "id": 5,
+        "entry": 14,
+        "kind": "return_expired",
+        "account": "escrow:contract:67350",
+        "delta": -0.000009
+      },
+      {
+        "id": 6,
+        "entry": 14,
+        "kind": "return_expired",
+        "account": "agent:glendale",
+        "delta": 0.000009
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67364,
+      "status": "expired",
+      "holder": "ardent",
+      "bidder": "suncrest",
+      "committed_shares": 8.35,
+      "released_shares": 3.602
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:suncrest",
+        "delta": -8.35
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67364",
+        "delta": 8.35
+      },
+      {
+        "id": 3,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67364",
+        "delta": -3.602
+      },
+      {
+        "id": 4,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "agent:ardent",
+        "delta": 3.602
+      },
+      {
+        "id": 5,
+        "entry": 13,
+        "kind": "return_expired",
+        "account": "escrow:contract:67364",
+        "delta": -4.748
+      },
+      {
+        "id": 6,
+        "entry": 13,
+        "kind": "return_expired",
+        "account": "agent:sunwest",
+        "delta": 4.748
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67371,
+      "status": "expired",
+      "holder": "coral",
+      "bidder": "bayline",
+      "committed_shares": 12.7356,
+      "released_shares": 0
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:bayline",
+        "delta": -12.7356
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67371",
+        "delta": 12.7356
+      },
+      {
+        "id": 3,
+        "entry": 10,
+        "kind": "return_expired",
+        "account": "escrow:contract:67371",
+        "delta": -12.7356
+      },
+      {
+        "id": 4,
+        "entry": 10,
+        "kind": "return_expired",
+        "account": "agent:bayline",
+        "delta": 12.7356
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67384,
+      "status": "settled",
+      "holder": "westmere",
+      "bidder": "firgrove",
+      "committed_shares": 7.400035,
+      "released_shares": 7.400015
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:firgrove",
+        "delta": -7.400035
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67384",
+        "delta": 7.400035
+      },
+      {
+        "id": 3,
+        "entry": 2,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67384",
+        "delta": -2.150016
+      },
+      {
+        "id": 4,
+        "entry": 2,
+        "kind": "release_on_delivery",
+        "account": "agent:westmere",
+        "delta": 2.150016
+      },
+      {
+        "id": 5,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67384",
+        "delta": -5.250019
+      },
+      {
+        "id": 6,
+        "entry": 6,
+        "kind": "release_on_delivery",
+        "account": "agent:westmere",
+        "delta": 5.250019
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67385,
+      "status": "expired",
+      "holder": "topaz",
+      "bidder": "oakridge",
+      "committed_shares": 11.83,
+      "released_shares": 8.21047
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:oakridge",
+        "delta": -11.83
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67385",
+        "delta": 11.83
+      },
+      {
+        "id": 3,
+        "entry": 4,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67385",
+        "delta": -5.10721
+      },
+      {
+        "id": 4,
+        "entry": 4,
+        "kind": "release_on_delivery",
+        "account": "agent:topaz",
+        "delta": 5.10721
+      },
+      {
+        "id": 5,
+        "entry": 7,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67385",
+        "delta": -3.10326
+      },
+      {
+        "id": 6,
+        "entry": 7,
+        "kind": "release_on_delivery",
+        "account": "agent:topaz",
+        "delta": 3.10326
+      },
+      {
+        "id": 7,
+        "entry": 15,
+        "kind": "return_expired",
+        "account": "escrow:contract:67385",
+        "delta": -3.61956
+      },
+      {
+        "id": 8,
+        "entry": 15,
+        "kind": "return_expired",
+        "account": "agent:oakridge",
+        "delta": 3.61956
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 67393,
+      "status": "settled",
+      "holder": "ashford",
+      "bidder": "falcon",
+      "committed_shares": 13.71025,
+      "released_shares": 13.71025
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 1,
+        "kind": "commit",
+        "account": "agent:falcon",
+        "delta": -13.71025
+      },
+      {
+        "id": 2,
+        "entry": 1,
+        "kind": "commit",
+        "account": "escrow:contract:67393",
+        "delta": 13.71025
+      },
+      {
+        "id": 3,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67393",
+        "delta": -4.051058
+      },
+      {
+        "id": 4,
+        "entry": 5,
+        "kind": "release_on_delivery",
+        "account": "agent:ashford",
+        "delta": 4.051058
+      },
+      {
+        "id": 5,
+        "entry": 8,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67393",
+        "delta": -3.371192
+      },
+      {
+        "id": 6,
+        "entry": 8,
+        "kind": "release_on_delivery",
+        "account": "agent:ashford",
+        "delta": 3.371192
+      },
+      {
+        "id": 7,
+        "entry": 12,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:67393",
+        "delta": -6.288
+      },
+      {
+        "id": 8,
+        "entry": 12,
+        "kind": "release_on_delivery",
+        "account": "agent:ashford",
+        "delta": 6.288
+      }
+    ]
+  }
+]
