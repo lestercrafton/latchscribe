@@ -1,0 +1,9 @@
+{
+  "name": "latchscribe-authz-check",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "4.16.0",
+    "casbin": "5.51.1"
+  }
+}

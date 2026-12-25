@@ -1,0 +1,20 @@
+namespace fintech
+
+test "a one-cent difference changes the obligation" {
+    assert evaluate_typed(11,TELLER,21,21,CREATE,WRITE_SCOPE,11,0,999999) == POST
+    assert evaluate_typed(11,TELLER,21,21,CREATE,WRITE_SCOPE,11,0,1000000) == REVIEW
+    assert evaluate_typed(11,TELLER,21,21,CREATE,WRITE_SCOPE,12,0,1000000) == NOT_MAKER
+}
+
+test "an absent ID never proves tenancy or maker identity" {
+    assert evaluate_typed(12,MANAGER,0,0,APPROVE,CHECK_SCOPE,11,1,10) == WRONG_TENANT
+    assert evaluate_typed(0,TELLER,21,21,CREATE,WRITE_SCOPE,0,0,10) == NOT_MAKER
+    assert evaluate_typed(11,MANAGER,21,21,APPROVE,CHECK_SCOPE,11,1,10) == SELF_REVIEW
+    assert evaluate_typed(11,MANAGER,21,21,APPROVE,CHECK_SCOPE,11,0,10) == NOT_PENDING
+    assert evaluate_typed(11,MANAGER,21,21,0,CHECK_SCOPE,11,0,10) == UNKNOWN
+}
+
+test "no verdict for an invalid wire request" {
+    let buffer = std.bytes.Bytes.zeroed(128)
+    assert evaluate(b"{}", mut buffer.slice_mut(0,128)) == 0
+}

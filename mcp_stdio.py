@@ -191,9 +191,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--agent", choices=ROLES, default="researcher")
+    parser.add_argument("--task-id", help="Trusted task ID for draft creation. Keep it across restarts.")
     args = parser.parse_args()
+    if args.task_id is not None and args.agent != "writer":
+        parser.error("--task-id requires --agent writer")
     os.umask(0o077)
-    serve(Session(Store(args.db), args.agent), sys.stdin.buffer, sys.stdout.buffer)
+    serve(Session(Store(args.db, task_id=args.task_id), args.agent), sys.stdin.buffer, sys.stdout.buffer)
 
 
 if __name__ == "__main__":

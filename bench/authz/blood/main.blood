@@ -1,0 +1,134 @@
+namespace fintech
+
+// Fixed policy for the published single-role, single-scope catalog.
+// Amounts are integer cents. Empty strings represent absent fields.
+@derive(std.Json)
+priv struct Request {
+    subject: str
+    role: str
+    tenant: str
+    resourceTenant: str
+    action: str
+    scope: str
+    maker: str
+    status: str
+    amount: u64
+}
+
+@derive(std.Json)
+priv struct Verdict {
+    decision: str
+    reason: str
+    obligation: str
+}
+
+priv fn deny(reason: str) -> Verdict {
+    Verdict { decision: "deny", reason: reason.clone(), obligation: "" }
+}
+
+priv fn permit(obligation: str) -> Verdict {
+    Verdict { decision: "permit", reason: "Permit", obligation: obligation.clone() }
+}
+
+// Both entry points use the same policy. Integer tags represent values,
+// never a scenario index or a precomputed decision.
+priv const READ: u32 = 1
+priv const OPEN: u32 = 2
+priv const CREATE: u32 = 3
+priv const APPROVE: u32 = 4
+priv const REJECT: u32 = 5
+priv const TELLER: u32 = 1
+priv const MANAGER: u32 = 2
+priv const COMPLIANCE: u32 = 3
+priv const READ_SCOPE: u32 = 1
+priv const WRITE_SCOPE: u32 = 2
+priv const CHECK_SCOPE: u32 = 3
+
+priv const PERMIT: u32 = 1
+priv const POST: u32 = 2
+priv const REVIEW: u32 = 3
+priv const MISSING_SCOPE: u32 = 4
+priv const WRONG_TENANT: u32 = 5
+priv const WRONG_ROLE: u32 = 6
+priv const NOT_MAKER: u32 = 7
+priv const SELF_REVIEW: u32 = 8
+priv const NOT_PENDING: u32 = 9
+priv const UNKNOWN: u32 = 10
+
+priv fn rule(action: u32, role: u32, scope: u32, same: bool, maker: bool,
+             pending: bool, amount: u64) -> u32 {
+    let checker = role == MANAGER || role == COMPLIANCE
+    if action == READ {
+        if scope != READ_SCOPE { return MISSING_SCOPE }
+    } else if action == OPEN {
+        if role != MANAGER { return WRONG_ROLE }
+    } else if action == CREATE {
+        if scope != WRITE_SCOPE { return MISSING_SCOPE }
+        if !checker && role != TELLER { return WRONG_ROLE }
+        if !maker { return NOT_MAKER }
+        if !same { return WRONG_TENANT }
+        return if amount >= 1000000 { REVIEW } else { POST }
+    } else if action == APPROVE || action == REJECT {
+        if scope != CHECK_SCOPE { return MISSING_SCOPE }
+        if !checker { return WRONG_ROLE }
+        if !same { return WRONG_TENANT }
+        if !pending { return NOT_PENDING }
+        if maker { return SELF_REVIEW }
+    } else { return UNKNOWN }
+    if !same { return WRONG_TENANT }
+    PERMIT
+}
+
+// Equal identities share one symbol. Zero means missing.
+// The catalog fits unsigned 32-bit cents. The host rejects larger values.
+@export("evaluate_typed")
+pub fn evaluate_typed(subject: u32, role: u32, tenant: u32, resource: u32,
+                      action: u32, scope: u32, maker: u32, status: u32, amount: u32) -> u32 {
+    rule(action, role, scope, tenant != 0 && tenant == resource,
+         maker != 0 && subject == maker, status == 1, amount.to_u64())
+}
+
+priv fn decide(r: Request) -> Verdict {
+    let action: u32 = if r.action == "bank.account.read" { READ }
+        else if r.action == "bank.account.create" { OPEN }
+        else if r.action == "bank.transaction.create" { CREATE }
+        else if r.action == "bank.transaction.approve" { APPROVE }
+        else if r.action == "bank.transaction.reject" { REJECT }
+        else { 0 }
+    let role: u32 = if r.role == "Teller" { TELLER }
+        else if r.role == "BranchManager" { MANAGER }
+        else if r.role == "ComplianceOfficer" { COMPLIANCE }
+        else { 0 }
+    let scope: u32 = if r.scope == "bank.read" { READ_SCOPE }
+        else if r.scope == "bank.transactions.write" { WRITE_SCOPE }
+        else if r.scope == "bank.approvals.write" { CHECK_SCOPE }
+        else { 0 }
+    let code = rule(action, role, scope, r.tenant == r.resourceTenant && !r.tenant.trim().is_empty(),
+                    !r.maker.is_empty() && r.maker == r.subject, r.status == "Pending", r.amount)
+    if code == PERMIT { return permit("") }
+    if code == POST { return permit("post_immediately") }
+    if code == REVIEW { return permit("require_approval") }
+    if code == MISSING_SCOPE { return deny("MissingScope") }
+    if code == WRONG_TENANT { return deny("TenantMismatch") }
+    if code == WRONG_ROLE { return deny("RoleNotAuthorized") }
+    if code == NOT_MAKER { return deny("SubjectNotMaker") }
+    if code == SELF_REVIEW { return deny("MakerEqualsChecker") }
+    if code == NOT_PENDING { return deny("NotPending") }
+    deny("UnknownAction")
+}
+
+// A single request per call. Zero signals an invalid input or short output buffer.
+@export("evaluate")
+pub fn evaluate(data: [u8], mut dst: [u8]) -> u32 {
+    if data.len() > 4096 { return 0 }
+    let r = std.json.decode_bytes<Request>(data) ?? return 0
+    let encoded = std.json.encode(decide(r))
+    let i: u64 = 0
+    let bytes = std.bytes.of_str(encoded)
+    if bytes.len() > dst.len() || bytes.len() > 512 { return 0 }
+    while i < bytes.len() {
+        dst[i] = bytes[i]
+        i += 1
+    }
+    i.to_u32()
+}
