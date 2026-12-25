@@ -4,6 +4,8 @@
 
 ## Power and compute
 
+- [Offline calendar-change test](https://github.com/lestercrafton/latchscribe/blob/main/power/recheck.mjs). Run node power/recheck.mjs in a trusted checkout with Node 22 or later.
+
 - [Run the Blood planner](https://latchscribe.com/power/), [native example input](https://latchscribe.com/power/example.json), [405 synthetic replays](https://latchscribe.com/power/cases.json) and [input contract](https://github.com/lestercrafton/latchscribe/tree/main/power).
 - [Check APFA dispatch arithmetic](https://latchscribe.com/power/#records) with [normalized public evidence](https://latchscribe.com/power/readings.json). These checks do not authenticate telemetry, promise capacity or grant authority to act.
 

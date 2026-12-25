@@ -27,6 +27,7 @@ jobs:
           node bench/check.mjs python 1000 1225
           node bench/check-report.mjs
           node power/check.mjs fixtures
+          node power/recheck.mjs
           node site-build.js
       - name: Check the HTTP demo with local fixtures
         run: node tests/mcp_http.js

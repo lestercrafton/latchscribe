@@ -6,6 +6,12 @@ A site has one computer, spare solar and a fixed battery allowance after protect
 
 The [planner](planner.blood) is pure. The [command](main.blood) declares only standard input and output. It has no access to equipment, a clock, a calendar service, payments or bookings. An operator supplies a coherent snapshot for one co-located machine. Every output is advisory.
 
+## Test your scheduler without installing Blood
+
+From the repository root with Node 22 or later, run `node power/recheck.mjs`. It runs the supplied WebAssembly locally with synthetic inputs. A new reservation takes the suggested 07:20 start. An agent that keeps the old answer would send the job to a busy computer. The test expects 08:10 instead. Two more checks cover an impossible deadline with no battery allowance and an expired reading.
+
+To try a different scheduler, change only [propose](recheck.mjs) to return its status and suggested UTC start. Use a disposable, read-only test environment. Keep the same objective and units for comparisons. These cases catch stale answers and specific scheduling mistakes. They cannot enforce atomic reservations or guarantee safety on real equipment.
+
 ## Run it
 
 Use the existing Blood 0.0.21 toolchain. From this directory, run the following commands.
