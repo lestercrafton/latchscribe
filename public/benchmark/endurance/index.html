@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One million local calls · LatchScribe endurance test</title>
+<meta name="description" content="Replay a million local agent calls, compare two Blood process modes and inspect the effects of 20,000 forced restarts. Six public tools, results and reproducible checks.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/mark.svg">
+<link rel="canonical" href="https://latchscribe.com/benchmark/endurance/">
+<link rel="stylesheet" href="/benchmark/report.css">
+<link rel="stylesheet" href="/benchmark/endurance/style.css">
+<script defer src="/benchmark/endurance/app.js"></script>
+</head>
+<body>
+<header><nav class="wrap nav" aria-label="Benchmark navigation">
+<a class="brand" href="/"><img src="/mark.svg" width="35" height="35" alt="">LatchScribe</a>
+<a href="#tests">Six public tools</a><a class="button" href="#challenge">Run the challenge ↓</a>
+</nav></header>
+<main>
+<section class="wrap intro">
+<div>
+<div class="label">Endurance test &nbsp; / &nbsp; 25 Dec 2026</div>
+<h1>One million calls.<br>Every decision replayed.</h1>
+<p class="lead">A thousand scripted clients asked LatchScribe to save, retry, read and delete fictional drafts. We checked the surviving records and ran every journal entry through Blood again.</p>
+<div class="flex actions"><a href="#restart">Explore a restart ↓</a><a href="#failures">See what failed ↓</a></div>
+</div>
+<aside>
+<div class="label">What happened to the million calls?</div>
+<div class="metric">90,000 <span>drafts saved</span></div>
+<div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<ul class="mix">
+<li>Saved a new draft <b>90,000</b></li>
+<li>Reused an existing draft <b>180,000</b></li>
+<li>Read a draft <b>200,000</b></li>
+<li>Waited for approval <b>100,000</b></li>
+<li>Blocked by policy <b>430,000</b></li>
+</ul>
+<p>No unexpected drafts, approvals, quota overruns or replay differences were observed in this workload.</p>
+</aside>
+</section>
+<p id="error" class="wrap" role="alert" hidden>The interactive results are unavailable. All measured rows are linked below.</p>
+<noscript><p class="wrap">Interactive comparisons need JavaScript. The tables and raw measurements are available below.</p></noscript>
+<section class="paper" id="restart"><div class="wrap">
+<div class="label">01 &nbsp; / &nbsp; Separate process interruption test</div>
+<h2>Did the write go through?</h2>
+<p class="scope">The caller sees no reply in either case. We stopped the local Python process on opposite sides of the SQLite commit. A new process reopened the same database, checked the rows and retried with a fresh key under the same task ID.</p>
+<div class="controls">
+<label>Stop the process
+<select id="cut" disabled><option value="after">Just after commit</option><option value="before">Just before commit</option></select></label>
+<label>Run Blood
+<select id="lifetime" disabled><option value="session">One process per session</option><option value="process">One process per call</option></select></label>
+</div>
+<div id="scenario" aria-live="polite">
+<div class="steps">
+<div><div class="label">On reopening</div><strong id="existing">1 draft</strong><span id="debit">One unit already spent</span></div>
+<div><div class="label">Retry decision</div><strong id="decision">Reuse</strong><span id="explain">Return the original draft ID</span></div>
+<div><div class="label">After recovery</div><strong>1 draft</strong><span>One unit spent in total</span></div>
+</div>
+<p id="recovered" class="result">Both modes recovered all 5,000 interruptions on each side of the commit.</p>
+</div>
+<p class="small scope">Timing starts when the supervisor launches the replacement interpreter. It ends when that process reports the checked retry. It excludes failure detection and shutdown. Eight supervisors ran in parallel. We interrupted processes, not power to the machine.</p>
+<div class="flex actions"><a href="restarts.csv" download>10,000 per-call trials ↓</a><a href="session-restarts.csv" download>10,000 session trials ↓</a></div>
+</div></section>
+<section class="wrap section" id="speed">
+<div class="label">02 &nbsp; / &nbsp; Local MCP writer</div>
+<h2>How much does startup cost?</h2>
+<p class="scope">We added an optional session that keeps Blood running. Every request still gets its own policy decision and transaction. Compare 120-call bursts in the local writer. A fresh server and database started each trial.</p>
+<div class="controls">
+<label>Draft contents<select id="work" disabled><option value="distinct">120 distinct drafts</option><option value="retry">One draft and 119 retries</option></select></label>
+<label>Requests in flight<select id="width" disabled><option value="1">One at a time</option><option value="16">Up to 16 at a time</option></select></label>
+</div>
+<div id="load" aria-live="polite">
+<table aria-label="Measured local writer bursts">
+<thead><tr><th scope="col">Blood process</th><th scope="col">Calls/s</th><th scope="col">Median ms</th><th scope="col">95th % ms</th><th scope="col">99th % ms</th></tr></thead>
+<tbody id="rates"></tbody></table>
+<div class="detail"><b id="change">Distinct drafts, one at a time, rose from 308 to 1,164 calls per second.</b>
+<span>Every trial finished without a reported error. All 2,880 calls were checked against the saved drafts and receipts.</span></div>
+</div>
+<p class="small scope">Medians of three runs per setting on one M3 Max. A local adapter handles initialization for mcpbench. The bridge processes requests in order. Its 120 calls per minute limit still applies, so these short bursts cannot predict sustained throughput.</p>
+<a href="load.csv" download>Download all 24 burst measurements ↓</a>
+</section>
+<section class="paper" id="tests"><div class="wrap">
+<div class="label">03 &nbsp; / &nbsp; Six public tools</div>
+<h2>What held up, and what failed?</h2>
+<p class="scope">These are project-run experiments. We used synthetic inputs throughout. The links explain where we adapted a benchmark to LatchScribe, how to rerun it and which parts of each reference system we left out.</p>
+<div class="tests">
+<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/ordering">Porcupine ↗</a></h3><strong>96 of 96 histories</strong><p>Eight overlapping callers shared tight budgets. Every recorded history fit a legal ordering. The checker rejected all 384 histories we deliberately altered.</p></article>
+<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/ordering#hcp-inspired-draft-controls">HCP-inspired checks ↗</a></h3><strong>12 of 12 controls</strong><p>We tested role limits, a one-use deletion approval, its exact target and the record of a refusal. This covers a subset of the reference runtime’s capabilities.</p></article>
+<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/recovery#agentretry">AgentRetry ↗</a></h3><strong>181 extra writes → 0</strong><p>Across 4,064 scripted episodes per mode, stable task IDs stopped duplicate writes. The original callers still escalated 1,072 times, including 312 missing writes.</p></article>
+<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/recovery#agent-effects-testkit">Agent Effects Testkit ↗</a></h3><strong>14 of 15 → 15 of 15</strong><p>The key-only control wrote twice when a caller retried with a new key after commit. The task-scoped adapter passed all contracts. Six trials stopped at upstream preflight.</p></article>
+<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/mcp#local-writer-load">mcpbench ↗</a></h3><strong>2,880 local calls</strong><p>The driver exercised the real draft store through a local adapter. We counted 1,452 new drafts and 1,428 returns of an existing draft.</p></article>
+<article class="warning"><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/mcp#http-compatibility">Official MCP conformance ↗</a></h3><strong>79 checks still failed</strong><p>Adding cache hints on four operations raised wire schema checks from 84/88 to 88/88. The broader suite still returned a failure status.</p></article>
+</div>
+<div id="failures">
+<h3>Open limits</h3>
+<p><b>HTTP compatibility.</b> Across four requested protocol revisions, the retest recorded 136 passes, 79 failures, four warnings, five skips and six informational results. Of the failures, 52 expected specific SDK examples and 25 expected capabilities the demo does not advertise. Two expected a local HTTP origin. We kept the HTTPS allowlist. This is partial conformance.</p>
+<p><b>When callers stop.</b> A task ID alone cannot finish a write nobody retries. In a separate test the host knew each authorized draft in advance. It resumed 879 interrupted writes, creating 312 missing drafts and reusing 567. Each finished once. That changes the caller contract and leaves the original AgentRetry scores intact.</p>
+<div class="flex actions"><a href="before.csv" download>Original MCP results ↓</a><a href="after.csv" download>MCP retest ↓</a><a href="agent-retry.csv" download>AgentRetry ↓</a><a href="preauthorized.csv" download>Recovery follow-up ↓</a></div>
+</div>
+</div></section>
+<section class="section wrap" id="machine">
+<div class="label">04 &nbsp; / &nbsp; Resources and workload</div>
+<h2>What did a million calls cost?</h2>
+<p class="scope">The store test used ten local writers, each serving 100 queued clients against its own database. Each of ten batches started with fresh stores. Turnaround includes setup, every SQLite transaction, independent checks and a second pass through Blood to replay the journal.</p>
+<div class="stats" id="stats"></div>
+<p id="energy" class="scope"></p>
+<p class="small scope">These are gross machine-wide estimates for CPU, GPU, DRAM0 and ANE0 on one Apple M3 Max. Other work ran during part of the interval. We did not measure wall power or isolate energy attributable to the program. Memory is the largest individual Python worker peak, excluding child processes.</p>
+<details><summary>Were 1,000 clients writing to one database?</summary><p>The million-call workload had 1,000 outstanding client requests before the writers started. A separate exercise queued 1,000 different tasks for one remaining unit on a single database, using 16 worker threads. One won, the other 999 were blocked, and a retry recovered the winner’s original draft without another charge.</p><a href="race.csv" download>Download the shared-budget race ↓</a></details>
+<details><summary>What qualified as a correct result?</summary><p>We required the expected decision for every call, exact draft contents and receipt links, correct quotas, pending approval targets and a complete replay. Blocked attempts include requests to send. There is no mail transport in this example. All stores used fictional text and disposable files.</p></details>
+<div class="flex actions"><a href="million.csv" download>100 database measurements ↓</a><a href="measurement.txt" download>Raw energy counters ↓</a><a href="approvals.csv" download>Approval checks ↓</a></div>
+</section>
+<section class="paper" id="challenge"><div class="wrap">
+<div class="label">05 &nbsp; / &nbsp; Open challenge</div>
+<h2>Can you reproduce it?</h2>
+<p class="scope">Start with the recorded results. Run this from a checkout of the repository with Node 22 or newer. No package installation is needed to check the arithmetic.</p>
+<pre><code>node bench/endurance/recount.cjs</code></pre>
+<p class="scope">Then try another machine or storage backend. A failure is especially useful. Share the revision, environment, synthetic inputs, expected and actual effects, and every round. Leave credentials, customer records and private logs out.</p>
+<div class="flex actions"><a class="button" href="https://github.com/lestercrafton/latchscribe/discussions/4">Share a result ↗</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance">Reproduction guide and raw files ↗</a></div>
+</div></section>
+</main>
+<footer class="wrap flex"><a href="/">LatchScribe</a><a href="/benchmark/retries/">Retry and policy comparison</a><a href="/notes/">Field notes</a><a href="https://github.com/lestercrafton/latchscribe">MIT source ↗</a></footer>
+</body>
+</html>

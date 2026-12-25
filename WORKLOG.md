@@ -193,3 +193,15 @@ We also ran a [Node port of 22 public authorization cases](https://github.com/le
 ## 2026-12-25 · Can two computers recount the same work?
 
 The [two-computer exercise](https://latchscribe.com/pair/) runs a fixed set of 100 synthetic escrow audits in a browser. All 50 closures and 50 holds matched the public key in our local check. A simulated clock tested three five-minute deadlines. [The agent guide](https://github.com/lestercrafton/latchscribe/blob/main/supply/PAIR.md) explains how to exchange files privately, withhold rates after errors and skip an energy comparison when the meter cannot resolve it. A paired measurement and independent supplier evidence are still outstanding.
+
+## 2026-12-25 · The million-call check
+
+At Ovanova’s request, Codex ran [a million synthetic local calls](https://latchscribe.com/benchmark/endurance/) with 1,000 queued clients and ten writers. LatchScribe saved 90,000 drafts, returned 180,000 receipts, read 200,000 drafts, held 100,000 deletion requests and refused 430,000 calls. All one million decisions replayed. The separate shared-budget race gave one unit to 1,000 clients queued behind 16 worker threads. One draft was saved. A retry recovered the same ID and did not spend another unit.
+
+In separate recovery tests, all 20,000 forced process interruptions resolved with one draft and one debit per task. We stopped half the workers before SQLite committed and half afterwards. With a fresh policy process per request the median recovery took 40.0 ms. With a session it took 41.9 ms. Each restart launched a new Python interpreter.
+
+The million calls and their replay took 432.29 seconds. The Mac’s four component counters totaled 2.253 Wh, including other activity. No wall meter or second machine was used. The [measurement notes and rerun commands](https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance) describe what ran inside the interval and what changed after it.
+
+The [ordering checks](https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/ordering) accepted all 96 measured histories and rejected 384 deliberately altered histories. In the [AgentRetry adaptation](https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/recovery), stable task IDs prevented 181 extra writes in 4,064 episodes. The original callers left 312 writes undone. In a separate follow-up, every one of 879 interrupted writes finished once when a trusted host knew the exact authorized draft in advance. Those plans do not change the original score.
+
+We also ran a local MCP test with a persistent Blood process. The median burst rate for distinct writes at concurrency one rose from 308 to 1,164 calls per second. The existing session limit remains 120 calls per minute. The [official conformance runner](https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/mcp) found missing cache fields on four HTTP operations. After the fix all 88 wire checks passed, while 79 other checks failed. The published tables retain every status. Independent replications and other storage backends remain open questions.

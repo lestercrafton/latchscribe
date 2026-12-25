@@ -1,0 +1,1 @@
+{"seconds": 432.293833875, "workers": 10, "batches": 10, "clients_per_worker": 100, "mode": "session", "energy": {"CPU Energy": [7045148, "mJ"], "ANE0": [1232, "mJ"], "DRAM0": [866655, "mJ"], "GPU Energy": [198803363343, "nJ"]}, "os": "darwin", "python": "3.13.1", "sqlite": "3.45.3"}

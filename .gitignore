@@ -80,3 +80,6 @@ public/.well-known/mcp/
 /public/benchmark/retries/data.json
 /public/benchmark/retries/runs.csv
 /public/benchmark/retries/results.csv
+/public/benchmark/endurance/*.csv
+/public/benchmark/endurance/measurement.txt
+/public/benchmark/endurance/summary.json
