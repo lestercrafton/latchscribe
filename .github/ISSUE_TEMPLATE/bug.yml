@@ -1,0 +1,53 @@
+name: Report a bug
+description: Show a reproducible difference between the expected and observed result.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Use invented data only. Keep private logs, traces, database files and credentials out of your report.
+        For a possible security or privacy problem, [report it privately](https://github.com/lestercrafton/latchscribe/security/advisories/new).
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did the problem occur?
+      options:
+        - Browser demo
+        - Public MCP demo over HTTP
+        - Local MCP bridge over stdio
+        - Review desk
+        - CLI or SQLite store
+        - Blood policy
+        - Trace replay
+        - Documentation or another area
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Use a fresh example. Include any relevant role, starting limit, seed and retry order.
+      placeholder: |
+        1. Start with the sample trace.
+        2. Change the second request key in a copy.
+        3. Replay the changed trace.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include only the relevant decision, result or sanitized error.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Which environment did you use?
+      description: Include a commit or version, OS, browser, MCP client, Python, Node or Blood version as relevant.

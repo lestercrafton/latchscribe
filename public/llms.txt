@@ -1,0 +1,29 @@
+# LatchScribe
+
+> An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
+
+## Connect
+
+- [Public MCP](https://latchscribe.com/mcp) — Streamable HTTP, public, no token. Use POST with JSON-RPC and Accept application/json, text/event-stream. GET alone does not start a session.
+- [Server manifest](https://latchscribe.com/server.json)
+- [Tools and onboarding](https://latchscribe.com/#connect)
+- [Sample trace](https://latchscribe.com/example.json)
+- [Trace inspector](https://latchscribe.com/demo/)
+- [Local MCP and setup](https://github.com/lestercrafton/latchscribe/blob/main/MCP.md)
+
+## Public tools
+
+- get_started({}) returns a quick start and links.
+- inspect_trace({"scenario":"baseline"}) demonstrates a lost acknowledgement, a retry that reuses d-001 and a prohibited send. Try "changed-key" for divergence at event 2, or "approval" for a simulated deletion.
+- simulate_decision({"role":"writer","action":"draft.delete","approved":false}) predicts a policy result. Use writer, reviewer or researcher with draft.create, draft.read, draft.delete, audit.read or mail.send. Optional remaining is an integer from 0 through 25. Optional retry and approved are booleans.
+
+Send only predefined options. No draft text, credentials, personal data or uploads. A simulated decision has no operational authority. The server never creates or sends mail and cannot read local data. The public simulation is JavaScript. The local engine requires Blood 0.0.21 and Python 3.10+.
+
+## Contribute
+
+- [MIT source and verification](https://github.com/lestercrafton/latchscribe)
+- [Contributor guide](https://github.com/lestercrafton/latchscribe/blob/main/CONTRIBUTING.md)
+- [First issues](https://github.com/lestercrafton/latchscribe/labels/good%20first%20issue)
+- [Discussions](https://github.com/lestercrafton/latchscribe/discussions)
+
+Use synthetic examples in public. A live service would need independent permissions and duplicate protection.

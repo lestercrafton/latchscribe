@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "latchscribe",
+  "displayName": "LatchScribe",
+  "version": "0.1.0",
+  "description": "Explore how agents handle lost replies, retries and human approvals. Inspect synthetic traces and simulate permissions without changing a real draft.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show why the baseline retry uses only one draft unit.",
+    "Find the first mismatch in the changed-key trace and explain it.",
+    "Compare a writer’s simulated deletion before and after approval."
+  ],
+  "author": {
+    "name": "LatchScribe contributors",
+    "url": "https://latchscribe.com/"
+  },
+  "homepage": "https://latchscribe.com/",
+  "repository": "https://github.com/lestercrafton/latchscribe",
+  "license": "MIT",
+  "keywords": ["agent-tools", "mcp", "idempotency", "approvals", "replay"]
+}

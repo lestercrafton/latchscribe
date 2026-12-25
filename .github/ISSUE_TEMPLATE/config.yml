@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/lestercrafton/latchscribe/security/advisories/new
+    about: Use a private report for suspected security or privacy problems.
+  - name: Ask a question or discuss a design
+    url: https://github.com/lestercrafton/latchscribe/discussions
+    about: Discuss ideas or get help before filing a concrete issue.

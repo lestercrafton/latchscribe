@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatchScribe · Give agents permission to draft</title>
+<meta name="description" content="Let an AI agent draft without giving it a send button. Try a lost-reply simulation, connect a read-only MCP server, or run the open-source Blood policy locally.">
+<link rel="canonical" href="https://latchscribe.com/">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
+<link rel="alternate" type="application/json" href="/server.json" title="MCP server manifest">
+<meta property="og:title" content="LatchScribe · One draft. Even when the reply gets lost.">
+<meta property="og:description" content="Explore permissions, duplicate prevention and human approvals for AI tools. Try the public MCP or run the local engine.">
+<meta property="og:url" content="https://latchscribe.com/">
+<meta property="og:image" content="https://latchscribe.com/demo/preview.png">
+<meta name="theme-color" content="#f8f7f1">
+<link rel="stylesheet" href="/main.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"LatchScribe","description":"A local agent draft runtime with a Blood policy, durable receipts, human approval and offline replay.","url":"https://latchscribe.com/","codeRepository":"https://github.com/lestercrafton/latchscribe","license":"https://opensource.org/license/mit","programmingLanguage":["Blood","Python","JavaScript"]}</script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z"/></symbol>
+<symbol id="page" viewBox="0 0 24 24"><path d="M17 11V7l-5-5H4v20h9M12 2v5h5M8 11h4m-4 4h2m4 2 3 3 5-6"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><path d="m3 3 18 18M8 7l13-4-4 13M5 9l-3 1 8 4 4 8 1-4m-5-4 2-2"/></symbol>
+</svg>
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap nav">
+<a href="/" class="brand"><img src="/mark.svg" width="37" height="37" alt="">LatchScribe</a>
+<nav id="nav"><a href="#how">How it works</a><a href="#uses">Who it helps</a><a href="#connect">For agents</a><a href="#contribute">Contribute</a></nav>
+<a class="gh" href="https://github.com/lestercrafton/latchscribe">GitHub <svg><use href="#ext"/></svg></a>
+<button class="mobile" aria-expanded="false" aria-controls="nav">Menu</button>
+</div></header>
+<main id="main">
+<section class="wrap hero">
+<div>
+<div class="eyebrow"><i></i> Open source · Agent tools</div>
+<h1>Let agents draft.<br><em>You decide</em><br>what goes out.</h1>
+<p class="lead">LatchScribe lets AI agents save local drafts, retry a failed request without creating a duplicate, and leave a record you can replay. Only you can take the message from draft to sent.</p>
+<div class="actions"><a class="btn" href="/demo/"><svg><use href="#play"/></svg> Try the demo</a><a href="#connect" class="textlink">Connect via MCP <svg><use href="#arr"/></svg></a></div>
+</div>
+<aside class="ticket" aria-label="Interactive example of a lost reply">
+<div class="head strip"><span class="tag"><span class="pulse"></span> Example run</span><span class="mono">LS / 001</span></div>
+<div class="ticketbody">
+<h2>The reply got lost.</h2><p>What happens when the agent tries again?</p>
+<ol id="timeline">
+<li><b><svg><use href="#page"/></svg></b><div><strong>Save a draft</strong><small>Saved as d-001. No reply arrived.</small></div><span>Saved</span></li>
+<li><b><svg><use href="#reload"/></svg></b><div><strong>Retry the save</strong><small>Same request, same draft ID.</small></div><span>Reused</span></li>
+<li><b><svg><use href="#mail"/></svg></b><div><strong>Try to send</strong><small>The tool has no send permission.</small></div><span>Blocked</span></li>
+</ol>
+</div>
+<div class="tear"></div>
+<div class="strip end"><div id="summary" aria-live="polite">1 draft <span>·</span> 0 emails sent</div><button id="playRun"><svg><use href="#reload"/></svg> Replay</button></div>
+</aside>
+</section>
+
+<section id="how" class="section paper"><div class="wrap">
+<div class="eyebrow">01 / How it works</div>
+<h2>What happens between a request<br class="wide"> and a real action?</h2>
+<div class="steps">
+<article><span class="mono">01 &nbsp; / &nbsp; Permission</span><h3>Check the role.</h3><p>A writer can save a draft. A reviewer can read the decision history. Neither can send email through the tool. Blood checks the policy on every valid request that reaches the host.</p></article>
+<article><span class="mono">02 &nbsp; / &nbsp; Receipt</span><h3>Save the result once.</h3><p>The local host saves the draft, its receipt and the budget change together. Retry with the same key and text to recover the original ID. Change the text with that key and the request is denied.</p></article>
+<article><span class="mono">03 &nbsp; / &nbsp; Review</span><h3>Keep a human in charge.</h3><p>Deletion waits for an operator to confirm that exact draft and request. Export the event history and run the policy again offline to find the first decision that no longer matches.</p></article>
+</div>
+<div class="note"><strong>16 concurrent requests. One draft.</strong> In a local test, 15 retries reused the first result. A new operation key can create a new draft. <a href="https://github.com/lestercrafton/latchscribe/blob/main/test_store.py">Read the test ↗</a></div>
+</div></section>
+
+<section class="wrap section" id="uses">
+<div class="eyebrow">02 / Who it helps</div>
+<h2>What would you delegate?</h2>
+<p class="sectionLead">Choose a field to see what an agent could prepare and what a person should still decide. These examples use text drafts. There are no live industry integrations.</p>
+<div class="usegrid">
+<div class="roles" aria-label="Examples by field">
+<button aria-pressed="true">Energy &amp; solar</button><button>Finance</button><button>Healthcare</button><button>Legal</button><button>Construction</button><button>Insurance</button><button>Government</button><button>Software teams</button><button>E-commerce</button><button>Individuals</button><button>AI platforms</button><button>Developers</button>
+</div>
+<article class="scenario" aria-live="polite">
+<div class="strip"><span class="tag" id="caseName">Energy &amp; solar</span><span id="caseNo" class="mono">01 / 12</span></div>
+<h3 id="caseTitle">Plan for a power outage.</h3>
+<dl><dt>Let an agent prepare</dt><dd id="caseDraft">Draft questions about the equipment that must stay online, how long backup power should last and what failed during the last outage.</dd>
+<dt>Keep with a person</dt><dd id="caseHuman">An engineer reviews the assumptions. A project lead decides what to quote and when to contact the customer.</dd>
+<dt>Why it helps</dt><dd id="caseWhy">The team can rehearse intake without contacting a customer twice or making a price commitment.</dd></dl>
+</article>
+</div>
+</section>
+
+<section class="section dark" id="connect"><div class="wrap">
+<div class="eyebrow">03 / For agents and developers</div>
+<h2>Connect an agent in minutes.</h2>
+<div class="connect">
+<div><h3>Try the public MCP.</h3>
+<p>Add this URL to a client that supports remote Model Context Protocol tools over Streamable HTTP. No account or API key is required.</p>
+<div class="address"><code id="endpoint">https://latchscribe.com/mcp</code><button class="copy" data-copy="endpoint" aria-label="Copy MCP URL"><svg><use href="#copy"/></svg> Copy</button></div>
+<p>Ask your agent to call <code>get_started</code>, compare two examples with <code>inspect_trace</code>, or check a role with <code>simulate_decision</code>.</p>
+<div class="links"><a href="/llms.txt">Agent guide ↗</a><a href="/server.json">Manifest ↗</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/MCP.md">Setup ↗</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/antigravity/latchscribe">Antigravity ↗</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/GEMINI-EXTENSION.md">Gemini CLI ↗</a></div>
+</div>
+<form id="simulate">
+<div class="strip"><h3>Test a decision</h3><span class="tag">Public MCP</span></div>
+<div class="fields"><label>Role<select id="role"><option>writer</option><option>reviewer</option><option>researcher</option></select></label>
+<label>Action<select id="act"><option value="draft.delete">Delete draft</option><option value="draft.create">Create draft</option><option value="draft.read">Read draft</option><option value="audit.read">Read log</option><option value="mail.send">Send email</option></select></label></div>
+<label class="tick"><input type="checkbox" id="approve"> Assume an operator approved deletion</label>
+<button class="btn">Check permission <svg><use href="#arr"/></svg></button>
+<p class="response" id="reply" aria-live="polite">Try deletion with and without approval.</p>
+</form></div>
+<div class="limits"><strong>Public simulation</strong><span>Only predefined options and sample data. No private drafts, file uploads, real approvals or sends. The public server runs JavaScript.</span></div>
+<div class="limits"><strong>Local runtime</strong><span>Run the <a href="https://github.com/lestercrafton/latchscribe#try-it">Blood and SQLite example</a> on your machine to save and review drafts, or use its separate <a href="https://github.com/lestercrafton/latchscribe/blob/main/MCP.md">stdio server</a>. Local drafts are stored in plaintext. Start with synthetic data.</span></div>
+</div></section>
+
+<section class="wrap section" id="contribute">
+<div class="eyebrow">04 / Contribute</div>
+<h2>Bring a case that can go wrong.</h2>
+<p class="sectionLead">Start with a duplicate save, a stale approval or a lost reply. Show the request, the outcome you expected and the smallest example you can share. Leave real people and credentials out of it.</p>
+<div class="actions"><a class="btn" href="https://github.com/lestercrafton/latchscribe/labels/good%20first%20issue">Find a first issue <svg><use href="#ext"/></svg></a><a class="textlink" href="https://github.com/lestercrafton/latchscribe/blob/main/CONTRIBUTING.md">Contribution guide ↗</a><a class="textlink" href="https://github.com/lestercrafton/latchscribe/discussions">Join the discussion ↗</a></div>
+<details><summary>What are the limits of this release?</summary><p>This experimental runtime governs the tools you route through it. It cannot restrict a model’s other connections or isolate hostile code. The host, the operator and their files must be trusted. Offline replay checks decision consistency against a recorded sequence. It cannot reconstruct a conversation, verify who approved a change, or guarantee that a remote service succeeded. A seed only reproduces the simulated ordering in the local drill.</p></details>
+<details><summary>What stays private?</summary><p>The local desk stores drafts in your database. A connected MCP client and its model provider may see tool inputs and results. Exported traces omit draft text and substitute labels for keys, but still reveal activity patterns. The browser inspector reads files locally. The hosted MCP accepts predefined choices only. Hosting providers may process request metadata. Use <a href="https://github.com/lestercrafton/latchscribe/security/advisories/new">private reporting</a> for security concerns.</p></details>
+</section></main>
+<footer><div class="wrap strip"><a class="brand" href="/"><img width="31" height="31" src="/mark.svg" alt="">LatchScribe</a><span>Experimental · MIT license</span><a href="https://github.com/lestercrafton/latchscribe/releases">Releases ↗</a><a href="/llms.txt">For agents ↗</a></div></footer>
+</body></html>

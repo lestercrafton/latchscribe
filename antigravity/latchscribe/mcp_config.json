@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "demo": {
+      "serverUrl": "https://latchscribe.com/mcp",
+      "enabledTools": ["get_started", "inspect_trace", "simulate_decision"]
+    }
+  }
+}

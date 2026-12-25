@@ -1,0 +1,11 @@
+{
+  "name": "latchscribe",
+  "version": "0.1.0",
+  "description": "Simulate agent permissions, retries and human approvals with three read-only MCP tools and synthetic LatchScribe examples.",
+  "mcpServers": {
+    "latchscribe-public": {
+      "httpUrl": "https://latchscribe.com/mcp",
+      "includeTools": ["get_started", "inspect_trace", "simulate_decision"]
+    }
+  }
+}

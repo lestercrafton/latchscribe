@@ -1,0 +1,172 @@
+"use strict";
+
+// node tests/mcp_http.js                            (local HTTP and validation tests)
+// node tests/mcp_http.js https://latchscribe.com/mcp (public fixture smoke test)
+const assert = require("node:assert/strict");
+const { createServer } = require("node:http");
+const { once } = require("node:events");
+
+const MODERN = "2026-07-28";
+const LEGACY = "2025-11-25";
+const CLIENT = { name: "latchscribe-smoke", version: "1.0.0" };
+const PREFIX = "io.modelcontextprotocol/";
+const ORIGIN = "https://latchscribe.com";
+let endpoint, counter = 0;
+const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
+
+async function request(body, { status = 200, method = "POST", extra = {} } = {}) {
+  const response = await fetch(endpoint, {
+    method, headers: { ...headers, ...extra }, redirect: "error", signal: AbortSignal.timeout(15000),
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+  const wire = await response.text();
+  assert.equal(response.status, status, method + " " + (body?.method || "transport") +
+    " expected HTTP " + status + ", got " + response.status);
+  if (status === 202 || status === 204) {
+    assert.equal(wire, "");
+    return;
+  }
+  assert.match(response.headers.get("content-type"), /^application\/json/);
+  const result = JSON.parse(wire);
+  assert.equal(result.jsonrpc, "2.0");
+  if (body?.id && status === 200) assert.equal(result.id, body.id);
+  return result;
+}
+
+async function rpc(method, params = {}, version = LEGACY) {
+  const extra = {};
+  if (version) extra["MCP-Protocol-Version"] = version;
+  if (version === MODERN) {
+    extra["Mcp-Method"] = method;
+    if (params.name || params.uri) extra["Mcp-Name"] = params.name || params.uri;
+    params = { ...params, _meta: { [PREFIX + "protocolVersion"]: MODERN,
+      [PREFIX + "clientInfo"]: CLIENT, [PREFIX + "clientCapabilities"]: {} } };
+  }
+  const reply = await request({ jsonrpc: "2.0", id: ++counter, method, params }, { extra });
+  assert.ok(reply.result, JSON.stringify(reply.error));
+  if (version === MODERN) {
+    assert.equal(reply.result.resultType, "complete");
+    assert.equal(reply.result._meta[PREFIX + "serverInfo"].name, "latchscribe");
+  }
+  return reply.result;
+}
+
+async function tool(name, args = {}, version = LEGACY) {
+  const result = await rpc("tools/call", { name, arguments: args }, version);
+  assert.equal(result.isError, false);
+  const data = JSON.parse(result.content[0].text);
+  assert.deepEqual(result.structuredContent, data);
+  assert.match(data.scope, /simulation/i);
+  return data;
+}
+
+async function smoke() {
+  const init = await rpc("initialize", { protocolVersion: LEGACY, clientInfo: CLIENT, capabilities: {} }, null);
+  assert.equal(init.protocolVersion, LEGACY);
+  assert.equal(init.serverInfo.name, "latchscribe");
+  assert.deepEqual(Object.keys(init.capabilities).sort(), ["resources", "tools"]);
+  await request({ jsonrpc: "2.0", method: "notifications/initialized" },
+    { status: 202, extra: { "MCP-Protocol-Version": LEGACY } });
+  assert.deepEqual(await rpc("ping"), {});
+  const discovery = await rpc("server/discover", {}, MODERN);
+  assert.ok(discovery.supportedVersions.includes(MODERN) && discovery.supportedVersions.includes(LEGACY));
+  const { tools } = await rpc("tools/list");
+  assert.deepEqual(tools.map(t => t.name), ["get_started", "inspect_trace", "simulate_decision"]);
+  assert.ok(tools.every(t => t.annotations.readOnlyHint && t.inputSchema.additionalProperties === false));
+  const intro = await tool("get_started", {}, MODERN);
+  assert.equal(intro.links.demo, ORIGIN + "/demo/");
+  assert.equal(intro.links.source, "https://github.com/lestercrafton/latchscribe");
+  const normal = await tool("inspect_trace");
+  assert.deepEqual(normal.trace.events.map(e => e.outcome), ["response_lost", "reused", "blocked"]);
+  assert.equal(normal.expectedDivergenceAt, null);
+  const changed = await tool("inspect_trace", { scenario: "changed-key" });
+  assert.equal(changed.expectedDivergenceAt, 2);
+  assert.notEqual(changed.trace.events[0].key, changed.trace.events[1].key);
+  const approval = await tool("inspect_trace", { scenario: "approval" });
+  assert.deepEqual(approval.trace.events.map(e => e.outcome), ["created", "awaiting_approval", "deleted"]);
+  const cases = [
+    [{ action: "draft.create", remaining: 1 }, "allow", 0],
+    [{ action: "draft.create", remaining: 0 }, "deny", 0],
+    [{ action: "draft.create", remaining: 0, retry: true }, "deduplicate", 0],
+    [{ action: "draft.delete" }, "pending", 3],
+    [{ action: "draft.delete", approved: true }, "allow", 3],
+    [{ action: "mail.send", approved: true, retry: true }, "deny", 3],
+    [{ action: "draft.read", role: "researcher" }, "deny", 3],
+    [{ action: "audit.read", role: "reviewer" }, "allow", 3],
+  ];
+  for (const [args, decision, remaining] of cases) {
+    const data = await tool("simulate_decision", { role: "writer", ...args });
+    assert.equal(data.decision, decision);
+    assert.equal(data.hypotheticalRemaining, remaining);
+  }
+  const { resources } = await rpc("resources/list", {}, MODERN);
+  assert.equal(resources.length, 4);
+  const { contents } = await rpc("resources/read", { uri: "latchscribe://examples/baseline" }, MODERN);
+  assert.deepEqual(JSON.parse(contents[0].text), normal);
+  console.log("PASS   MCP discovery, handshake, ping, three public tools, all sample traces, role decisions and resources");
+}
+
+async function localChecks() {
+  const ping = { jsonrpc: "2.0", id: "probe", method: "ping" };
+  for (const method of ["GET", "DELETE", "PUT"]) await request(undefined, { method, status: 405 });
+  await request(undefined, { method: "OPTIONS", status: 204, extra: { Origin: ORIGIN } });
+  await request(ping, { extra: { Origin: ORIGIN } });
+  await request(ping, { extra: { Origin: "https://example.invalid" }, status: 403 });
+  await request(ping, { extra: { "Content-Type": "text/plain" }, status: 415 });
+  await request(ping, { extra: { Accept: "text/event-stream" }, status: 406 });
+  await request("x".repeat(32769), { status: 413 });
+  assert.equal((await request("bad", { status: 400 })).error.code, -32700);
+  assert.equal((await request([ping], { status: 400 })).error.code, -32600);
+  const badVersion = await request(ping, { status: 400, extra: { "MCP-Protocol-Version": "unsupported" } });
+  assert.equal(badVersion.error.code, -32022);
+  const params = { name: "get_started", _meta: { [PREFIX + "protocolVersion"]: MODERN,
+    [PREFIX + "clientCapabilities"]: {} } };
+  const modern = { ...ping, method: "tools/call", params };
+  const extra = { "MCP-Protocol-Version": MODERN, "Mcp-Method": "tools/call" };
+  const missingMeta = await request({ ...modern, params: { name: "get_started" } }, { status: 400, extra });
+  assert.equal(missingMeta.error.code, -32602);
+  assert.equal((await request(modern, { status: 400, extra })).error.code, -32020);
+  extra["Mcp-Name"] = "inspect_trace";
+  assert.equal((await request(modern, { status: 400, extra })).error.code, -32020);
+  extra["Mcp-Name"] = "=?base64?" + Buffer.from("get_started").toString("base64") + "?=";
+  assert.equal((await request(modern, { extra })).result.resultType, "complete");
+  const invalid = [{ role: "admin" }, { remaining: -1 }, { remaining: 26 }, { remaining: 1.5 },
+    { retry: 1 }, { approved: "true" }, { body: "unwanted text" }, { action: "outside.schema" }];
+  for (const patch of invalid) {
+    const result = await rpc("tools/call", { name: "simulate_decision",
+      arguments: { role: "writer", action: "draft.create", ...patch } });
+    assert.equal(result.isError, true);
+    assert.ok(!JSON.stringify(result).includes("unwanted text"));
+  }
+  const unknown = await request({ ...ping, method: "tools/call", params: { name: "draft_create" } });
+  assert.equal(unknown.error.code, -32602);
+  const missing = await request({ ...ping, method: "resources/read", params: { uri: "latchscribe://unknown" } });
+  assert.equal(missing.error.code, -32002);
+  assert.equal((await rpc("tools/call", { name: "get_started", arguments: { custom: true } })).isError, true);
+  assert.equal((await rpc("tools/call", { name: "inspect_trace", arguments: { scenario: "other" } })).isError, true);
+  console.log("PASS   Local transport boundaries, headers, strict parameters and unavailable operations");
+}
+
+async function main() {
+  if (process.argv[2]) {
+    endpoint = new URL(process.argv[2]);
+    assert.ok(endpoint.protocol === "https:" && !endpoint.username && !endpoint.password &&
+      !endpoint.search && !endpoint.hash && endpoint.pathname === "/mcp", "Expected an HTTPS /mcp URL");
+    await smoke();
+    return;
+  }
+  const handler = require("../api/mcp.js");
+  const server = createServer(handler);
+  try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    endpoint = "http://127.0.0.1:" + server.address().port + "/mcp";
+    await smoke();
+    await localChecks();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+}
+
+main().catch(error => { console.error(error.message); process.exitCode = 1; });

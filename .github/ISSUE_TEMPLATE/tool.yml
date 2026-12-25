@@ -1,0 +1,43 @@
+name: Propose a tool scenario
+description: Describe a tool call, a failure and a safe outcome using invented data.
+title: "[Scenario] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A short example is enough. No code or live account is needed.
+        Use synthetic data only. Leave out names, private logs, credentials and production traces.
+        For a possible security issue, [report it privately](https://github.com/lestercrafton/latchscribe/security/advisories/new).
+  - type: textarea
+    id: intent
+    attributes:
+      label: What should the tool do, and for whom?
+      description: Name the smallest useful action, role and resource.
+      placeholder: A coordinator can hold one fictional appointment slot for review.
+    validations:
+      required: true
+  - type: textarea
+    id: sequence
+    attributes:
+      label: What happens in order?
+      description: Include the failure or approval step. Indicate whether a retry keeps the same key and inputs.
+      placeholder: |
+        1. Hold slot A with key hold-1. The reply is lost.
+        2. Retry slot A with the same key.
+        3. Try slot B with that key.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Which outcomes would be safe?
+      description: Describe the decision and resulting state. Include any action that must stay forbidden.
+      placeholder: Reuse the first hold, reject the changed slot, and require operator approval to confirm a booking.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: What would a reviewer need to see?
+      description: Suggest a test or the smallest useful trace without private content.
+      placeholder: One hold ID, one unit spent and no confirmed booking.

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.latchscribe/latchscribe",
+  "title": "LatchScribe",
+  "description": "Simulate agent permissions, retries and human approvals using read-only example traces.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/lestercrafton/latchscribe",
+    "source": "github"
+  },
+  "websiteUrl": "https://latchscribe.com/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://latchscribe.com/mcp"
+    }
+  ]
+}

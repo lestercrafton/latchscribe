@@ -13,3 +13,14 @@ policy/policy
 .env*
 private/
 local/
+.vercel
+!vercel.json
+!server.json
+!gemini-extension.json
+public/demo/
+public/.well-known/mcp/
+*.pem
+!antigravity/latchscribe/plugin.json
+!antigravity/latchscribe/mcp_config.json
+/public/example.json
+/public/server.json

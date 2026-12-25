@@ -2,17 +2,23 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
-[Try the interactive demo](https://lestercrafton.github.io/latchscribe/) · [Connect an MCP client](MCP.md) · [Open the review desk](DESK.md) · [Read the Blood policy](policy/main.blood)
+[Try the interactive demo](https://latchscribe.com/demo/) · [Connect an MCP client](MCP.md) · [Open the review desk](DESK.md) · [Read the Blood policy](policy/main.blood)
 
 An agent saves a draft. The reply times out. It tries again. Should it create a second draft? What if it tries to send one?
 
-LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime. A [Blood](https://github.com/anomalyco/blood) policy makes decisions. A Python host commits local drafts, receipts, quota changes and decisions together in SQLite. You can inspect a trace and replay the decisions offline. The example has **no email transport**, no model API, no external Python dependencies and no listening server.
+LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime. A [Blood](https://github.com/anomalyco/blood) policy makes decisions. A Python host commits local drafts, receipts, quota changes and decisions together in SQLite. You can inspect a trace and replay the decisions offline. The local example has **no email transport**, no model API, no external Python dependencies and no listening server.
 
 ![Three steps in the trace inspector. An allowed draft, a reused result and a blocked send.](docs/preview.png)
 
+## Explore the public MCP server
+
+[Who can use it](https://latchscribe.com/#uses) · [Connect an agent](https://latchscribe.com/#connect) · [Gemini CLI](GEMINI-EXTENSION.md) · [Google Antigravity](antigravity/latchscribe/README.md) · [Contribute](CONTRIBUTING.md)
+
+Use **`https://latchscribe.com/mcp`** over Streamable HTTP. The hosted JavaScript simulation offers three read-only tools. Try `get_started`, `inspect_trace` and `simulate_decision`. Use only predefined synthetic examples. This server cannot access a local draft store or issue real approvals. [Server manifest](server.json) · [Agent guide](https://latchscribe.com/llms.txt)
+
 ## Try it
 
-The [browser demo](https://lestercrafton.github.io/latchscribe/) works without setup. Select **Change request** to see the first difference when a retry uses another key. You can also open [docs/index.html](docs/index.html) locally. The viewer illustrates recorded events. Use the CLI for an independent replay against the compiled policy.
+The [browser demo](https://latchscribe.com/demo/) works without setup. Select **Change request** to see the first difference when a retry uses another key. You can also open [docs/index.html](docs/index.html) locally. The viewer illustrates recorded events. Use the CLI for an independent replay against the compiled policy.
 
 To run the real workflow, use a trusted local checkout on macOS or Linux with Blood **0.0.21**, Python **3.10+**, SQLite, Make and a supported native build toolchain already available. Tested on Apple silicon with Python 3.13. No software is installed by these commands. Without Make, run the commands in [Makefile](Makefile) with `BLOOD_OFFLINE=1` and `BLOOD_TOOLCHAIN_AUTO=0`.
 

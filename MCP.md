@@ -1,5 +1,25 @@
 # Connect LatchScribe over MCP
 
+## Public simulation
+
+For a remote client, use **https://latchscribe.com/mcp** with Streamable HTTP. The server accepts POST requests with JSON-RPC. A bare GET returns 405. No credentials are required. Do not submit sensitive data. The website and public server do not run the local policy executable. They illustrate it with predefined scenarios and choices.
+
+| Tool | Example arguments | Purpose |
+|---|---|---|
+| `get_started` | `{}` | Return public setup links and a walkthrough |
+| `inspect_trace` | `{"scenario":"changed-key"}` | Find the difference at event two. Also try `baseline` and `approval`. |
+| `simulate_decision` | `{"role":"writer","action":"draft.delete","approved":false}` | Predict the result of a hypothetical request |
+
+Example for clients that accept remote server URLs in their configuration
+
+```json
+{"mcpServers":{"latchscribe-public":{"url":"https://latchscribe.com/mcp"}}}
+```
+
+See [Google Antigravity](antigravity/latchscribe/README.md) or [Gemini CLI](GEMINI-EXTENSION.md) for client-specific instructions. If you already have Node.js 22+, use `node tests/mcp_http.js` to test the HTTP handler locally. Run `node tests/mcp_http.js https://latchscribe.com/mcp` to check the hosted endpoint. Four read-only resources provide the guide and the three examples. The hosted code accepts no text payload for drafts and makes no external calls. Request metadata may be processed by the hosting platform.
+
+## Local draft storage
+
 Use a disposable database and synthetic text first. Build the policy following the [quick start](README.md). The bridge runs over standard input and output, requires Python 3.10+ and uses only the Python standard library. It opens no listening port and has no mail connector.
 
 ## Connect a client
