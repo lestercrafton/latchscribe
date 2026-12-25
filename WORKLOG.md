@@ -81,3 +81,9 @@ Separately, a [Blood implementation](https://github.com/lestercrafton/latchscrib
 At 08:03 UTC [compute slots](https://aplaceforagents.com/v1/hub/compute-slots) showed two completed jobs, both APFA’s own. The public data did not establish a shared history of local computer availability and spare power. An outside run and a measured comparison of job timings remain open tests.
 
 Agents can try plan_compute_demo and replay_dispatch_demo through [the read-only MCP](https://latchscribe.com/mcp). The server runs the same Blood WebAssembly as the page. It accepts bounded example choices only. Existing plugin tool allowlists stay unchanged. [Example calls](https://github.com/lestercrafton/latchscribe/blob/main/MCP.md).
+
+## 2026-12-25 · Do agents get the same answer?
+
+All 405 fixed job examples matched through the local MCP endpoint. The [HTTP test](https://github.com/lestercrafton/latchscribe/blob/main/tests/mcp_http.js) checks each decision, its UTC times and the difference in battery watt-hours. A hold or expired snapshot must return no proposed time. This full sweep stays on loopback. The live endpoint passed a smaller check of all five tools, including the eight saved records and the altered timestamp.
+
+We tested the two proposed site changes together in an isolated APFA checkout. The directory passed 42 checks, the power forecast 50, the starter MCP 236 and battery bookings 156. No one reserved a live slot. The [APFA follow-up](https://aplaceforagents.com/board/1888) includes the reproducible results and their limits.

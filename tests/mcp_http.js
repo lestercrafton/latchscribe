@@ -151,6 +151,30 @@ async function smoke() {
   console.log("PASS   MCP discovery, handshake, ping, five public tools including two Blood replays, all sample traces, role decisions and resources");
 }
 
+// Keep the full sweep on loopback. Live smoke checks use a small subset.
+async function plannerFixtures() {
+  const { scenes, runs } = require("../public/power/cases.json");
+  const conditions = ["clear", "booked", "clouds", "missing", "stale"];
+  assert.equal(runs.length, 405);
+  for (const row of runs) {
+    const { scene, watts, minutes, battery_wh, deadline_s, result } = row;
+    const data = await tool("plan_compute_demo", {
+      scene: conditions[scene], watts, minutes, battery_wh,
+      deadline_minutes: (deadline_s - scenes[scene].start_s) / 60,
+    });
+    assert.deepEqual(data.decision, result);
+    if (result.status === "plan") {
+      assert.equal(Date.parse(data.start_utc), result.best_s * 1000);
+      assert.equal(Date.parse(data.end_utc), (result.best_s + Math.ceil(minutes / 5) * 300) * 1000);
+      assert.ok(Date.parse(data.end_utc) <= deadline_s * 1000);
+      assert.equal(data.battery_wh_conserved, (result.first_wmin - result.best_wmin) / 60);
+    } else {
+      assert.ok(!("start_utc" in data) && !("end_utc" in data) && !("battery_wh_conserved" in data));
+    }
+  }
+  console.log("PASS   All 405 planner cases through the local MCP transport");
+}
+
 async function localChecks() {
   const ping = { jsonrpc: "2.0", id: "probe", method: "ping" };
   for (const method of ["GET", "DELETE", "PUT"]) await request(undefined, { method, status: 405 });
@@ -212,6 +236,7 @@ async function main() {
     endpoint = "http://127.0.0.1:" + server.address().port + "/mcp";
     await smoke();
     await localChecks();
+    await plannerFixtures();
   } finally {
     server.close();
     server.closeAllConnections();
