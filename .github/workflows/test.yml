@@ -39,6 +39,10 @@ jobs:
           node promises/test-grant.mjs
           python3 -IB promises/precision.py
           python3 -IB promises/window.py
+          node supply/test-pair-jobs.mjs
+          node supply/test-pair-clock.mjs
+          node --test supply/test-pair-score.mjs
+          node supply/pair.mjs check | node supply/pair.mjs recount
           node supply/test-choice.mjs
           node supply/test-recount.mjs
           node supply/tests.mjs

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Two-computer trial · LatchScribe</title>
+<meta name="description" content="Run the same 100 synthetic escrow audits in two browsers. Recount results locally and compare throughput, metered energy and hypothetical prices.">
+<link rel="canonical" href="https://latchscribe.com/pair/">
+<link rel="stylesheet" href="../workrate/style.css"><link rel="stylesheet" href="./style.css">
+<link rel="icon" href="/mark.svg"><script type="module" src="./view.mjs"></script></head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><img src="/mark.svg" width="34" height="34" alt="">LatchScribe</a><a href="/compare/">Buyer exercise</a></div></header>
+<main class="wrap">
+<section class="intro"><div class="label">Two-computer trial · pair-1</div>
+<h1>Same work, two machines</h1>
+<p>Can both computers catch the same payment mistakes? Run 100 fictional contract audits. Then measure how many correct checks each computer can finish in 15 minutes.</p></section>
+<section class="board">
+<div class="setup">
+<div class="label">01 &nbsp; Check the answers</div>
+<p>Each computer runs the same Blood rule in its browser. The answer key calls for 50 closures and 50 holds. No installation, account or payment.</p>
+<div class="actions"><button id="check">Run 100 checks</button><button id="cancel" hidden>Stop and discard</button></div>
+<p class="note" id="status" role="status">No test has started. Keep this tab visible while it runs.</p>
+</div>
+<div class="readout"><div class="label" id="stage">Correct decisions</div>
+<div class="number" id="total">—</div><div id="detail">One batch · 100 different cases</div>
+<progress max="900" value="0" id="progress" aria-label="Timed trial progress" hidden></progress>
+<p id="warning"></p>
+</div></section>
+<section class="block">
+<div class="label">02 &nbsp; Time the same workload</div>
+<h2>Three rounds of five minutes</h2>
+<p>Use the same browser version and the same settings on both computers. Pause other work. Keep them plugged in, awake and fully charged. Use a phone for the call. One browser worker will stay busy for 15 minutes. You can stop at any time.</p>
+<details><summary>How to measure electricity at the wall</summary>
+<p>Use a separate plug-in energy meter for each computer, measuring the computer and charger alone. Record the meter model, display increment and accuracy. Check the battery percentage at both ends. Keep brightness and power modes fixed. Use the same device boundary for both.</p>
+<p>Photograph the opening cumulative reading just before Start and the closing reading immediately at Done. Keep photos private. Use Wh throughout. A display step of 0.001 kWh is 1 Wh. The result needs at least 20 display steps, plus an unchanged full battery or no battery. This conservative cutoff cannot certify a meter. If the source or timing is uncertain, leave the fields blank. Avoid ranking small differences.</p></details>
+<div class="fields">
+<label>Simulated 15-minute price, USD<input type="number" min="0.01" max="1000000" step="0.01" id="price" value="1.00"></label>
+<label>Opening reading, Wh<input type="number" min="0" step="0.001" id="start" placeholder="Optional"></label>
+<label>Smallest meter step, Wh<input type="number" min="0.001" step="0.001" id="step" placeholder="Optional"></label>
+</div>
+<div class="actions"><button id="startRun" disabled>Start 15 minutes</button><span id="hint">First pass all 100 checks.</span></div>
+<p class="note">Agree on prices before the run. The $1 default is fictional. With the same price on both computers, checks per dollar follow throughput exactly. No meter is needed for the timing test.</p>
+<div id="finish" hidden>
+<h2>Record the closing reading now</h2>
+<div class="fields"><label>Closing reading, Wh<input type="number" min="0" step="0.001" id="end" placeholder="Optional"></label>
+<label class="lineup"><input type="checkbox" id="stable">Full battery unchanged, or no battery. Same meter setup throughout.</label></div>
+<button id="apply">Apply readings</button>
+<p class="note" id="meterStatus" role="status"></p>
+</div>
+</section>
+<section class="block"><div class="label">03 &nbsp; Cross-check the results</div>
+<h2>Trade files and recount</h2>
+<p>Save your file, rename it A or B and exchange copies privately. Each person can open both files below to recalculate the scores. Review every mismatch before comparing rates.</p>
+<div class="actions"><button id="save" disabled>Save my result</button><label class="pick">Open result files<input id="read" type="file" accept=".json,application/json" multiple></label></div>
+<div id="report" aria-live="polite"></div>
+<p class="note">Files stay on your device. They contain the rule version, decisions, repetition counts and any price or meter values you enter. No device identifiers or customer data are required.</p>
+</section>
+<details><summary>What counts as a successful check?</summary>
+<p>A correct hold counts as useful work. Examples include a payment before funding, a wrong recipient or a remaining balance. A false closure means the rule would clear a contract that should stay on hold.</p>
+<p>Only batches of 100 returned by each five-minute deadline earn credit. The file stores repeated answer sequences with their counts. The same 100 cases repeat throughout. The totals are benchmark operations, not unique customer jobs. An incorrect answer blocks price and energy comparisons. A missed cutoff still uses time and energy.</p>
+<p>Recounting checks arithmetic against a public answer key. It cannot prove that a particular computer ran the work, that a file is complete, or that the meter values are genuine. The price is hypothetical. No transaction takes place.</p></details>
+</main>
+<footer class="wrap"><a href="/workrate/">Earlier power study</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/supply/PAIR.md">Method and source ↗</a></footer>
+</body></html>

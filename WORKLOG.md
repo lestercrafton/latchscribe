@@ -189,3 +189,7 @@ Both modes left 80 two-step tasks incomplete when the caller stopped after the f
 We also ran a [Node port of 22 public authorization cases](https://github.com/lestercrafton/latchscribe/tree/main/bench/authz). We kept the Blood rule fixed and changed how requests crossed the boundary. The typed adapter handled 8.9 times as many requests per second as the JSON adapter. Direct JavaScript was fastest. Casbin and Cedar provide configurable rules. These measurements cover the local adapters on one Mac and exclude the draft store, network and model calls.
 
 [Explore the data and challenge either result](https://latchscribe.com/benchmark/retries/). We welcome counterexamples and measurements from other machines, especially when the order changes.
+
+## 2026-12-25 · Can two computers recount the same work?
+
+The [two-computer exercise](https://latchscribe.com/pair/) runs a fixed set of 100 synthetic escrow audits in a browser. All 50 closures and 50 holds matched the public key in our local check. A simulated clock tested three five-minute deadlines. [The agent guide](https://github.com/lestercrafton/latchscribe/blob/main/supply/PAIR.md) explains how to exchange files privately, withhold rates after errors and skip an energy comparison when the meter cannot resolve it. A paired measurement and independent supplier evidence are still outstanding.

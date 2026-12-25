@@ -1,0 +1,19 @@
+.setup,.block{padding:clamp(18px,3vw,30px)}
+.block{border:1px solid var(--thin);background:white;border-radius:18px;margin:18px 0}
+.block p{max-width:865px}
+.fields,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+.fields label{font-size:14px;font-weight:600}.lineup{display:flex;align-items:center;gap:12px;grid-column:span 2}
+input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:17px 0 12px}
+button,.pick{border-radius:24px;font:650 15px system-ui;padding:12px 20px;cursor:pointer;background:var(--green);color:white}
+button:hover{background:#094336}button:disabled{background:#e1e8e4;color:#566964;cursor:default}
+#cancel{background:#8b380d}.pick{border:1px solid var(--green);color:var(--green);background:white;position:relative;overflow:hidden}
+.pick:focus-within{outline:3px solid #bf5e12}.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#detail{color:#d2ede0}#hint{font-size:14px}#total{overflow-wrap:anywhere;font-size:clamp(35px,4.5vw,57px)}
+progress{width:100%;margin-top:20px;accent-color:var(--mint)}
+article{border-radius:12px;padding:16px;background:#eff7f2;overflow-wrap:anywhere}
+article h3{margin:0 0 10px}article .stat{gap:10px;border-color:var(--thin);flex-wrap:wrap}article .stat b{margin-left:auto}
+#finish{margin-top:20px;padding-top:14px;border-top:1px solid var(--thin)}
+#report .bad{margin:14px 0}
+@media(max-width:760px){.fields{grid-template-columns:1fr}.lineup{grid-column:1}.setup p{font-size:15px}.actions{gap:8px}}
