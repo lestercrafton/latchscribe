@@ -186,17 +186,21 @@ def serve(session, source, output):
 def main():
     # Isolated mode (-I) omits the script directory. Trust only the installed sibling.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from latch import Store
+    from contextlib import nullcontext
+    from latch import PolicySession, Store
 
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--agent", choices=ROLES, default="researcher")
     parser.add_argument("--task-id", help="Trusted task ID for draft creation. Keep it across restarts.")
+    parser.add_argument("--policy-session", action="store_true", help="Reuse one local Blood process across calls")
     args = parser.parse_args()
     if args.task_id is not None and args.agent != "writer":
         parser.error("--task-id requires --agent writer")
     os.umask(0o077)
-    serve(Session(Store(args.db, task_id=args.task_id), args.agent), sys.stdin.buffer, sys.stdout.buffer)
+    with (PolicySession() if args.policy_session else nullcontext()) as policy:
+        store = Store(args.db, task_id=args.task_id, session=policy)
+        serve(Session(store, args.agent), sys.stdin.buffer, sys.stdout.buffer)
 
 
 if __name__ == "__main__":

@@ -24,3 +24,4 @@ fs.writeFileSync('public/compare/attempts.json',recountInput);
 fs.writeFileSync('public/compare/recount.json',recountData);
 
 require('./build-comparison.js');
+require('./build-endurance.js');
