@@ -82,6 +82,8 @@ Run `python3 -m unittest -v test_mcp` in the project directory for the protocol 
 
 ### Public evidence resource
 
+The hosted `get_started` response links the [power comparison](https://latchscribe.com/escrow/power/), [raw samples](https://latchscribe.com/escrow/power/measurements.json) and [two funding-order records](https://latchscribe.com/escrow/order.json). These are static files. No model runs when you retrieve them.
+
 Read `latchscribe://evidence/escrow-v1` on the hosted server to get [six fictional ledgers](https://latchscribe.com/escrow/cases.json) without answers. The [challenge](https://latchscribe.com/escrow/) runs the Blood checker in your browser. No new tool permissions or external actions are involved. See [the replay protocol](promises/ESCROW.md).
 
 Read `latchscribe://evidence/promises-v1` via `resources/read` on the hosted demo, or fetch the [same JSON](https://latchscribe.com/promises/evidence.json). The two agents share an operator. The exchange records are historical self-tests and the budget exercise is fictional. The [offline verifier](promises/README.md) lets a second implementation compare results without uploading a trace.

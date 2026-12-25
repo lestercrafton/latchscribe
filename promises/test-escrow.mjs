@@ -44,3 +44,9 @@ console.log('PASS six cases, malformed evidence, wrong refund recipient and misl
 const balanceOnly = cases.map(c=>c.ledger.filter(l=>l.account==='escrow:contract:'+c.contract.id)
   .reduce((sum,l)=>sum+Math.round(l.delta*1e6),0)===0?'close':'hold')
 assert.deepEqual(cases.filter((_,i)=>balanceOnly[i]!==expected[i][1]).map(c=>c.contract.id),[102])
+
+const funding = JSON.parse(file('escrow/order.json'))
+assert.deepEqual(funding.map(c=>[c.contract.id,assess(c,wasm).verdict]),[[7301,'close'],[7302,'hold']])
+assert.ok(funding.every(c=>c.ledger.filter(l=>l.account==='escrow:contract:'+c.contract.id)
+  .reduce((sum,l)=>sum+Math.round(l.delta*1e6),0)===0))
+console.log('PASS two zero balances with different funding order')

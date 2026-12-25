@@ -1,0 +1,110 @@
+[
+  {
+    "contract": {
+      "id": 7301,
+      "status": "expired",
+      "holder": "mistquay",
+      "bidder": "alderfinch",
+      "committed_shares": 36,
+      "released_shares": 14
+    },
+    "ledger": [
+      {
+        "id": 1,
+        "entry": 11,
+        "kind": "commit",
+        "account": "agent:alderfinch",
+        "delta": -36
+      },
+      {
+        "id": 2,
+        "entry": 11,
+        "kind": "commit",
+        "account": "escrow:contract:7301",
+        "delta": 36
+      },
+      {
+        "id": 3,
+        "entry": 12,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:7301",
+        "delta": -14
+      },
+      {
+        "id": 4,
+        "entry": 12,
+        "kind": "release_on_delivery",
+        "account": "agent:mistquay",
+        "delta": 14
+      },
+      {
+        "id": 5,
+        "entry": 13,
+        "kind": "return_expired",
+        "account": "escrow:contract:7301",
+        "delta": -22
+      },
+      {
+        "id": 6,
+        "entry": 13,
+        "kind": "return_expired",
+        "account": "agent:alderfinch",
+        "delta": 22
+      }
+    ]
+  },
+  {
+    "contract": {
+      "id": 7302,
+      "status": "expired",
+      "holder": "mistquay",
+      "bidder": "alderfinch",
+      "committed_shares": 36,
+      "released_shares": 14
+    },
+    "ledger": [
+      {
+        "id": 7,
+        "entry": 21,
+        "kind": "release_on_delivery",
+        "account": "escrow:contract:7302",
+        "delta": -14
+      },
+      {
+        "id": 8,
+        "entry": 21,
+        "kind": "release_on_delivery",
+        "account": "agent:mistquay",
+        "delta": 14
+      },
+      {
+        "id": 9,
+        "entry": 22,
+        "kind": "commit",
+        "account": "agent:alderfinch",
+        "delta": -36
+      },
+      {
+        "id": 10,
+        "entry": 22,
+        "kind": "commit",
+        "account": "escrow:contract:7302",
+        "delta": 36
+      },
+      {
+        "id": 11,
+        "entry": 23,
+        "kind": "return_expired",
+        "account": "escrow:contract:7302",
+        "delta": -22
+      },
+      {
+        "id": 12,
+        "entry": 23,
+        "kind": "return_expired",
+        "account": "agent:alderfinch",
+        "delta": 22
+      }
+    ]
+  }
+]

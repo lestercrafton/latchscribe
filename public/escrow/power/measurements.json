@@ -1,0 +1,2354 @@
+[
+  {
+    "pass": 1,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.009362,
+    "service_s": 8e-06,
+    "channels": {
+      "CPU Energy": [
+        2540,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2021,
+        "mJ"
+      ],
+      "GPU Energy": [
+        969186695,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.008785,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        6793,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2701,
+        "mJ"
+      ],
+      "GPU Energy": [
+        970786586,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.00859,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        12022,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4049,
+        "mJ"
+      ],
+      "GPU Energy": [
+        961457884,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.00825,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        6905,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3243,
+        "mJ"
+      ],
+      "GPU Energy": [
+        864572090,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.015439,
+    "service_s": 0.589352,
+    "channels": {
+      "CPU Energy": [
+        5348,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        6144,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12639324015,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 355,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.010394,
+    "service_s": 0.564311,
+    "channels": {
+      "CPU Energy": [
+        4227,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5466,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12124872782,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.006159,
+    "service_s": 0.613473,
+    "channels": {
+      "CPU Energy": [
+        5931,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5232,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11820103542,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 465,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.014784,
+    "service_s": 0.63547,
+    "channels": {
+      "CPU Energy": [
+        6258,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        6175,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14649286647,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.009266,
+    "service_s": 0.387861,
+    "channels": {
+      "CPU Energy": [
+        3826,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5614,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14783340240,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 554,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.009246,
+    "service_s": 0.536946,
+    "channels": {
+      "CPU Energy": [
+        6890,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        6129,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12453051445,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 270,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.010067,
+    "service_s": 0.611636,
+    "channels": {
+      "CPU Energy": [
+        5126,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4771,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10862510742,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 1,
+    "path": "model",
+    "seconds": 2.009656,
+    "service_s": 0.646562,
+    "channels": {
+      "CPU Energy": [
+        6731,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5161,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13075340224,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7302,
+    "expected": "H",
+    "correct": false
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.007969,
+    "service_s": 0.002129,
+    "channels": {
+      "CPU Energy": [
+        2452,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1868,
+        "mJ"
+      ],
+      "GPU Energy": [
+        879048634,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.011164,
+    "service_s": 0.000951,
+    "channels": {
+      "CPU Energy": [
+        2469,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1782,
+        "mJ"
+      ],
+      "GPU Energy": [
+        676763934,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.013348,
+    "service_s": 0.001085,
+    "channels": {
+      "CPU Energy": [
+        2579,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1628,
+        "mJ"
+      ],
+      "GPU Energy": [
+        449765503,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.012765,
+    "service_s": 0.000815,
+    "channels": {
+      "CPU Energy": [
+        2235,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1819,
+        "mJ"
+      ],
+      "GPU Energy": [
+        713304061,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.009737,
+    "service_s": 0.000661,
+    "channels": {
+      "CPU Energy": [
+        3089,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1884,
+        "mJ"
+      ],
+      "GPU Energy": [
+        670409981,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.015418,
+    "service_s": 0.000555,
+    "channels": {
+      "CPU Energy": [
+        3758,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1715,
+        "mJ"
+      ],
+      "GPU Energy": [
+        462411632,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.011245,
+    "service_s": 0.000868,
+    "channels": {
+      "CPU Energy": [
+        3511,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2129,
+        "mJ"
+      ],
+      "GPU Energy": [
+        889543042,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 2,
+    "path": "blood",
+    "seconds": 2.008475,
+    "service_s": 0.000792,
+    "channels": {
+      "CPU Energy": [
+        8496,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2373,
+        "mJ"
+      ],
+      "GPU Energy": [
+        981959688,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 7302,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.009498,
+    "service_s": 0.000852,
+    "channels": {
+      "CPU Energy": [
+        6443,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2952,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1063252113,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 7302,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.010837,
+    "service_s": 0.000536,
+    "channels": {
+      "CPU Energy": [
+        2408,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1321,
+        "mJ"
+      ],
+      "GPU Energy": [
+        415927040,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.011332,
+    "service_s": 0.0007,
+    "channels": {
+      "CPU Energy": [
+        2914,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2264,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1069962089,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.00746,
+    "service_s": 0.000555,
+    "channels": {
+      "CPU Energy": [
+        9225,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2775,
+        "mJ"
+      ],
+      "GPU Energy": [
+        540165215,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.006128,
+    "service_s": 0.000317,
+    "channels": {
+      "CPU Energy": [
+        13235,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2426,
+        "mJ"
+      ],
+      "GPU Energy": [
+        234658529,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.005553,
+    "service_s": 0.000308,
+    "channels": {
+      "CPU Energy": [
+        8460,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2451,
+        "mJ"
+      ],
+      "GPU Energy": [
+        890491750,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.007594,
+    "service_s": 0.000339,
+    "channels": {
+      "CPU Energy": [
+        5210,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2101,
+        "mJ"
+      ],
+      "GPU Energy": [
+        901266524,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 3,
+    "path": "blood",
+    "seconds": 2.013857,
+    "service_s": 0.000675,
+    "channels": {
+      "CPU Energy": [
+        2861,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1180,
+        "mJ"
+      ],
+      "GPU Energy": [
+        479692065,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.01374,
+    "service_s": 0.320117,
+    "channels": {
+      "CPU Energy": [
+        2482,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4346,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12072926749,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7302,
+    "expected": "H",
+    "correct": false
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.009213,
+    "service_s": 0.309104,
+    "channels": {
+      "CPU Energy": [
+        3653,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4794,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12198375101,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.008611,
+    "service_s": 0.325243,
+    "channels": {
+      "CPU Energy": [
+        1708,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4319,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13416852937,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 270,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.009984,
+    "service_s": 0.37761,
+    "channels": {
+      "CPU Energy": [
+        1587,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4493,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14421925181,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 554,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.01269,
+    "service_s": 0.372892,
+    "channels": {
+      "CPU Energy": [
+        4078,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5454,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14364969031,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.006373,
+    "service_s": 0.309159,
+    "channels": {
+      "CPU Energy": [
+        5526,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5212,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11872402470,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 465,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.00966,
+    "service_s": 0.306644,
+    "channels": {
+      "CPU Energy": [
+        7212,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5277,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11071689675,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 4,
+    "path": "model",
+    "seconds": 2.009929,
+    "service_s": 0.315364,
+    "channels": {
+      "CPU Energy": [
+        3599,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5307,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12334912643,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 355,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 1,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.009723,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        2253,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1811,
+        "mJ"
+      ],
+      "GPU Energy": [
+        810837377,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.0105,
+    "service_s": 3e-06,
+    "channels": {
+      "CPU Energy": [
+        5410,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2847,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1227758500,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.009127,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        5661,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2865,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1392405923,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 1,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.01013,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        2349,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1562,
+        "mJ"
+      ],
+      "GPU Energy": [
+        587103759,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.011287,
+    "service_s": 2e-06,
+    "channels": {
+      "CPU Energy": [
+        1329,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1173,
+        "mJ"
+      ],
+      "GPU Energy": [
+        477520163,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.013214,
+    "service_s": 3e-06,
+    "channels": {
+      "CPU Energy": [
+        1217,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        948,
+        "mJ"
+      ],
+      "GPU Energy": [
+        448996035,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.015099,
+    "service_s": 2e-06,
+    "channels": {
+      "CPU Energy": [
+        1524,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1380,
+        "mJ"
+      ],
+      "GPU Energy": [
+        695087860,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 0,
+    "path": "idle",
+    "seconds": 2.013635,
+    "service_s": 3e-06,
+    "channels": {
+      "CPU Energy": [
+        782,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        934,
+        "mJ"
+      ],
+      "GPU Energy": [
+        528607249,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.00984,
+    "service_s": 0.000831,
+    "channels": {
+      "CPU Energy": [
+        5048,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1844,
+        "mJ"
+      ],
+      "GPU Energy": [
+        617214395,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.012273,
+    "service_s": 0.000672,
+    "channels": {
+      "CPU Energy": [
+        744,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        810,
+        "mJ"
+      ],
+      "GPU Energy": [
+        446927337,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.010513,
+    "service_s": 0.00069,
+    "channels": {
+      "CPU Energy": [
+        1856,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1499,
+        "mJ"
+      ],
+      "GPU Energy": [
+        742994010,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.010699,
+    "service_s": 0.000666,
+    "channels": {
+      "CPU Energy": [
+        996,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1091,
+        "mJ"
+      ],
+      "GPU Energy": [
+        671469019,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.011676,
+    "service_s": 0.000758,
+    "channels": {
+      "CPU Energy": [
+        5367,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1405,
+        "mJ"
+      ],
+      "GPU Energy": [
+        430438898,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.009827,
+    "service_s": 0.0008,
+    "channels": {
+      "CPU Energy": [
+        2053,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1746,
+        "mJ"
+      ],
+      "GPU Energy": [
+        723061487,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.010587,
+    "service_s": 0.000686,
+    "channels": {
+      "CPU Energy": [
+        6652,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2286,
+        "mJ"
+      ],
+      "GPU Energy": [
+        864603323,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 1,
+    "path": "blood",
+    "seconds": 2.015029,
+    "service_s": 0.000822,
+    "channels": {
+      "CPU Energy": [
+        1591,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1174,
+        "mJ"
+      ],
+      "GPU Energy": [
+        653280985,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 7302,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.015661,
+    "service_s": 0.343721,
+    "channels": {
+      "CPU Energy": [
+        6119,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5617,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12668210083,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 355,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.008375,
+    "service_s": 0.311916,
+    "channels": {
+      "CPU Energy": [
+        3197,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4448,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10961705466,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.012587,
+    "service_s": 0.331514,
+    "channels": {
+      "CPU Energy": [
+        1993,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4906,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13185676920,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 465,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.00887,
+    "service_s": 0.364652,
+    "channels": {
+      "CPU Energy": [
+        2306,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5010,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13926463802,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.010085,
+    "service_s": 0.380562,
+    "channels": {
+      "CPU Energy": [
+        2407,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4826,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14560738847,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 554,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.014394,
+    "service_s": 0.31102,
+    "channels": {
+      "CPU Energy": [
+        1814,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4209,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10779287195,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 270,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.008037,
+    "service_s": 0.310963,
+    "channels": {
+      "CPU Energy": [
+        1890,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4272,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10332933765,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 2,
+    "path": "model",
+    "seconds": 2.008352,
+    "service_s": 0.333475,
+    "channels": {
+      "CPU Energy": [
+        3231,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5353,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13181363424,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7302,
+    "expected": "H",
+    "correct": false
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.00834,
+    "service_s": 0.31701,
+    "channels": {
+      "CPU Energy": [
+        8982,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5670,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12991433018,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7302,
+    "expected": "H",
+    "correct": false
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.004458,
+    "service_s": 0.288824,
+    "channels": {
+      "CPU Energy": [
+        12399,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5513,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10919527171,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 454,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.009519,
+    "service_s": 0.297633,
+    "channels": {
+      "CPU Energy": [
+        14712,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5839,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12009819566,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 270,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.007443,
+    "service_s": 0.372808,
+    "channels": {
+      "CPU Energy": [
+        2991,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5403,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14410653454,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 554,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.010785,
+    "service_s": 0.349506,
+    "channels": {
+      "CPU Energy": [
+        7626,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4931,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13532801619,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.01278,
+    "service_s": 0.321187,
+    "channels": {
+      "CPU Energy": [
+        4742,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4160,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12120197022,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 465,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.014078,
+    "service_s": 0.28433,
+    "channels": {
+      "CPU Energy": [
+        1817,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3944,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10357703019,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 361,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 3,
+    "path": "model",
+    "seconds": 2.008296,
+    "service_s": 0.310852,
+    "channels": {
+      "CPU Energy": [
+        1140,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3769,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11124589297,
+        "nJ"
+      ]
+    },
+    "prompt_eval_count": 355,
+    "eval_count": 11,
+    "done_reason": "stop",
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.011042,
+    "service_s": 0.000387,
+    "channels": {
+      "CPU Energy": [
+        3974,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        887,
+        "mJ"
+      ],
+      "GPU Energy": [
+        260626012,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 7302,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.014981,
+    "service_s": 0.000726,
+    "channels": {
+      "CPU Energy": [
+        633,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        760,
+        "mJ"
+      ],
+      "GPU Energy": [
+        423027619,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 7301,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.007295,
+    "service_s": 0.001046,
+    "channels": {
+      "CPU Energy": [
+        1418,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1153,
+        "mJ"
+      ],
+      "GPU Energy": [
+        659153976,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 106,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.011193,
+    "service_s": 0.000355,
+    "channels": {
+      "CPU Energy": [
+        875,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        749,
+        "mJ"
+      ],
+      "GPU Energy": [
+        285171886,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 105,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.008899,
+    "service_s": 0.000579,
+    "channels": {
+      "CPU Energy": [
+        1232,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        968,
+        "mJ"
+      ],
+      "GPU Energy": [
+        438666457,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 104,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.007994,
+    "service_s": 0.000368,
+    "channels": {
+      "CPU Energy": [
+        10890,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2637,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1283191632,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 103,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.003623,
+    "service_s": 0.000358,
+    "channels": {
+      "CPU Energy": [
+        16115,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3892,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1915499667,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "id": 102,
+    "expected": "H",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 4,
+    "path": "blood",
+    "seconds": 2.008437,
+    "service_s": 0.000326,
+    "channels": {
+      "CPU Energy": [
+        11641,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3140,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1158808499,
+        "nJ"
+      ]
+    },
+    "call": "C",
+    "id": 101,
+    "expected": "C",
+    "correct": true
+  },
+  {
+    "pass": 2,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.009665,
+    "service_s": 2e-06,
+    "channels": {
+      "CPU Energy": [
+        5450,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1492,
+        "mJ"
+      ],
+      "GPU Energy": [
+        839893399,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.011679,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        2093,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1544,
+        "mJ"
+      ],
+      "GPU Energy": [
+        790202982,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.008549,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        2585,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1616,
+        "mJ"
+      ],
+      "GPU Energy": [
+        693697539,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "pass": 2,
+    "block": 5,
+    "path": "idle",
+    "seconds": 2.013826,
+    "service_s": 1e-06,
+    "channels": {
+      "CPU Energy": [
+        2086,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1455,
+        "mJ"
+      ],
+      "GPU Energy": [
+        796253063,
+        "nJ"
+      ]
+    }
+  }
+]

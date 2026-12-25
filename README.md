@@ -2,7 +2,7 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
-[Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md)
+[Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md) · [Compare the energy used](https://latchscribe.com/escrow/power/)
 
 [Try the interactive demo](https://latchscribe.com/demo/) · [Connect an MCP client](MCP.md) · [Open the review desk](DESK.md) · [Read the Blood policy](policy/main.blood)
 

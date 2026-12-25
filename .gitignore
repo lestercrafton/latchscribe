@@ -57,5 +57,9 @@ public/.well-known/mcp/
 !public/supply/pilot.json
 /supply/delivery/delivery
 /promises/escrow/escrow
+/promises/energy/meter
+/promises/energy/*.jsonl
+!public/escrow/order.json
+!public/escrow/power/measurements.json
 !public/escrow/cases.json
 !public/escrow/assisted.json

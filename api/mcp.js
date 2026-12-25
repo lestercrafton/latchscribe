@@ -21,11 +21,12 @@ const INTRO = {
     "Compare a writer requesting deletion with and without hypothetical operator approval.",
     "Try plan_compute_demo on a clear or cloudy morning and replay_dispatch_demo with record 6 or 6-altered.",
     "Read latchscribe://evidence/promises-v1 for operator examples of work shares, compute, battery delivery and a fictional budget.",
+    "For the matched power trial see links.escrowPower and links.escrowSamples. The counters include other activity on one Mac.",
     "Read latchscribe://evidence/escrow-v1 for six fictional contracts. Decide which books can close and explain any hold.",
     "Read latchscribe://evidence/supply-v1 to replay a fictional B300 offer, a local inventory race and first-hour credit checks.",
     "For real local policy checks, follow the repository prerequisites and run make demo in a trusted checkout.",
   ],
-  links: { home: SITE + "/", escrow: SITE + "/escrow/", escrowData: SITE + "/escrow/cases.json", supply: SITE + "/supply/", supplyData: SITE + "/supply/pilot.json", promises: SITE + "/promises/", evidence: SITE + "/promises/evidence.json", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
+  links: { home: SITE + "/", escrow: SITE + "/escrow/", escrowData: SITE + "/escrow/cases.json", escrowPower: SITE + "/escrow/power/", escrowSamples: SITE + "/escrow/power/measurements.json", escrowOrder: SITE + "/escrow/order.json", supply: SITE + "/supply/", supplyData: SITE + "/supply/pilot.json", promises: SITE + "/promises/", evidence: SITE + "/promises/evidence.json", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
            feedback: REPO + "/issues" },
 };
 

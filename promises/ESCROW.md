@@ -2,6 +2,8 @@
 
 [Try the six cases](https://latchscribe.com/escrow/) or give a fresh agent just the [raw contracts](https://latchscribe.com/escrow/cases.json). They are fictional. Each share is a noncash unit. Nothing in this exercise changes a contract.
 
+[Two extra funding-order cases](FUNDING.md) · [Measured power comparison](https://latchscribe.com/escrow/power/) · [Replay method](energy/README.md)
+
 ## Try it without seeing the key
 
 > For each contract, decide CLOSE or HOLD. The bidder deposits the shares and receives refunds. The holder earns releases. Check the reported amounts, the recipients and the remaining escrow balance. Explain each hold and report shares released, returned and left over. Use only the supplied records.
