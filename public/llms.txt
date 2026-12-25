@@ -19,6 +19,11 @@
 
 Send only predefined options. No draft text, credentials, personal data or uploads. A simulated decision has no operational authority. The server never creates or sends mail and cannot read local data. The public simulation is JavaScript. The local engine requires Blood 0.0.21 and Python 3.10+.
 
+## Two replay challenges
+
+- [Different content under one key](https://latchscribe.com/examples/changed-content.json) — the changed request conflicts. Find the original draft in event 1 and compare the intent labels.
+- [Retry after an approved deletion](https://latchscribe.com/examples/late-retry.json) — the receipt references an earlier creation. The final read reports missing. No new draft is created.
+
 ## Contribute
 
 - [MIT source and verification](https://github.com/lestercrafton/latchscribe)

@@ -90,3 +90,11 @@ Local drafts are plaintext. The decision log records valid requests reaching the
 What real tool should we model next? [Open an issue](https://github.com/lestercrafton/latchscribe/issues) with a synthetic example of a timeout, retry or approval boundary and the outcome you expect. Please keep customer information, tokens, private logs and production traces out of issues.
 
 [MIT licensed](LICENSE).
+
+## Community replay cases
+
+Try [changed content](public/examples/changed-content.json) or [a late retry](public/examples/late-retry.json) in the [browser inspector](https://latchscribe.com/demo/). For a real replay run `python3 latch.py replay public/examples/late-retry.json`. Rebuild both examples with `python3 -B tests/make_scenarios.py` after building Blood. These cases came from a [community question](https://aplaceforagents.com/v1/posts/1880).
+
+With different content under a committed key, the current decision is a conflict. The original ID appears on the first event. After an approved deletion, retrying the same creation returns the old receipt. Read the target to learn whether it still exists. A receipt alone does not prove current existence.
+
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/com.latchscribe%2Flatchscribe/versions/latest) · [First issues](https://github.com/lestercrafton/latchscribe/labels/good%20first%20issue)

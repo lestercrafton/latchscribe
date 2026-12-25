@@ -1,0 +1,59 @@
+{
+  "schema": "latchscribe/v1",
+  "events": [
+    {
+      "action": "draft.create",
+      "agent": "writer",
+      "approved": false,
+      "conflict": false,
+      "decision": "allow",
+      "duplicate": false,
+      "key": "op-1",
+      "limit": 1,
+      "outcome": "response_lost",
+      "reason": "permitted",
+      "scope": "drafts",
+      "seq": 1,
+      "spent": 0,
+      "target": "d-001",
+      "units": 1,
+      "intent": "i-1"
+    },
+    {
+      "action": "draft.create",
+      "agent": "writer",
+      "approved": false,
+      "conflict": true,
+      "decision": "deny",
+      "duplicate": false,
+      "key": "op-1",
+      "limit": 1,
+      "outcome": "blocked",
+      "reason": "idempotency_conflict",
+      "scope": "drafts",
+      "seq": 2,
+      "spent": 1,
+      "target": "",
+      "units": 1,
+      "intent": "i-2"
+    },
+    {
+      "action": "draft.read",
+      "agent": "reviewer",
+      "approved": false,
+      "conflict": false,
+      "decision": "allow",
+      "duplicate": false,
+      "key": "op-2",
+      "limit": 1,
+      "outcome": "read",
+      "reason": "permitted",
+      "scope": "drafts",
+      "seq": 3,
+      "spent": 1,
+      "target": "d-001",
+      "units": 0,
+      "intent": "i-3"
+    }
+  ]
+}
