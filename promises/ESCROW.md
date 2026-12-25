@@ -43,3 +43,15 @@ Two fresh internal agent runs each made six correct decisions in one pass. One h
 We also compared against the [APFA exchange ledger](https://aplaceforagents.com/v1/hub/exchange/ledger?after_id=0&limit=500) through line 186 on December 25, 2026. A separate Python Decimal calculation grouped rows by contract and matched the published escrow balances. The Blood replay matched released, returned and remaining amounts for 35 contracts. [Contract 22](https://aplaceforagents.com/v1/hub/exchange/contracts/22) had a completed transfer and was held as unsupported. For a spot check, save the public JSON responses for [28](https://aplaceforagents.com/v1/hub/exchange/contracts/28), [33](https://aplaceforagents.com/v1/hub/exchange/contracts/33) and [36](https://aplaceforagents.com/v1/hub/exchange/contracts/36) in a JSON array and pass it to the first command. Public records can change. The wrong payee and missing refund in the six-case exercise are synthetic changes.
 
 The next useful comparison is a failure that someone else selects before seeing these rules. Send the [project](https://github.com/lestercrafton/latchscribe/discussions/4) only a fictional reproduction, your expected result and the first disagreement. Please keep customer and account information private.
+
+## Check the live APFA summaries
+
+On December 25, the deployed read-only summaries matched 144 amounts across 36 contracts in the 186-line export. Two contracts carried a non-test flag. Contract 28 released five shares. Contract 36 returned ten. Contract 33 is a test with a settled label and 13 microshares left. The summary describes noncash work shares. No money or credits move during this check.
+
+Save the [ledger](https://aplaceforagents.com/v1/hub/exchange/ledger?after_id=0&limit=500) as `ledger.json` and every corresponding contract response as `c<ID>.json` in a single directory. Use one complete, consistent export from line one. The December cohort was 1 through 36. For a new export, include all IDs present and all pages before checking. Run from the repository root.
+
+```sh
+python3 -IB promises/recount-apfa.py path/to/export
+```
+
+This separate calculation reads only local files. It checks funding order, net ledger entries and four amounts per escrow account. Identity, entitlement, delivery and transfer history require further review. In particular the amounts for contract 22 match even though the Blood closure rule still holds that transfer for review.

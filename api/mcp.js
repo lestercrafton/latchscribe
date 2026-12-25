@@ -21,13 +21,14 @@ const INTRO = {
     "Compare a writer requesting deletion with and without hypothetical operator approval.",
     "Try plan_compute_demo on a clear or cloudy morning and replay_dispatch_demo with record 6 or 6-altered.",
     "Read latchscribe://evidence/promises-v1 for operator examples of work shares, compute, battery delivery and a fictional budget.",
+    "Read latchscribe://evidence/compare-v1 for seven fictional compute quotes and latchscribe://evidence/recount-v1 for a hidden retry. Replay at links.compare. The example cannot verify supply or authorize purchases.",
     "Read latchscribe://evidence/workrate-v1 for correct reviews per kWh, false approvals, model calls and measured energy by method. Only compare the same task and energy boundary.",
     "For the matched power trial see links.escrowPower and links.escrowSamples. The counters include other activity on one Mac.",
     "Read latchscribe://evidence/escrow-v1 for six fictional contracts. Decide which books can close and explain any hold.",
     "Read latchscribe://evidence/supply-v1 to replay a fictional B300 offer, a local inventory race and first-hour credit checks.",
     "For real local policy checks, follow the repository prerequisites and run make demo in a trusted checkout.",
   ],
-  links: { home: SITE + "/", workrate: SITE + "/workrate/", workrateReceipt: SITE + "/workrate/receipt.json", batchReview: SITE + "/workrate/operator.html", escrow: SITE + "/escrow/", escrowData: SITE + "/escrow/cases.json", escrowPower: SITE + "/escrow/power/", escrowSamples: SITE + "/escrow/power/measurements.json", escrowOrder: SITE + "/escrow/order.json", supply: SITE + "/supply/", supplyData: SITE + "/supply/pilot.json", promises: SITE + "/promises/", evidence: SITE + "/promises/evidence.json", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
+  links: { home: SITE + "/", compare: SITE + "/compare/", workrate: SITE + "/workrate/", workrateReceipt: SITE + "/workrate/receipt.json", batchReview: SITE + "/workrate/operator.html", escrow: SITE + "/escrow/", escrowData: SITE + "/escrow/cases.json", escrowPower: SITE + "/escrow/power/", escrowSamples: SITE + "/escrow/power/measurements.json", escrowOrder: SITE + "/escrow/order.json", supply: SITE + "/supply/", supplyData: SITE + "/supply/pilot.json", promises: SITE + "/promises/", evidence: SITE + "/promises/evidence.json", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
            feedback: REPO + "/issues" },
 };
 
@@ -182,6 +183,8 @@ const RESOURCES = [
   { name: "APFA operator examples and fictional spending test", uri: "latchscribe://evidence/promises-v1", data: require("../public/promises/evidence.json") },
   { name: "B300 supplier pilot · synthetic", uri: "latchscribe://evidence/supply-v1", data: require("../public/supply/pilot.json") },
   { name: "Escrow challenge · six fictional ledgers", uri: "latchscribe://evidence/escrow-v1", data: require("../public/escrow/cases.json") },
+  { name: "Compute buyer exercise · fictional quotes and declared outcomes", uri: "latchscribe://evidence/compare-v1", data: require("../public/compare/offers.json") },
+  { name: "Invoice retry exercise · fictional buyer manifest, attempts and meter readings", uri: "latchscribe://evidence/recount-v1", data: require("../supply/recount-example.json") },
   { name: "Useful work per kWh · synthetic escrow review trial", uri: "latchscribe://evidence/workrate-v1", data: require("../public/workrate/receipt.json") },
   ...SCENARIOS.map(name => ({ name: "Example · " + name, uri: "latchscribe://examples/" + name, data: scenario(name) })),
 ].map(({ name, uri, data }) => ({ name, uri, mimeType: "application/json", text: JSON.stringify(data, null, 2) }));

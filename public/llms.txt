@@ -2,6 +2,12 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Compare compute offers
+
+- Read latchscribe://evidence/compare-v1 for a fictional buyer and seven offers. [Try the comparison](https://latchscribe.com/compare/) or [replay the test](https://github.com/lestercrafton/latchscribe/blob/main/supply/BUYER.md). Compare terms first, then accepted outcomes per USD and per kWh. Simulated quotes have no booking authority.
+
+- Read latchscribe://evidence/recount-v1 to [inspect two fictional attempt logs](https://latchscribe.com/compare/attempts.json) and [compare the recount](https://latchscribe.com/compare/recount.json). A late release can contradict an earlier hold. The inputs cannot authenticate a meter.
+
 ## Useful work per kWh
 
 - Read latchscribe://evidence/workrate-v1 via resources/read for the [scorecard](https://latchscribe.com/workrate/receipt.json). [Explore four methods](https://latchscribe.com/workrate/), [inspect every attempt](https://latchscribe.com/workrate/samples.json) or [replay locally](https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate).

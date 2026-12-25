@@ -1,0 +1,114 @@
+namespace choice
+
+// Synthetic boundary values, independent of any buyer or supplier record.
+priv fn sample() -> Offer {
+    Offer {
+        jobs: 13, target: 11, requested_gpus: 3, start: 100, end: 150, now: 100,
+        offered_jobs: 13, accepted: 11, false_approvals: 0, all_in_cents: 1,
+        energy_wh: 1, gpus: 3, available_from: 100, available_to: 150,
+        valid_until: 101, same_workload: 1, inlet_meter: 1,
+    }
+}
+
+test "the exact acceptance target and complete availability qualify at the start" {
+    let expected = r#"{"verdict":"eligible","reason":"meets_terms"}"#
+    expected.push("\n")
+    assert respond(std.json.encode(sample())) == expected
+}
+
+test "each exclusion takes priority over every later rule" {
+    let o = sample()
+    o.same_workload = 0
+    o.valid_until = o.now
+    o.gpus = 0
+    o.false_approvals = 1
+    o.accepted = 10
+    o.inlet_meter = 2
+    assert screen(o).reason == "invalid"
+    o.inlet_meter = 0
+    assert screen(o).reason == "different_work"
+    o.same_workload = 1
+    o.offered_jobs = 12
+    assert screen(o).reason == "different_work"
+    o.offered_jobs = o.jobs
+    assert screen(o).reason == "expired"
+    o.valid_until += 1
+    assert screen(o).reason == "availability"
+    o.gpus = 4
+    assert screen(o).reason == "false_approval"
+    o.false_approvals = 0
+    assert screen(o).reason == "shortfall"
+    o.accepted = o.target
+    assert screen(o).reason == "meter"
+    o.inlet_meter = 1
+    o.energy_wh = 0
+    assert screen(o).reason == "meter"
+}
+
+test "a one-second gap at either end excludes the offer" {
+    let o = sample()
+    o.available_from += 1
+    assert screen(o).reason == "availability"
+    o.available_from = o.start
+    o.available_to -= 1
+    assert screen(o).reason == "availability"
+    o.available_to = o.available_from
+    assert screen(o).reason == "invalid"
+    o.available_to = o.end
+    o.now += 1
+    assert screen(o).reason == "invalid"
+    o.now = o.start
+    o.end = o.start
+    assert screen(o).reason == "invalid"
+}
+
+test "impossible flags and quantities cannot qualify" {
+    assert screen(Offer { jobs: 0, ..sample() }).reason == "invalid"
+    assert screen(Offer { offered_jobs: 0, ..sample() }).reason == "invalid"
+    assert screen(Offer { target: 0, ..sample() }).reason == "invalid"
+    assert screen(Offer { target: 14, ..sample() }).reason == "invalid"
+    assert screen(Offer { requested_gpus: 0, ..sample() }).reason == "invalid"
+    assert screen(Offer { all_in_cents: 0, ..sample() }).reason == "invalid"
+    assert screen(Offer { same_workload: 2, ..sample() }).reason == "invalid"
+    assert screen(Offer { accepted: 14, ..sample() }).reason == "invalid"
+    assert screen(Offer { false_approvals: 3, ..sample() }).reason == "invalid"
+    assert screen(Offer { false_approvals: 2, ..sample() }).reason == "false_approval"
+}
+
+test "maximum counts cannot overflow into eligibility" {
+    let o = sample()
+    o.jobs = std.u64.MAX
+    o.offered_jobs = std.u64.MAX
+    o.accepted = std.u64.MAX
+    o.target = std.u64.MAX
+    assert screen(o).verdict == "eligible"
+    o.false_approvals = 1
+    assert screen(o).reason == "invalid"
+    o.offered_jobs = 1
+    assert screen(o).reason == "invalid"
+}
+
+test "a malformed document never qualifies" {
+    let expected = r#"{"verdict":"exclude","reason":"invalid"}"#
+    expected.push("\n")
+    assert respond("{}") == expected
+    assert respond("null") == expected
+    assert respond(r#"{"jobs":7,"jobs":7}"#) == expected
+    let two = std.json.encode(sample())
+    two.push("{}")
+    assert respond(two) == expected
+}
+
+test "property: accepted and false approval counts cannot exceed the offered work" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let o = sample()
+    o.accepted = t.pick(19)
+    o.false_approvals = t.pick(5)
+    let expected = if o.accepted + o.false_approvals > o.offered_jobs { "invalid" }
+        else if o.false_approvals > 0 { "false_approval" }
+        else if o.accepted < o.target { "shortfall" }
+        else { "meets_terms" }
+    let result = screen(o)
+    assert result.reason == expected
+    assert (result.verdict == "eligible") == (expected == "meets_terms")
+}

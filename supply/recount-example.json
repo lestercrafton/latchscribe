@@ -1,0 +1,63 @@
+{
+  "workload": "fictional-invoice-review-v1",
+  "jobs": 2,
+  "target": 1,
+  "requested_gpus": 1,
+  "window_start": "2027-01-14T14:00:00Z",
+  "window_end": "2027-01-14T14:01:00Z",
+  "as_of": "2027-01-13T12:00:00Z",
+  "manifest": [
+    {"id":"A","expected":"hold","deadline_ms":10000},
+    {"id":"B","expected":"release","deadline_ms":30000}
+  ],
+  "offers": [
+    {
+      "name": "Fictional North",
+      "workload": "fictional-invoice-review-v1",
+      "jobs": 2,
+      "accepted": 2,
+      "false_approvals": 0,
+      "all_in_cents": 10,
+      "energy_wh": 8,
+      "meter": "ac_inlet",
+      "gpus": 1,
+      "available_from": "2027-01-14T14:00:00Z",
+      "available_to": "2027-01-14T14:01:00Z",
+      "valid_until": "2027-01-13T13:00:00Z",
+      "batch": {
+        "workload": "fictional-invoice-review-v1",
+        "unit": "invoice",
+        "meter": {"boundary":"ac_inlet","duration_ms":60000,"start_mWh":1500,"end_mWh":9500},
+        "attempts": [
+          {"id":"a1","job":"A","state":"returned","end_ms":9000,"output":"hold"},
+          {"id":"b1","job":"B","state":"lost","end_ms":12000},
+          {"id":"b2","job":"B","state":"returned","end_ms":26000,"output":"release"}
+        ]
+      }
+    },
+    {
+      "name": "Fictional South",
+      "workload": "fictional-invoice-review-v1",
+      "jobs": 2,
+      "accepted": 2,
+      "false_approvals": 0,
+      "all_in_cents": 6,
+      "energy_wh": 5,
+      "meter": "ac_inlet",
+      "gpus": 1,
+      "available_from": "2027-01-14T14:00:00Z",
+      "available_to": "2027-01-14T14:01:00Z",
+      "valid_until": "2027-01-13T13:00:00Z",
+      "batch": {
+        "workload": "fictional-invoice-review-v1",
+        "unit": "invoice",
+        "meter": {"boundary":"ac_inlet","duration_ms":60000,"start_mWh":0,"end_mWh":5000},
+        "attempts": [
+          {"id":"a1","job":"A","state":"returned","end_ms":8000,"output":"hold"},
+          {"id":"b1","job":"B","state":"returned","end_ms":16000,"output":"release"},
+          {"id":"a2","job":"A","state":"returned","end_ms":46000,"output":"release"}
+        ]
+      }
+    }
+  ]
+}

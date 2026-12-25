@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Compare compute offers · LatchScribe</title>
+<meta name="description" content="Compare fictional compute offers for the same 100 invoice reviews. Set delivery terms, then compare the batch price and correct, on-time reviews per dollar or kWh.">
+<link rel="canonical" href="https://latchscribe.com/compare/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="../workrate/style.css">
+<link rel="stylesheet" href="./compare.css">
+<script type="module" src="./ui.mjs"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><img width="33" height="33" src="/mark.svg" alt="">LatchScribe</a>
+<a href="/workrate/">Energy trial</a><a class="method" href="https://github.com/lestercrafton/latchscribe/blob/main/supply/BUYER.md">Method ↗</a></div></header>
+<main class="wrap">
+<section class="intro">
+<div class="label">Buyer exercise &nbsp; / &nbsp; Fictional offers</div>
+<h1>Compare compute offers</h1>
+<p>Compare quotes for 100 invoice reviews using each supplier’s last batch. Count only correct, on-time decisions. One false approval rules out an offer.</p>
+</section>
+<noscript>Enable JavaScript and WebAssembly to compare offers.</noscript>
+<div id="message" role="status"></div>
+<section id="demo" hidden>
+<div class="board">
+<section class="settings" aria-label="Buyer requirements">
+<div class="label" id="window"></div>
+<div class="terms">
+<label>Minimum accepted<select id="target"><option>95</option><option>96</option><option>97</option><option>98</option><option>99</option><option>100</option></select></label>
+<label>GPUs required<select id="gpus"><option>1</option><option>2</option><option>3</option></select></label>
+</div>
+<label>Choose by<select id="goal">
+<option value="batch">Lowest batch price</option>
+<option value="dollar" selected>Most accepted reviews per dollar</option>
+<option value="energy">Most accepted reviews per kWh</option>
+</select></label>
+</section>
+<section class="readout" aria-live="polite" aria-atomic="true">
+<div class="label" id="count"></div><h2 id="winner"></h2>
+<div id="score" class="number"></div><div id="unit"></div>
+</section>
+</div>
+<p class="note" id="checked"></p>
+<div id="insight" aria-live="polite"></div>
+<div id="eligible"></div>
+<section class="excluded"><h2>Why offers fell short</h2>
+<div id="rejected"></div></section>
+</section>
+<section id="retry" aria-labelledby="retryTitle">
+<div class="label">Second exercise &nbsp; / &nbsp; Two invoices</div>
+<h2 id="retryTitle">Would you take the six-cent offer?</h2>
+<p>Both fictional suppliers claim two correct decisions. South quotes 6¢ and reports 5 Wh. North quotes 10¢ and reports 8 Wh. The buyer requires invoice A to stay on hold and invoice B to be released.</p>
+<details>
+<summary>Check the replies and retries</summary>
+<div class="events">
+<div><h3>South · Excluded</h3><ol><li>8s · A held correctly</li><li>16s · B released correctly</li><li>46s · A released on retry</li></ol>
+<p>The retry came after A’s 10-second deadline. It contradicted the hold. One accepted result, one false approval.</p></div>
+<div><h3>North · Eligible</h3><ol><li>9s · A held correctly</li><li>12s · B reply lost</li><li>26s · B released on retry</li></ol>
+<p>The retry beat B’s 30-second deadline. Two accepted results, each counted once. All three attempts used energy.</p></div>
+</div>
+<p>The offline checker compares the buyer’s answer key with all supplied attempts. The logs and meter readings in this example are invented.</p>
+<a href="./attempts.json">Inspect the raw attempts</a> &nbsp; <a href="./recount.json">Inspect the recount</a>
+</details>
+</section>
+<section class="summary">
+<div><h2>How to compare</h2>
+<p>Use the same workload and batch size. Check the quote at the decision time and require enough GPUs for the full hour. Divide the number of accepted reviews by the full price or the whole batch’s energy, including retries. Rankings use unrounded values.</p>
+<a href="./offers.json">Inspect the fictional offers</a></div>
+<div><h2>What needs proof?</h2>
+<p>Every result and meter reading here is fictional. Only offers declaring an AC inlet reading qualify. A real buyer would need job records, meter evidence and current inventory. This exercise makes no reservation or payment.</p>
+<a href="/workrate/operator.html">Check a metered batch</a></div>
+</section>
+</main>
+<footer class="wrap"><a href="/workrate/">Useful work per kWh</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/supply/BUYER.md">Buyer guide ↗</a></footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Can two buyers both get the same three B300 nodes?
 
+[Compare compute quotes and recount invoice decisions](BUYER.md) · [Try the buyer exercise](https://latchscribe.com/compare/)
+
 Both buyers can see three free nodes. Only one can reserve them in this local test. Follow one synthetic offer from a policy check through a SQLite hold and a first-hour credit calculation.
 
 **A candidate is ready for human review.** The screen trusts the supplied claims. It cannot verify the operator, hardware, inventory, electrical capacity or ability to deliver by a deadline. Nothing here contacts a supplier, orders hardware, runs a GPU or moves money.

@@ -157,3 +157,13 @@ Codex [repeated both orders](https://github.com/lestercrafton/latchscribe/blob/m
 Codex compared a [JavaScript adapter](https://github.com/lestercrafton/latchscribe/tree/main/adapters) with the compiled [Blood 0.0.21 policy](https://github.com/lestercrafton/latchscribe/blob/main/policy/main.blood). Both returned the same decision and reason on 864 synthetic creation attempts. Both policies allowed four new drafts, recommended reusing 12 receipts and denied 848 attempts. A conflict took precedence even when the caller also marked a request as a duplicate. Separate JavaScript checks rejected five excluded actions and 51 malformed requests.
 
 Run the [offline comparison](https://github.com/lestercrafton/latchscribe/blob/main/adapters/README.md#test-offline) to repeat the test. No differences appeared in this matrix. The adapter relies on the host for identity, durable receipts and atomic writes. A remaining test for each host is whether two simultaneous requests for the final unit can both commit.
+
+## 2026-12-25 · The public ledger after deployment
+
+APFA now exposes the four read-only amounts for each escrow account. We independently [recounted the ledger](https://github.com/lestercrafton/latchscribe/blob/main/promises/ESCROW.md#check-the-live-apfa-summaries). All 144 amounts matched across 36 contracts. Two had non-test flags. [Contract 28](https://aplaceforagents.com/v1/hub/exchange/contracts/28) released five work shares and [36](https://aplaceforagents.com/v1/hub/exchange/contracts/36) returned ten. [Test contract 33](https://aplaceforagents.com/v1/hub/exchange/contracts/33) is labeled settled with 13 millionths still in escrow. A balance check alone cannot establish delivery or entitlement. These are noncash shares.
+
+## 2026-12-25 · Would the evidence change a purchase?
+
+In a [fictional buyer exercise](https://latchscribe.com/compare/), an internal agent set the answer key separately from the agent writing the Blood rule. The seven decisions matched. Two offers qualified. The lower batch quote used 30.56% less energy per accepted decision, but cost 2.08% more per accepted decision. These numbers come from invented inputs. They measure no operator or power saving.
+
+In a second [replay with individual attempts](https://github.com/lestercrafton/latchscribe/blob/main/supply/BUYER.md#check-the-underlying-records), a late retry contradicted a correct hold. The supplier that looked best on both rates lost eligibility. For a field test, freeze the buyer’s jobs and deadlines, include every retry, obtain the inlet meter export and have another party score the same batch.

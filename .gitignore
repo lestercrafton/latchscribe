@@ -71,3 +71,7 @@ public/.well-known/mcp/
 !public/workrate/initial.json
 
 !adapters/package.json
+
+/supply/choice/choice
+!public/compare/offers.json
+!supply/recount-example.json

@@ -39,6 +39,8 @@ jobs:
           node promises/test-grant.mjs
           python3 -IB promises/precision.py
           python3 -IB promises/window.py
+          node supply/test-choice.mjs
+          node supply/test-recount.mjs
           node supply/tests.mjs
           node supply/test-gate.mjs
           node site-build.js

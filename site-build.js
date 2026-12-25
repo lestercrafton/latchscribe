@@ -16,3 +16,9 @@ for(const path of ['server.json','.well-known/mcp.json','.well-known/mcp/server-
 }
 require('./build-notes.js');
 require('./build-batch.js');
+// Recount the separate fictional retry exercise from the same CLI used offline.
+const recountInput = fs.readFileSync('supply/recount-example.json');
+const recountData = require('node:child_process').execFileSync(process.execPath,
+  ['supply/recount-offers.mjs'], { input:recountInput });
+fs.writeFileSync('public/compare/attempts.json',recountInput);
+fs.writeFileSync('public/compare/recount.json',recountData);

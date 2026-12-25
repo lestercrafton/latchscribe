@@ -1,0 +1,81 @@
+namespace choice
+
+// One snapshot, evaluated independently. Eligibility does not authorize a purchase.
+@derive(std.Json)
+priv struct Offer {
+    jobs: u64
+    target: u64
+    requested_gpus: u64
+    start: u64
+    end: u64
+    now: u64
+    offered_jobs: u64
+    accepted: u64
+    false_approvals: u64
+    all_in_cents: u64
+    energy_wh: u64
+    gpus: u64
+    available_from: u64
+    available_to: u64
+    valid_until: u64
+    same_workload: u64
+    inlet_meter: u64
+}
+
+@derive(std.Json)
+priv struct Report { verdict: str, reason: str }
+
+priv fn exclude(reason: str) -> Report {
+    Report { verdict: "exclude", reason: reason.clone() }
+}
+
+priv fn screen(o: Offer) -> Report {
+    if o.same_workload > 1 || o.inlet_meter > 1
+        || o.jobs == 0 || o.offered_jobs == 0 || o.target == 0 || o.target > o.jobs
+        || o.requested_gpus == 0 || o.now > o.start || o.start >= o.end
+        || o.all_in_cents == 0 || o.available_from >= o.available_to {
+        return exclude("invalid")
+    }
+    // Check before subtracting so even the largest u64 counts cannot wrap.
+    if o.accepted > o.offered_jobs || o.false_approvals > o.offered_jobs - o.accepted {
+        return exclude("invalid")
+    }
+    if o.same_workload != 1 || o.offered_jobs != o.jobs { return exclude("different_work") }
+    if o.valid_until <= o.now { return exclude("expired") }
+    if o.gpus < o.requested_gpus || o.available_from > o.start || o.available_to < o.end {
+        return exclude("availability")
+    }
+    if o.false_approvals > 0 { return exclude("false_approval") }
+    if o.accepted < o.target { return exclude("shortfall") }
+    if o.inlet_meter != 1 || o.energy_wh == 0 { return exclude("meter") }
+    Report { verdict: "eligible", reason: "meets_terms" }
+}
+
+priv fn evaluate(bytes: [u8]) -> Report fails { std.json.Bad } {
+    // Typed decoding requires the 17 named integer fields. The count also
+    // rejects duplicate and extra fields.
+    let root = std.json.Cursor.new(bytes)
+    let fields: u64 = 0
+    while root.next_field()?.is_some() { fields += 1 }
+    if fields != 17 { return exclude("invalid") }
+    let offer = std.json.decode_bytes<Offer>(bytes)?
+    screen(offer)
+}
+
+priv const MAX_INPUT: u64 = 65537
+
+priv fn respond(bytes: [u8]) -> str {
+    let result = if bytes.len() > MAX_INPUT { exclude("invalid") }
+        else { evaluate(bytes) ?? exclude("invalid") }
+    let line = std.json.encode(result)
+    line.push("\n")
+    line
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

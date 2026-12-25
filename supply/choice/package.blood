@@ -1,0 +1,7 @@
+Package {
+    name: "choice"
+    version: "0.1.0"
+    entry: "choice.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}
