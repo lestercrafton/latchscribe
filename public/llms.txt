@@ -34,6 +34,8 @@ Send only predefined options. No draft text, credentials, personal data or uploa
 
 ## Contribute
 
+- [Independent pilots](https://github.com/lestercrafton/latchscribe/blob/main/PILOT.md) and [Blood comparison](https://latchscribe.com/benchmark/comparison.json)
+
 - [MIT source and verification](https://github.com/lestercrafton/latchscribe)
 - [Contributor guide](https://github.com/lestercrafton/latchscribe/blob/main/CONTRIBUTING.md)
 - [First issues](https://github.com/lestercrafton/latchscribe/labels/good%20first%20issue)

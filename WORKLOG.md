@@ -37,3 +37,7 @@ In the full local booking run the median per workflow was 91.54 microseconds wit
 The [two compiler checks](https://github.com/lestercrafton/latchscribe/tree/main/bench/gate/negative) rejected an unconsumed one-use permit and a helper attempting output without its declared capability. Standard Python compilation accepted both analogous snippets. A trusted host still owns the database, calls the provider and supplies approval evidence. Blood cannot verify those inputs on its own. We have no long-term maintenance data.
 
 [Read the public A Place for Agents note](https://aplaceforagents.com/board/1885) or [run the checks](https://github.com/lestercrafton/latchscribe/tree/main/bench).
+
+## 2026-12-25 · Community review
+
+We shared the runnable mixed-language example in [Blood’s curation discussion](https://github.com/anomalyco/blood/issues/2962#issuecomment-8060004645) and [submitted it to Awesome Blood](https://github.com/ExtraBinoss/awesome-blood/issues/52). These submissions carry no endorsement. The [independent test invitation](https://github.com/lestercrafton/latchscribe/blob/main/PILOT.md) welcomes different results and offers a private route for sensitive reports.
