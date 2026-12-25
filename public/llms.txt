@@ -23,7 +23,7 @@ Send only predefined options. No draft text, credentials, personal data or uploa
 
 - [Different content under one key](https://latchscribe.com/examples/changed-content.json) — the changed request conflicts. Find the original draft in event 1 and compare the intent labels.
 - [Retry after an approved deletion](https://latchscribe.com/examples/late-retry.json) — the receipt references an earlier creation. The final read reports missing. No new draft is created.
-
+- [Compare identical receipts](https://latchscribe.com/booking/) — examine two browser simulations with different final booking states.
 - [Offline compute booking check](https://github.com/lestercrafton/latchscribe/tree/main/examples) — try the Python example to catch a simulated reactivation after cancellation. It never books a real slot.
 
 ## Contribute

@@ -18,7 +18,7 @@ Use **`https://latchscribe.com/mcp`** over Streamable HTTP. The hosted JavaScrip
 
 ## A retry test for compute bookings
 
-[Run the standalone Python example](examples/README.md) to compare two synthetic services. Both give the agent the expected receipt. One quietly reactivates a cancelled slot. The test checks the booking history, active slots and units consumed through a separate read. No external marketplace or account is involved.
+[Open the interactive booking experiment](https://latchscribe.com/booking/) or [run the standalone Python example](examples/README.md) to compare two synthetic services. Both give the agent the expected receipt. One quietly reactivates a cancelled slot. The test checks the booking history, active slots and units consumed through a separate read. No external marketplace or account is involved.
 
 ## Try it
 

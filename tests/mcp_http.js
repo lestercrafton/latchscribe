@@ -75,6 +75,7 @@ async function smoke() {
   assert.ok(tools.every(t => t.annotations.readOnlyHint && t.inputSchema.additionalProperties === false));
   const intro = await tool("get_started", {}, MODERN);
   assert.equal(intro.links.demo, ORIGIN + "/demo/");
+  assert.equal(intro.links.booking, ORIGIN + "/booking/");
   assert.equal(intro.links.source, "https://github.com/lestercrafton/latchscribe");
   const normal = await tool("inspect_trace");
   assert.deepEqual(normal.trace.events.map(e => e.outcome), ["response_lost", "reused", "blocked"]);

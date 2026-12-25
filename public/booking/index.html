@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://latchscribe.com/booking/">
+<meta name="description" content="Compare two simulated GPU reservations and discover how a late retry can silently reactivate a cancelled slot.">
+<title>Compute retry lab · LatchScribe</title>
+<style>
+:root {
+  --paper:#f7f7f2; --ink:#142f2e; --muted:#536862; --teal:#076451; --line:#d9e2dc;
+  --night:#103534; --glow:#a4f1d2; --warn:#ffcf89; --red:#ffaba2;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; -webkit-font-smoothing:antialiased}
+button {background:none; color:inherit; font:inherit; cursor:pointer; font-weight:550; border:none; padding:0; touch-action:manipulation}
+button:disabled {opacity:.42; cursor:default}
+button:focus-visible {outline:3px solid #118672; outline-offset:4px}
+.dark button:focus-visible {outline-color:var(--glow)}
+[hidden] {display:none!important}
+h1,h2,p {margin:0}
+svg {width:18px; height:18px; display:block; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round}
+.wrap {width:min(1112px,91%); margin-inline:auto}
+.row,.brand,.btn,.switch {display:flex; align-items:center; gap:10px}
+.between {justify-content:space-between}
+.top {border-bottom:1px solid var(--line)}
+.top .wrap {min-height:74px}
+.brand {font-size:22px; font-weight:670; letter-spacing:-.9px}
+.brand svg {width:36px; height:36px}
+.brand span {border-left:1px solid #cedad2; font-size:14px; font-weight:500; letter-spacing:-.1px; padding-left:17px; margin-left:7px; color:var(--muted)}
+.local {font-size:13px; color:var(--muted); gap:6px}
+.local svg {width:16px; height:16px; color:var(--teal)}
+.hero {padding:33px 0 28px; gap:25px; align-items:flex-end}
+.eyebrow {font-size:11px; font-weight:680; letter-spacing:1.45px; text-transform:uppercase; color:var(--teal)}
+.hero .eyebrow {margin-bottom:8px}
+h1 {font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(38px,4.25vw,55px); line-height:1.1; letter-spacing:-.042em}
+.lead {margin-top:10px; color:var(--muted); font-size:16px; letter-spacing:-.19px}
+.offer {gap:14px; margin-bottom:3px; flex-shrink:0}
+.offer svg {width:37px; height:37px; color:var(--teal); stroke-width:1.25}
+.offer b {font-size:16px; letter-spacing:-.25px; font-weight:600}
+.offer p {font:12px/1.5 var(--mono); margin-top:3px; color:var(--muted)}
+.lab {background:#fff; border-radius:20px; box-shadow:0 5px 18px #233f3410,0 1px 2px #233f340b}
+.dark {color:#fff; border-radius:20px 20px 0 0; background:radial-gradient(ellipse at 15% 30%,#26695a40,transparent 61%),var(--night)}
+.track {border-radius:inherit; padding:21px 30px 17px; background-image:radial-gradient(#d2f3e012 .8px,transparent .9px); background-size:15px 15px}
+.track h2 {color:#cee8df; gap:9px; letter-spacing:1.35px}
+#count {font:12px/1.5 var(--mono); color:#c1dad2}
+nav {display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); padding:18px 0 5px}
+.stage {--accent:var(--glow); display:flex; flex-direction:column; gap:11px; position:relative; align-items:center; padding:9px 1px 6px; font-size:14px; letter-spacing:-.2px; line-height:1.3; border-radius:10px}
+.stage[aria-current="step"] {color:var(--accent)}
+.stage.warn {--accent:var(--warn)}
+.stage.risk {--accent:var(--red)}
+.stage .round {display:grid; place-items:center; width:48px; height:48px; color:var(--accent); border:1px solid #547873; background:#204642; border-radius:50%; transition:background .18s}
+.round svg {width:24px; height:24px; stroke-width:1.55}
+.stage:hover .round {background:#32615c}
+.stage[aria-current="step"] .round {background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 4px #123b37,0 0 0 5px var(--accent); color:#0b3430}
+.stage::before,.stage::after {content:"";position:absolute; height:1px; top:33px; width:calc(50% - 35px); background:linear-gradient(to right,#6e928b 55%,transparent 55%) 0 0 / 8px 1px}
+.stage::before {left:0}
+.stage::after {right:0}
+.stage:first-child::before,.stage:last-child::after {display:none}
+.stage.done::after,.stage.done::before,.stage.done+.stage::before {background:#83c9b2}
+.stage small {display:none}
+.controls {border-top:1px solid #ffffff26; background:#001d1d25; padding:14px 30px}
+.btn {border-radius:9px; font-size:14px; letter-spacing:-.15px; padding:0 15px; min-height:40px; justify-content:center; gap:8px}
+.primary {background:var(--glow); color:#0b3531; min-width:103px}
+.primary:hover {background:#cfffe9}
+.outline {border:1px solid #ffffff4a; color:#ecfaf4}
+.outline:hover:not(:disabled) {background:#ffffff19}
+.arrow {padding:0; width:40px}
+.arrow svg {width:20px; height:20px}
+#jump {color:#ecfaf4; padding-inline:5px}
+#jump:hover {text-decoration:underline; text-underline-offset:4px}
+.content {display:grid; grid-template-columns: .8fr 1.2fr; border:1px solid var(--line); border-top:0; border-radius:0 0 20px 20px}
+.story,.evidence {min-width:0; padding:27px 30px 25px}
+.story {display:flex; flex-direction:column; gap:13px}
+#step {font:12px var(--mono); color:var(--muted)}
+.who {display:inline-flex; align-items:center; border-radius:6px; padding:4px 10px; font-size:12px; color:#13624d; background:#e2f6e9; font-weight:590}
+#heading {font-size:25px; letter-spacing:-.7px; line-height:1.22; font-weight:620}
+#explain {font-size:15px; line-height:1.58; color:#455e59}
+#request {font:12px/1.6 var(--mono); color:#325951; margin-top:auto; border-top:1px solid #e2eae5; padding-top:12px; display:flex; gap:8px; align-items:center}
+#request svg {width:16px; height:16px}
+.evidence {border-left:1px solid var(--line); background:#fbfcfa; border-bottom-right-radius:20px}
+.evidence h2 {color:#405d55; letter-spacing:1.1px}
+.switch {border:1px solid #d7e2db; background:#eef3ef; border-radius:8px; gap:0; padding:2px}
+.switch button {padding:6px 12px; font-size:13px; color:#48625a; line-height:1.4; border-radius:6px}
+.switch button:hover {color:var(--teal)}
+.switch [aria-pressed="true"] {box-shadow:0 1px 3px #112d2624; background:#fff; color:#0b5e4d}
+table {table-layout:fixed; border-collapse:collapse; width:100%; margin:14px 0 12px; text-align:center; font-size:14px}
+th,td {padding:9px 5px; border-bottom:1px solid #e0e9e3}
+tr:last-child th,tr:last-child td {border-bottom:none}
+th:first-child {text-align:left; color:var(--muted); font-weight:450; padding-left:0; width:30%; letter-spacing:-.15px}
+thead th {font-weight:600; line-height:1.25}
+thead .row {justify-content:center; gap:6px}
+thead svg {width:16px; height:16px}
+.safe {color:var(--teal)}
+.bug {color:#973e32}
+tbody td {font:13px/1.5 var(--mono); overflow-wrap:anywhere}
+tbody tr:last-child td {font:inherit}
+.value {font-variant-numeric:tabular-nums; font-weight:550; border-radius:6px; padding:4px 9px; display:inline-block}
+.good {background:#e0f4e9; color:#105c47}
+.bad {background:#ffeae4; color:#913628}
+.hidden {color:#72877f; font:12px var(--mono)}
+.note {font-size:13px; line-height:1.5; padding:11px 13px; border-radius:9px; gap:9px; background:#eaf3ed; color:#265a4d}
+.note.caught {background:#ffefe9; color:#87382b}
+.note.blind {background:#faf0db; color:#785115}
+footer {font-size:13px; color:#546963; padding:19px 3px 28px}
+footer svg {width:16px; height:16px}
+.sr {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+@media(max-width:1030px) {
+  .wrap {width:93%}
+  .stage {font-size:13px}
+  .story,.evidence {padding:23px}
+  .track {padding:20px 17px 16px}
+  .controls {padding:13px 23px}
+  .lead {max-width:600px; font-size:15px}
+  .hero {align-items:center}
+  .offer {gap:10px}
+  .evidence .eyebrow {font-size:10px}
+  .content {grid-template-columns: .74fr 1.26fr}
+}
+@media(max-width:850px) {
+  .content {grid-template-columns:1fr}
+  .hero {padding:26px 0 20px; gap:14px; flex-wrap:wrap}
+  .offer {margin:0}
+  .offer svg {width:22px; height:22px; stroke-width:1.65}
+  .offer div {display:flex; align-items:center; gap:12px}
+  .offer b {font-size:14px}
+  .offer p {margin:0}
+  .lead {max-width:680px}
+  .story {gap:10px; padding:20px 23px}
+  #heading {font-size:22px}
+  #request {padding-top:0; border-top:none}
+  .evidence {border:0; border-top:1px solid var(--line); border-bottom-left-radius:20px; padding:20px 23px}
+  .brand span {display:none}
+  .top .wrap {min-height:64px}
+  .stage {font-size:12px}
+  .stage .round {width:39px; height:39px}
+  .round svg {width:21px; height:21px}
+  .stage::before,.stage::after {top:28px; width:calc(50% - 28px)}
+}
+@media(max-width:705px) {
+  .wrap {width:92%}
+  .hero .eyebrow {font-size:10px}
+  .hero {padding:21px 0 19px}
+  h1 {font-size:clamp(33px,7.5vw,39px)}
+  .brand {font-size:20px;gap:8px}
+  .brand svg {width:31px; height:31px}
+  .local {font-size:12px}
+  .local svg {width:14px; height:14px}
+  nav {grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:4px; padding:9px 0 0}
+  .stage:nth-child(4)::after,.stage:nth-child(5)::before {display:none}
+  .stage {font-size:12px; padding:8px 1px 7px; gap:8px; letter-spacing:-.3px}
+  .track {padding:15px 10px 10px}
+  .track .between {padding:0 7px}
+  .track h2 {font-size:10px; letter-spacing:1px}
+  .controls {padding:12px 16px; gap:4px}
+  .controls>div {gap:6px}
+  .btn {font-size:13px; padding:0 9px; gap:5px}
+  .arrow {width:35px; padding:0}
+  .primary {min-width:82px}
+  #jump {font-size:12px; padding:0 2px; gap:3px}
+  #jump svg {width:15px}
+  .story {padding:18px 20px; gap:9px}
+  .evidence {padding:17px 16px}
+  #explain {font-size:14px}
+  #request {font-size:11px}
+  .evidence .between {gap:4px}
+  .switch button {padding:6px 9px; font-size:12px}
+  table {font-size:13px}
+  th:first-child {width:30%}
+  thead .row {gap:4px}
+  thead svg {display:none}
+  tbody td {font-size:12px}
+  td,th {padding:8px 2px}
+  .value {font-size:12px; padding:4px}
+  .note {font-size:13px}
+  footer {align-items:flex-start!important; font-size:12px; gap:8px!important}
+  footer svg {margin-top:1px}
+}
+@media(max-width:440px) {
+  .evidence h2 {display:none}
+  .switch {width:100%}
+  .switch button {flex:1}
+  .local svg {display:none}
+  .evidence .between {display:block}
+}
+@media(max-width:365px) {
+  .brand {font-size:18px}
+  .local {font-size:11px}
+  .stage {font-size:11px}
+  #jump svg {display:none}
+  .story,.evidence {padding:15px}
+  #request {font-size:10px}
+  .value {font-size:11px}
+  .controls {padding:10px}
+  .btn {font-size:12px}
+  #jump {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce) {*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+  <symbol id="processor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3M20 8h3m-3 8h3"/></symbol>
+  <symbol id="trace" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="approve" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h3M13 18l3 3 6-7"/></symbol>
+  <symbol id="lost" viewBox="0 0 24 24"><path d="M3 3l18 18M8 4h11a2 2 0 0 1 2 2v10M3 8v8a2 2 0 0 0 2 2h11M4 4l8 7 8-6"/></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><path d="M3 9a9 9 0 0 1 15-4l2 2M20 3v5h-5M21 15a9 9 0 0 1-15 4l-2-2M4 21v-5h5M9 12l2 2 4-4"/></symbol>
+  <symbol id="duration" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="requestCancel" viewBox="0 0 24 24"><path d="M20 12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v15l5-4h3M15 15l6 6m0-6-6 6"/></symbol>
+  <symbol id="cancel" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M10 14l4 4m0-4-4 4"/></symbol>
+  <symbol id="late" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 8v5l3 2"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22c4-2 8-5 8-11V5l-8-3-8 3v6c0 6 4 9 8 11ZM8 12l3 3 5-6"/></symbol>
+  <symbol id="bug" viewBox="0 0 24 24"><rect x="6" y="7" width="12" height="14" rx="6"/><path d="m8 3 2 4m6-4-2 4M2 6l4 4m16-4-4 4M2 14h4m12 0h4M2 21l5-4m15 4-5-4M12 13v7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+  <symbol id="skip" viewBox="0 0 24 24"><path d="M4 5l10 7-10 7zM19 5v14"/></symbol>
+  <symbol id="action" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m8 0h6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M10 4 2 18a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2.2 2.2 0 0 0-4 0ZM12 10v4m0 3v.1"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c5-10 15-10 20 0-5 10-15 10-20 0"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap row between">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#0b5f50" stroke="none"/>
+        <path d="M12 17v-5a6 6 0 0 1 12 0v2M24 19v5a6 6 0 0 1-12 0v-2" stroke="white" stroke-width="3"/>
+        <path d="M7 18h22M19 15v6" stroke="#a3efcc" stroke-width="3"/>
+      </svg>
+      <a href="/" style="color:inherit;text-decoration:none">LatchScribe</a><span>Compute retry lab</span>
+    </div>
+    <div class="row local"><svg aria-hidden="true"><use href="#lock"/></svg>Offline simulation</div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="row between hero">
+    <div>
+      <p class="eyebrow">Compute booking experiment</p>
+      <h1>Same receipt, different outcome.</h1>
+      <p class="lead">Can a late retry reopen a cancelled booking? Replay eight steps with and without a bug.</p>
+    </div>
+    <div class="offer row">
+      <svg aria-hidden="true"><use href="#processor"/></svg>
+      <div><b>30-minute GPU slot</b><p>Offer A · Key k1</p></div>
+    </div>
+  </section>
+  <section class="lab" aria-label="Interactive booking simulation">
+    <div class="dark">
+      <div class="track">
+        <div class="row between">
+          <h2 class="eyebrow row"><svg aria-hidden="true"><use href="#trace"/></svg>Booking sequence</h2>
+          <span id="count"></span>
+        </div>
+        <nav id="timeline" aria-label="Select a step. Arrow keys move between steps."></nav>
+      </div>
+      <div class="row between controls">
+        <div class="row">
+          <button class="btn primary" id="run"><svg aria-hidden="true"><use id="runIcon" href="#repeat"/></svg><span id="runLabel">Replay</span></button>
+          <button class="btn outline arrow" id="back" aria-label="Previous step"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+          <button class="btn outline arrow" id="forward" aria-label="Next step"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+        <button class="btn" id="jump"><svg aria-hidden="true"><use id="jumpIcon" href="#skip"/></svg><span id="jumpLabel">Go to start</span></button>
+      </div>
+    </div>
+    <div class="content">
+      <article class="story" aria-labelledby="heading">
+        <div class="row"><span id="step"></span><span class="who" id="actor"></span></div>
+        <h2 id="heading"></h2>
+        <p id="explain"></p>
+        <p id="request"><svg aria-hidden="true"><use href="#action"/></svg><span id="call"></span></p>
+      </article>
+      <section class="evidence" aria-label="Compare simulated outcomes">
+        <div class="row between">
+          <h2 class="eyebrow">Evidence</h2>
+          <div class="switch" role="group" aria-label="Choose what to inspect">
+            <button id="replies" aria-pressed="false">Reply only</button>
+            <button id="inspect" aria-pressed="true">Independent read</button>
+          </div>
+        </div>
+        <table aria-label="Reply and booking state for the two models">
+          <thead><tr>
+            <th scope="col"><span class="sr">Observation</span></th>
+            <th scope="col"><span class="safe row"><svg aria-hidden="true"><use href="#shield"/></svg>Safe handling</span></th>
+            <th scope="col"><span class="bug row"><svg aria-hidden="true"><use href="#bug"/></svg>Injected bug</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row">Reply</th><td id="safeReply"></td><td id="bugReply"></td></tr>
+            <tr><th scope="row">Lifetime bookings</th><td id="safeTotal"></td><td id="bugTotal"></td></tr>
+            <tr><th scope="row">Active now</th><td><span id="safeActive" class="value"></span></td><td><span id="bugActive" class="value"></span></td></tr>
+          </tbody>
+        </table>
+        <p id="notice" class="note row"><svg aria-hidden="true"><use id="noteIcon" href="#eye"/></svg><span id="finding"></span></p>
+      </section>
+    </div>
+  </section>
+  <p class="sr" id="announce" role="status" aria-atomic="true"></p>
+  <noscript>Enable JavaScript in your browser to run this local simulation.</noscript>
+</main>
+<footer class="wrap row">
+  <svg aria-hidden="true"><use href="#lock"/></svg>
+  <p>This example runs in your browser. No marketplace connection, bookings or charges. <a style="color:var(--teal)" href="https://github.com/lestercrafton/latchscribe/tree/main/examples">Run the Python test ↗</a></p>
+</footer>
+<script>
+"use strict";
+// The historical receipt and the mutable reservation are separate records.
+// The two models differ by one deliberate fault during receipt retrieval.
+const offer = Object.freeze({key:"k1",offer:"A",minutes:30});
+const same = (a,b) => a.key === b.key && a.offer === b.offer && a.minutes === b.minutes;
+function marketplace(injectFault) {
+  const receipts = new Map();
+  const reservations = new Map();
+  let grant = null, pending = null;
+  return {
+    approveOffer(request) {
+      grant = Object.freeze({...request});
+      return "Approved";
+    },
+    accept(request,loseReply = false) {
+      const old = receipts.get(request.key);
+      if (old) {
+        if (!same(old,request)) return "Key conflict";
+        const booking = reservations.get(old.id);
+        if (injectFault && !booking.active) booking.active = true;
+        return old.id + " · " + old.minutes + " min";
+      }
+      if (!grant || !same(grant,request)) return "Blocked";
+      grant = null;
+      const id = "R-" + String(reservations.size+1).padStart(3,"0");
+      reservations.set(id,{active:true});
+      const receipt = Object.freeze({...request,id});
+      receipts.set(request.key,receipt);
+      // Drop the acknowledgment *after* persisting the reservation and receipt.
+      return loseReply ? "No reply" : id + " · " + receipt.minutes + " min";
+    },
+    requestCancellation(id) {
+      if (!reservations.get(id)?.active) return "Unavailable";
+      pending = id;
+      return "Pending";
+    },
+    approveCancellation(id) {
+      if (pending !== id || !reservations.get(id)?.active) return "Blocked";
+      pending = null;
+      reservations.get(id).active = false;
+      return "Cancelled";
+    },
+    readState() {
+      let active = 0;
+      for (const booking of reservations.values()) if (booking.active) active++;
+      return {active,total:reservations.size};
+    }
+  };
+}
+const steps = [
+  {label:"Try booking",icon:"block",tone:"risk",actor:"Agent",
+   heading:"No approval, no booking.",
+   story:"The agent asks to accept offer A for 30 minutes. The operator hasn’t approved it yet, so both models refuse the request.",
+   call:"accept(A, 30 min, k1)", run:m=>m.accept(offer),
+   finding:"The blocked request created no booking and left the key available."},
+  {label:"Approve",icon:"approve",actor:"Operator",
+   heading:"Approval covers one exact offer.",
+   story:"The operator approves one 30-minute slot on offer A with key k1. This permission can be used once and cannot authorize a longer reservation.",
+   call:"approve(A, 30 min, k1)",run:m=>m.approveOffer(offer),
+   finding:"The operator granted permission. The slot is still unbooked."},
+  {label:"Reply lost",icon:"lost",tone:"warn",actor:"Marketplace",
+   heading:"The reservation succeeds silently.",
+   story:"Each model consumes its approval and saves the booking as R-001. Both drop the acknowledgment after saving, so the agent sees a timeout.",
+   call:"accept(A, 30 min, k1)",run:m=>m.accept(offer,true),
+   finding:"A timeout can hide a successful write. Both stores already have one active booking."},
+  {label:"Retry",icon:"retry",actor:"Agent",
+   heading:"A retry recovers the receipt.",
+   story:"The agent repeats the exact request with key k1. Both models recognize it and return the saved receipt for R-001 without consuming another approval.",
+   call:"accept(A, 30 min, k1)",run:m=>m.accept(offer),
+   finding:"The original booking is active. Neither model created another one."},
+  {label:"Try 60 min",icon:"duration",tone:"risk",actor:"Agent",
+   heading:"The same key cannot buy more time.",
+   story:"The agent tries to use k1 for a 60-minute slot. The saved request was for 30 minutes. Both models reject the change and preserve the original booking.",
+   call:"accept(A, 60 min, k1)",run:m=>m.accept({...offer,minutes:60}),
+   finding:"The request conflicts with the original receipt. The booking count stays at one."},
+  {label:"Ask to cancel",icon:"requestCancel",tone:"warn",actor:"Agent",
+   heading:"Cancellation needs a second decision.",
+   story:"The agent asks to cancel R-001. The marketplace records a pending request. Approval of the original booking does not grant permission to cancel it.",
+   call:"request_cancel(R-001)",run:m=>m.requestCancellation("R-001"),
+   finding:"Both models keep the booking active while the operator decides."},
+  {label:"Cancel",icon:"cancel",actor:"Operator",
+   heading:"The operator cancels R-001.",
+   story:"The operator approves the pending cancellation for this reservation. The slot is released. Both models retain the original receipt so a retry can recover it.",
+   call:"approve_cancel(R-001)",run:m=>m.approveCancellation("R-001"),
+   finding:"One booking was made over the whole run. Neither model has an active booking now."},
+  {label:"Late retry",icon:"late",tone:"warn",actor:"Agent",
+   heading:"The old request arrives again.",
+   story:"After cancellation, the original 30-minute request arrives with key k1. Both models return the same receipt. A receipt shows what was booked, but it can’t tell you whether the slot is still active.",
+   call:"accept(A, 30 min, k1)",run:m=>m.accept(offer)}
+];
+function simulate(index,injectFault,inspect) {
+  const model = marketplace(injectFault);
+  let reply;
+  for (let i=0; i<=index; i++) reply = steps[i].run(model);
+  return {reply,state:inspect ? model.readState() : null};
+}
+const $ = id=>document.getElementById(id);
+const write = (id,text)=>{$(id).textContent=String(text)};
+const use = (id,icon)=>$(id).setAttribute("href","#"+icon);
+const count = n=>String(n).padStart(2,"0");
+const end = steps.length-1;
+let current=end, reading=true, timer=null;
+function choose(i) {
+  stop();
+  current=Math.max(0,Math.min(end,i));
+  refresh();
+}
+const buttons=steps.map((step,i)=>{
+  const button=document.createElement("button");
+  button.setAttribute("aria-label","Step " + (i+1) + ", " + step.label);
+  const round=document.createElement("span");
+  round.className="round";
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("aria-hidden","true");
+  const shape=document.createElementNS(svg.namespaceURI,"use");
+  shape.setAttribute("href","#"+step.icon);
+  svg.append(shape);
+  round.append(svg);
+  const label=document.createElement("span");
+  label.textContent=step.label;
+  button.append(round,label);
+  button.addEventListener("click",()=>choose(i));
+  button.addEventListener("keydown",event=>{
+    const positions = new Map([["ArrowRight",i+1],["ArrowLeft",i-1],["Home",0],["End",end]]);
+    if (!positions.has(event.key)) return;
+    event.preventDefault();
+    choose(positions.get(event.key));
+    buttons[current].focus();
+  });
+  $("timeline").append(button);
+  return button;
+});
+function showSide(id,result,surprise) {
+  const {reply,state}=result;
+  write(id+"Reply",reply);
+  write(id+"Total",state ? state.total : "Hidden");
+  $(id+"Total").className = state ? "" : "hidden";
+  const label = state && (surprise ? "Reopened" : state.active ? "Active" : state.total ? "Cancelled" : "None");
+  write(id+"Active",state ? state.active + " · " + label : "Hidden");
+  $(id+"Active").className = "value " + (!state ? "hidden" : surprise ? "bad" : "good");
+}
+function refresh() {
+  const step=steps[current];
+  const left=simulate(current,false,reading);
+  const right=simulate(current,true,reading);
+  const changed=reading && left.state.active!==right.state.active;
+  write("count","Step " + count(current+1) + " / " + count(steps.length));
+  buttons.forEach((button,i)=>{
+    button.className="stage "+(steps[i].tone||"")+(i<current?" done":"");
+    if (i===current) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+    button.tabIndex=i===current?0:-1;
+  });
+  const atEnd=current===end;
+  write("runLabel",timer?"Pause":atEnd?"Replay":"Play");
+  use("runIcon",timer?"pause":atEnd?"repeat":"play");
+  $("back").disabled=current===0;
+  $("forward").disabled=atEnd;
+  write("jumpLabel",atEnd?"Go to start":"Jump to late retry");
+  use("jumpIcon",atEnd?"repeat":"skip");
+  write("step","STEP "+count(current+1));
+  write("actor",step.actor);
+  write("heading",step.heading);
+  write("explain",step.story);
+  write("call",step.call);
+  $("inspect").setAttribute("aria-pressed",String(reading));
+  $("replies").setAttribute("aria-pressed",String(!reading));
+  showSide("safe",left,false);
+  showSide("bug",right,changed);
+  const finding=!reading ? "The replies match. Choose Independent read to check what actually happened to the booking."
+    : changed ? "The bug reactivated R-001 without fresh approval. Checking the receipt or counting new bookings alone would miss it."
+    : step.finding || "Both stores agree.";
+  $("notice").className="row note "+(!reading?"blind":changed?"caught":"");
+  use("noteIcon",!reading?"eye":changed?"alert":"tick");
+  write("finding",finding);
+  write("announce", $("count").textContent + ". " + step.heading + " " + left.reply + ". " +
+    (reading ? "Active bookings, safe handling " + left.state.active + ", injected bug " + right.state.active + ". " : "") + finding);
+}
+function stop() { window.clearInterval(timer); timer=null; }
+$("run").addEventListener("click",()=>{
+  if (timer) {stop();refresh();return;}
+  if (current===end) current=0;
+  timer=window.setInterval(()=>{
+    current++;
+    if (current===end) stop();
+    refresh();
+  },3600);
+  refresh();
+});
+$("back").addEventListener("click",()=>choose(current-1));
+$("forward").addEventListener("click",()=>choose(current+1));
+$("jump").addEventListener("click",()=>choose(current===end?0:end));
+$("inspect").addEventListener("click",()=>{reading=true;refresh()});
+$("replies").addEventListener("click",()=>{reading=false;refresh()});
+refresh();
+</script>
+</body>
+</html>

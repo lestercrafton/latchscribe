@@ -21,7 +21,7 @@ const INTRO = {
     "Compare a writer requesting deletion with and without hypothetical operator approval.",
     "For real local policy checks, follow the repository prerequisites and run make demo in a trusted checkout.",
   ],
-  links: { home: SITE + "/", demo: SITE + "/demo/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
+  links: { home: SITE + "/", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
            feedback: REPO + "/issues" },
 };
 

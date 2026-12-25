@@ -7,7 +7,7 @@ For a remote client, use **https://latchscribe.com/mcp** with Streamable HTTP. T
 | Tool | Example arguments | Purpose |
 |---|---|---|
 | `get_started` | `{}` | Return public setup links and a walkthrough |
-| `inspect_trace` | `{"scenario":"changed-key"}` | Find the difference at event two. Also try `baseline` and `approval`. |
+| `inspect_trace` | `{"scenario":"changed-key"}` | Find the difference at event two. Also try `baseline`, `approval`, `changed-content` and `late-retry`. |
 | `simulate_decision` | `{"role":"writer","action":"draft.delete","approved":false}` | Predict the result of a hypothetical request |
 
 Example for clients that accept remote server URLs in their configuration
@@ -16,7 +16,7 @@ Example for clients that accept remote server URLs in their configuration
 {"mcpServers":{"latchscribe-public":{"url":"https://latchscribe.com/mcp"}}}
 ```
 
-See [Google Antigravity](antigravity/latchscribe/README.md) or [Gemini CLI](GEMINI-EXTENSION.md) for client-specific instructions. If you already have Node.js 22+, use `node tests/mcp_http.js` to test the HTTP handler locally. Run `node tests/mcp_http.js https://latchscribe.com/mcp` to check the hosted endpoint. Four read-only resources provide the guide and the three examples. The hosted code accepts no text payload for drafts and makes no external calls. Request metadata may be processed by the hosting platform.
+See [Google Antigravity](antigravity/latchscribe/README.md) or [Gemini CLI](GEMINI-EXTENSION.md) for client-specific instructions. If you already have Node.js 22+, use `node tests/mcp_http.js` to test the HTTP handler locally. Run `node tests/mcp_http.js https://latchscribe.com/mcp` to check the hosted endpoint. Six read-only resources provide the guide and five examples. The hosted code accepts no text payload for drafts and makes no external calls. Request metadata may be processed by the hosting platform.
 
 ## Local draft storage
 
