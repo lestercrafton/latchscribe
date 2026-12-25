@@ -2,6 +2,12 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Test evidence
+
+- [Experiment log](https://latchscribe.com/notes/) and [measured results](https://latchscribe.com/benchmark/results.json)
+- [Benchmark](https://latchscribe.com/benchmark/) and [how to rerun offline](https://github.com/lestercrafton/latchscribe/tree/main/bench)
+- Four clients, ten equally weighted scenarios and 100,000 synthetic workflows per client. Do not interpret the counts as live incident rates. The hosted MCP has no booking or settlement tools.
+
 ## Connect
 
 - [Public MCP](https://latchscribe.com/mcp) — Streamable HTTP, public, no token. Use POST with JSON-RPC and Accept application/json, text/event-stream. GET alone does not start a session.

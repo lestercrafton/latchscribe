@@ -1,0 +1,6 @@
+namespace gate
+
+// Reading the cost is not a consuming transfer.
+pub fn leak_permit(move permit: Permit) -> u64 {
+    permit.cost
+}

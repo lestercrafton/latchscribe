@@ -25,3 +25,7 @@ public/.well-known/mcp/
 /public/example.json
 /public/server.json
 !public/examples/*.json
+
+!public/benchmark/results.json
+!public/benchmark/comparison.json
+/public/notes/

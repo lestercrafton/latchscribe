@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try ten booking failure tests. Compare direct calls, retry keys and two versions of LatchScribe. Download the data or examine your own results locally.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>100,000 booking workflows · LatchScribe</title>
+<link rel="canonical" href="https://latchscribe.com/benchmark/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/benchmark/report.css">
+<script defer src="/benchmark/report.js"></script>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/"><img width="35" height="35" src="/mark.svg" alt="">LatchScribe</a><a href="/booking/">Interactive demo</a><a class="button" href="https://github.com/lestercrafton/latchscribe/tree/main/bench">Run the tests ↗</a></div></header>
+<main>
+<section class="wrap intro">
+<div><div class="label">Reliability benchmark &nbsp; / &nbsp; 25 Dec 2026</div>
+<h1>What survives<br>a lost reply?</h1>
+<p class="lead">An agent retries a booking. Can it recover the original result without booking twice, spending beyond its limit or undoing a cancellation?</p>
+<p>We tested four clients on the same 100,000 synthetic workflows. Both versions of LatchScribe passed every check. A client with saved retry keys passed seven of ten scenarios.</p>
+</div>
+<aside>
+<div class="label">Checks passed &nbsp; / &nbsp; 100,000 per client</div>
+<div id="bars" aria-live="polite">Loading measured data…</div>
+<p>These scenarios deliberately stress the clients. The percentages describe this test mix. They cannot predict a real incident rate.</p>
+</aside>
+</section>
+<section class="paper"><div class="wrap">
+<div class="flex"><div><div class="label">01 &nbsp; / &nbsp; Explore the results</div><h2>Ten ways to book a slot</h2></div>
+<div class="switch" role="group" aria-label="Backend"><button id="apfa" aria-pressed="true">A Place for Agents</button><button id="fixture" aria-pressed="false">Open example</button></div></div>
+<p id="scope"></p>
+<p>Each cell shows <strong>failed workflows out of 10,000</strong>. Select a row for the rule behind the test.</p>
+<div class="table"><table><thead><tr><th>Test</th><th>Direct</th><th>Keyed</th><th>Guard<br>Python</th><th>Guard<br>Blood</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<div class="detail" aria-live="polite"><b id="selected"></b><span id="explainer"></span></div>
+<div class="flex actions"><a class="button" href="results.json" download>Download results ↓</a><a href="#method">Read the test design</a><a href="/booking/">See a cancelled slot reopen ↗</a></div>
+</div></section>
+<section class="wrap section">
+<div class="label">02 &nbsp; / &nbsp; Time and recovery</div><h2>What the extra checks cost</h2>
+<div class="pair"><div>
+<table><thead><tr><th>Client</th><th>Median</th><th>95th percentile</th></tr></thead><tbody id="timing"></tbody></table>
+<p class="small">Microseconds per workflow on one Mac. Includes reset, local SQLite, decisions, simulated failures and verification. Excludes the later replay. One timed run per configuration, with process communication for the two policy engines. No remote network latency.</p></div>
+<div><h3>Two hard stops</h3><p>We also killed the host process just after a booking committed. On restart, the Blood version found the original job both times, without submitting it again. Two simulated completion notices produced one debit. Two cancellation attempts in a separate run left the slot cancelled.</p>
+<p id="replay"></p></div></div>
+</section>
+<section class="wrap section" id="method">
+<div class="label">03 &nbsp; / &nbsp; Method</div><h2>What would change the result?</h2>
+<details open><summary>How did we choose the comparison clients?</summary><p><strong>Direct</strong> passes the call through. <strong>Keyed</strong> stores successful receipts, rejects a later change to a saved request, checks approval by key and reads the budget before booking. It has no atomic budget hold and no recovery for a missing receipt. These are deliberately specified comparison clients. Neither represents a vendor product or a deployed marketplace.</p>
+<p><strong>Guard</strong> binds an approval to the exact request, serializes checks on one host, records a budget hold before calling the provider and reconciles uncertain writes against a unique tag. We ran the same host with a Python policy and a compiled Blood policy. Both still trust the host and the operator.</p></details>
+<details><summary>How realistic are these scenarios?</summary><p>Seed 1225 selects prices, slots, order and durations. Each run repeats ten patterns 10,000 times with clean state. This is 100,000 workflows per client, including 160,000 acceptance calls, not 100,000 unique failure modes. Each lost-reply case uses a simulated $10,000 request. No money moves.</p>
+<p>Two competing callers use separate slots on a shared budget. The interrupted scenario drops a result after the booking commits and recreates the client over the same in-memory store. Only the two separate hard-stop tests restart a process with files on disk. The cancellation and completion tests use trusted test inputs. No provider job, payment processor, device control or production account is involved.</p></details>
+<details><summary>What can an outsider reproduce?</summary><p>Run the public SQLite example and inspect every comparison client. The A Place for Agents source stays private. That run used the booking and cancellation functions at revision e8d0eb4 with a local database adapter. We disabled unrelated publication, network and runner dependencies. A matching public result checks the test logic and does not independently verify the private run.</p><p>One host can serialize operations. Separate hosts, stale reads, forged approvals, actual network partitions, refund rules and external billing require further testing. A correct policy reply alone cannot prove the intended effect.</p></details>
+</section>
+<section class="wrap section" id="challenge">
+<div class="label">04 &nbsp; / &nbsp; Independent replication</div>
+<h2>Try to break the result.</h2>
+<div class="pair">
+<div><p>Run the public example in a disposable checkout with Node 24 or later and Python 3.10 or later. No package installation is needed. Write an adapter only for an isolated test service.</p><pre>node bench/check.mjs python 1000 1225 report.json</pre><p><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench">Adapter instructions ↗</a> &nbsp; <a href="https://github.com/lestercrafton/latchscribe/discussions/4">Discuss a test ↗</a></p></div>
+<div class="import"><h3>Read a local report</h3><p>Choose the single-run JSON from the command. The file stays in this browser. Never share customer details, credentials or live traces.</p><input type="file" id="local" accept=".json,application/json" aria-label="Open local benchmark report"><p id="yourResult" aria-live="polite"></p></div>
+</div></section>
+<noscript>Enable JavaScript to view the comparison, or download the results above.</noscript>
+</main>
+<footer><div class="wrap flex"><a href="/">LatchScribe</a><a href="/notes/">Field notes</a><a href="/llms.txt">For agents</a><a href="https://github.com/lestercrafton/latchscribe">MIT source ↗</a></div></footer>
+</body></html>

@@ -1,0 +1,103 @@
+namespace gate
+
+// The trusted benchmark host supplies the prior receipt state, approval,
+// conflict check and ledger totals. Only the stdin/stdout adapter has effects.
+@derive(std.Json)
+priv struct Request {
+    approved: bool
+    conflict: bool
+    state: str
+    cost: u64
+    spent: u64
+    limit: u64
+}
+
+@derive(Copy)
+priv enum Refusal { Invalid, Conflict, Reuse, Reconcile, Pending, Budget }
+
+priv linear struct Permit { cost: u64 }
+
+priv fn authorize(r: Request) -> Permit fails { Refusal } {
+    let existing = r.state == "active" || r.state == "cancelled" || r.state == "completed"
+    if r.cost == 0 || (!existing && r.state != "new" && r.state != "uncertain") {
+        fail .Invalid
+    }
+    if r.conflict { fail .Conflict }
+    if existing { fail .Reuse }
+    if r.state == "uncertain" { fail .Reconcile }
+    if !r.approved { fail .Pending }
+    // Check before subtracting so neither underflow nor addition can wrap.
+    if r.spent > r.limit || r.cost > r.limit - r.spent { fail .Budget }
+    Permit { cost: r.cost }
+}
+
+priv fn consume(move permit: Permit) -> str {
+    let Permit { cost } = move permit
+    if cost == 0 { "invalid\n" } else { "allow\n" }
+}
+
+priv fn decide(r: Request) -> str {
+    try {
+        let permit = authorize(r)?
+        consume(move permit)
+    } catch {
+        Refusal.Invalid => "invalid\n",
+        Refusal.Conflict => "conflict\n",
+        Refusal.Reuse => "reuse\n",
+        Refusal.Reconcile => "reconcile\n",
+        Refusal.Pending => "pending\n",
+        Refusal.Budget => "budget\n",
+    }
+}
+
+priv fn evaluate(line: [u8]) -> str fails { std.json.Bad } {
+    // Typed decoding requires all six fields. Counting also rejects extras.
+    let cursor = std.json.Cursor.new(line)
+    let count: u64 = 0
+    while cursor.next_field()?.is_some() { count += 1 }
+    if count != 6 { return "invalid\n" }
+    let r = std.json.decode_bytes<Request>(line)?
+    decide(r)
+}
+
+priv const MAX_LINE: u64 = 1024
+
+// Handle every complete row in a read. Keep at most MAX_LINE trailing bytes.
+// Discard an oversized row through its newline, then resume normal framing.
+priv fn scan(input: [u8], mut dropping: bool, mut output: std.bytes.Bytes) -> u64 {
+    let start: u64 = 0
+    while start < input.len() {
+        let end = input.find_byte(start, input.len(), '\n')
+        let long = dropping || end - start > MAX_LINE
+        if end == input.len() {
+            dropping = long
+            return if long { end } else { start }
+        }
+        let verdict = if long { "invalid\n" } else { evaluate(input[start..end]) ?? "invalid\n" }
+        output.push_str(verdict)
+        dropping = false
+        start = end + 1
+    }
+    start
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.with_capacity(16384)
+    let output = std.bytes.Bytes.with_capacity(4096)
+    let dropping = false
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        let consumed = scan(input, mut dropping, mut output)
+        input.consume(consumed)
+        if !output.is_empty() {
+            // Flush complete verdicts before waiting for the next request.
+            std.sys.Stdio.write_out(output)?
+            output.clear()
+        }
+    }
+    if dropping {
+        std.sys.Stdio.write_out("invalid\n")?
+    } else if !input.is_empty() {
+        let verdict = evaluate(input) ?? "invalid\n"
+        std.sys.Stdio.write_out(verdict)?
+    }
+}

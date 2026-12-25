@@ -10,6 +10,12 @@ LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime.
 
 ![Three steps in the trace inspector. An allowed draft, a reused result and a blocked send.](docs/preview.png)
 
+## Reproduce the booking benchmark
+
+[Browse measured results](https://latchscribe.com/benchmark/) · [Read the public work log](WORKLOG.md) · [Run the benchmark and connect a disposable test adapter](bench/README.md)
+
+The local comparison uses four clients and ten deliberately selected scenarios. No external payments or real capacity are involved. The experimental compute guard runs separately from the local draft runtime. Both are experimental and require a trusted host.
+
 ## Explore the public MCP server
 
 [Who can use it](https://latchscribe.com/#uses) · [Connect an agent](https://latchscribe.com/#connect) · [Gemini CLI](GEMINI-EXTENSION.md) · [Google Antigravity](antigravity/latchscribe/README.md) · [Contribute](CONTRIBUTING.md)

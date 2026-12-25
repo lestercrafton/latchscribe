@@ -1,0 +1,668 @@
+{
+  "apfa": [
+    {
+      "format": "latchbench/1",
+      "arm": "direct",
+      "adapter": "external",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 132500,
+      "debits": 20000,
+      "failed": 80000,
+      "passed": 20000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 10000,
+        "budget": 10000,
+        "approval": 20000,
+        "unrecovered": 20000,
+        "reopened": 10000,
+        "extra_debits": 10000,
+        "changed_intent": 10000,
+        "wrong_state": 72500
+      },
+      "held": 0,
+      "decisions": 0,
+      "matched": 0,
+      "elapsed_ms": 6679,
+      "median_us": 55.12,
+      "p95_us": 107.13,
+      "node": "v25.4.0"
+    },
+    {
+      "format": "latchbench/1",
+      "arm": "keyed",
+      "adapter": "external",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 110000,
+      "debits": 10000,
+      "failed": 30000,
+      "passed": 70000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 0
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 0
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 0,
+        "budget": 10000,
+        "approval": 10000,
+        "unrecovered": 10000,
+        "reopened": 0,
+        "extra_debits": 0,
+        "changed_intent": 0,
+        "wrong_state": 30000
+      },
+      "held": 0,
+      "decisions": 0,
+      "matched": 0,
+      "elapsed_ms": 6282,
+      "median_us": 57.38,
+      "p95_us": 111.83,
+      "node": "v25.4.0"
+    },
+    {
+      "format": "latchbench/1",
+      "arm": "python",
+      "adapter": "external",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 90000,
+      "debits": 10000,
+      "failed": 0,
+      "passed": 100000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 0
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 0
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 0
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 0,
+        "budget": 0,
+        "approval": 0,
+        "unrecovered": 0,
+        "reopened": 0,
+        "extra_debits": 0,
+        "changed_intent": 0,
+        "wrong_state": 0
+      },
+      "held": 0,
+      "decisions": 160000,
+      "matched": 160000,
+      "elapsed_ms": 10187,
+      "median_us": 105.88,
+      "p95_us": 176.17,
+      "node": "v25.4.0"
+    },
+    {
+      "format": "latchbench/1",
+      "arm": "blood",
+      "adapter": "external",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 90000,
+      "debits": 10000,
+      "failed": 0,
+      "passed": 100000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 0
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 0
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 0
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 0,
+        "budget": 0,
+        "approval": 0,
+        "unrecovered": 0,
+        "reopened": 0,
+        "extra_debits": 0,
+        "changed_intent": 0,
+        "wrong_state": 0
+      },
+      "held": 0,
+      "decisions": 160000,
+      "matched": 160000,
+      "elapsed_ms": 8930,
+      "median_us": 91.54,
+      "p95_us": 159.5,
+      "node": "v25.4.0"
+    }
+  ],
+  "fixture": [
+    {
+      "format": "latchbench/1",
+      "arm": "direct",
+      "adapter": "fixture",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 132500,
+      "debits": 20000,
+      "failed": 80000,
+      "passed": 20000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 10000,
+        "budget": 10000,
+        "approval": 20000,
+        "unrecovered": 20000,
+        "reopened": 10000,
+        "extra_debits": 10000,
+        "changed_intent": 10000,
+        "wrong_state": 72500
+      },
+      "held": 0,
+      "decisions": 0,
+      "matched": 0,
+      "elapsed_ms": 1430,
+      "median_us": 13.79,
+      "p95_us": 19.17,
+      "node": "v25.4.0"
+    },
+    {
+      "format": "latchbench/1",
+      "arm": "keyed",
+      "adapter": "fixture",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 110000,
+      "debits": 10000,
+      "failed": 30000,
+      "passed": 70000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 0
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 10000
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 0
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 0,
+        "budget": 10000,
+        "approval": 10000,
+        "unrecovered": 10000,
+        "reopened": 0,
+        "extra_debits": 0,
+        "changed_intent": 0,
+        "wrong_state": 30000
+      },
+      "held": 0,
+      "decisions": 0,
+      "matched": 0,
+      "elapsed_ms": 1856,
+      "median_us": 17.71,
+      "p95_us": 27.38,
+      "node": "v25.4.0"
+    },
+    {
+      "format": "latchbench/1",
+      "arm": "python",
+      "adapter": "fixture",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 90000,
+      "debits": 10000,
+      "failed": 0,
+      "passed": 100000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 0
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 0
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 0
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 0,
+        "budget": 0,
+        "approval": 0,
+        "unrecovered": 0,
+        "reopened": 0,
+        "extra_debits": 0,
+        "changed_intent": 0,
+        "wrong_state": 0
+      },
+      "held": 0,
+      "decisions": 160000,
+      "matched": 160000,
+      "elapsed_ms": 6373,
+      "median_us": 67.21,
+      "p95_us": 91.08,
+      "node": "v25.4.0"
+    },
+    {
+      "format": "latchbench/1",
+      "arm": "blood",
+      "adapter": "fixture",
+      "count": 100000,
+      "seed": 1225,
+      "attempts": 160000,
+      "bookings": 90000,
+      "debits": 10000,
+      "failed": 0,
+      "passed": 100000,
+      "cases": {
+        "control": {
+          "n": 10000,
+          "failed": 0
+        },
+        "lost_reply": {
+          "n": 10000,
+          "failed": 0
+        },
+        "shared_budget": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "interrupted": {
+          "n": 10000,
+          "failed": 0
+        },
+        "cancel_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "completion_retry": {
+          "n": 10000,
+          "failed": 0
+        },
+        "changed_key_payload": {
+          "n": 10000,
+          "failed": 0
+        },
+        "no_approval": {
+          "n": 10000,
+          "failed": 0
+        },
+        "fresh_rebook": {
+          "n": 10000,
+          "failed": 0
+        }
+      },
+      "findings": {
+        "duplicates": 0,
+        "budget": 0,
+        "approval": 0,
+        "unrecovered": 0,
+        "reopened": 0,
+        "extra_debits": 0,
+        "changed_intent": 0,
+        "wrong_state": 0
+      },
+      "held": 0,
+      "decisions": 160000,
+      "matched": 160000,
+      "elapsed_ms": 5520,
+      "median_us": 57.54,
+      "p95_us": 79.38,
+      "node": "v25.4.0"
+    }
+  ],
+  "restarts": [
+    {
+      "action": "settle",
+      "signal": "SIGKILL",
+      "interrupted": {
+        "jobs": 1,
+        "tagMatched": true,
+        "providerState": "booked",
+        "receipt": "uncertain",
+        "units": 1,
+        "debits": 0,
+        "decisions": [
+          "allow"
+        ]
+      },
+      "restart": {
+        "recovered": {
+          "id": 1,
+          "state": "active"
+        },
+        "first": true,
+        "second": false,
+        "late": {
+          "id": 1,
+          "state": "completed"
+        },
+        "resubmissions": 0
+      },
+      "final": {
+        "jobs": 1,
+        "tagMatched": true,
+        "providerState": "booked",
+        "receipt": "completed",
+        "units": 1,
+        "debits": 1,
+        "decisions": [
+          "allow",
+          "reconcile",
+          "reuse"
+        ]
+      }
+    },
+    {
+      "action": "cancel",
+      "signal": "SIGKILL",
+      "interrupted": {
+        "jobs": 1,
+        "tagMatched": true,
+        "providerState": "booked",
+        "receipt": "uncertain",
+        "units": 1,
+        "debits": 0,
+        "decisions": [
+          "allow"
+        ]
+      },
+      "restart": {
+        "recovered": {
+          "id": 1,
+          "state": "active"
+        },
+        "first": true,
+        "second": false,
+        "late": {
+          "id": 1,
+          "state": "cancelled"
+        },
+        "resubmissions": 0
+      },
+      "final": {
+        "jobs": 1,
+        "tagMatched": true,
+        "providerState": "cancelled",
+        "receipt": "cancelled",
+        "units": 1,
+        "debits": 0,
+        "decisions": [
+          "allow",
+          "reconcile",
+          "reuse"
+        ]
+      }
+    }
+  ],
+  "experiment": {
+    "date": "2026-12-25",
+    "unit": "isolated booking workflow",
+    "apfa": "local booking and cancellation code only, revision e8d0eb4",
+    "money": "simulation only",
+    "policy": "Blood 0.0.21 and Python 3.13.1",
+    "host": "macOS arm64, Node 25.4.0",
+    "seed": 1225,
+    "scope": "No live bookings, runner, payments, HTTP, cloud storage, or real customer data. Ten equally weighted scenarios. Failures measure unmet client expectations under these conditions only."
+  }
+}

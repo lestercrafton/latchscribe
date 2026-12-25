@@ -1,0 +1,6 @@
+namespace gate
+
+// An effect-free helper cannot reach ambient host I/O.
+pub fn forbidden_io() {
+    std.sys.Stdio.eprintln("unexpected output")
+}

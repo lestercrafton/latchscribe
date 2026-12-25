@@ -1,0 +1,101 @@
+namespace gate
+
+priv fn sample() -> Request {
+    Request { approved: true, conflict: false, state: "new", cost: 10000, spent: 0, limit: 10000 }
+}
+
+test "unknown states and free bookings fail before all other checks" {
+    let r = sample()
+    r.conflict = true
+    r.state = "unknown"
+    assert decide(r) == "invalid\n"
+    r.state = "active"
+    r.cost = 0
+    assert decide(r) == "invalid\n"
+}
+
+test "changed intent supersedes any stored receipt or pending recovery" {
+    let r = sample()
+    r.approved = false
+    r.conflict = true
+    for state in ["new", "active", "cancelled", "completed", "uncertain"] {
+        r.state = state.clone()
+        assert decide(r) == "conflict\n"
+    }
+}
+
+test "late retries reuse a receipt even when approval and budget are gone" {
+    let r = sample()
+    r.approved = false
+    r.spent = r.limit
+    for state in ["active", "cancelled", "completed"] {
+        r.state = state.clone()
+        assert decide(r) == "reuse\n"
+    }
+    r.state = "uncertain"
+    assert decide(r) == "reconcile\n"
+    r.state = "new"
+    assert decide(r) == "pending\n"
+    r.approved = true
+    assert decide(r) == "budget\n"
+}
+
+test "budget arithmetic stays within unsigned bounds" {
+    let r = sample()
+    assert decide(r) == "allow\n"
+    r.cost = 1
+    r.spent = std.u64.MAX
+    assert decide(r) == "budget\n"
+    r.limit = std.u64.MAX
+    assert decide(r) == "budget\n"
+    r.spent -= 1
+    assert decide(r) == "allow\n"
+    r.cost = std.u64.MAX
+    assert decide(r) == "budget\n"
+    r.spent = 0
+    assert decide(r) == "allow\n"
+}
+
+test "one reply per line including bad input and an unterminated last row" {
+    provide { std.sys.Stdio.Capture } {
+        let row = std.json.encode(sample())
+        std.sys.Stdio.CaptureControl.feed_text("$row\r\n{}\n\n$row")
+        main()?
+        assert std.sys.Stdio.CaptureControl.stdout_text()? == "allow\ninvalid\ninvalid\nallow\n"
+        assert std.sys.Stdio.CaptureControl.stderr_text()? == ""
+    }
+}
+
+test "strict input fields reject extra, duplicate or mistyped values" {
+    let row = std.json.encode(sample())
+    let prefix = row[..row.len() - 1]
+    assert evaluate("$prefix,\"extra\":1}")? == "invalid\n"
+    assert evaluate("$prefix,\"approved\":false}")? == "invalid\n"
+    let wrong = row.replace("true", "1")
+    assert (evaluate(wrong) ?? "invalid\n") == "invalid\n"
+}
+
+test "oversized input can span reads without corrupting subsequent rows" {
+    let dropping = false
+    let output = std.bytes.Bytes.new()
+    let chunk = std.bytes.Bytes.zeroed(MAX_LINE + 1)
+    assert scan(chunk, mut dropping, mut output) == chunk.len()
+    assert dropping
+    assert output.is_empty()
+    let row = std.json.encode(sample())
+    let rest = "tail\n$row\n"
+    assert scan(rest, mut dropping, mut output) == rest.len()
+    assert !dropping
+    assert output.to_str()? == "invalid\nallow\n"
+}
+
+test "property: new bookings need exact approval and sufficient allowance" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let r = sample()
+    r.approved = t.bool()
+    r.cost = t.pick(10000)
+    r.limit = t.pick(16000)
+    r.spent = t.pick(12000)
+    let expected = r.cost > 0 && r.approved && r.cost + r.spent <= r.limit
+    assert (decide(r) == "allow\n") == expected
+}

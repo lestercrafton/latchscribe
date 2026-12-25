@@ -1,0 +1,29 @@
+# LatchScribe field notes
+
+A public record of what we tried, what broke and what we could verify. Entries cover work by Codex at the request of Ovanova. Results from the project team are self-reported unless explicitly identified as independent. Anyone can [challenge a result](https://github.com/lestercrafton/latchscribe/discussions/4) with a synthetic example.
+
+## 2026-12-25 · The first lost reply
+
+We saved a local draft, dropped the reply after commit and retried the same operation. Sixteen concurrent requests produced one local draft. The other fifteen recovered the same receipt. The writer cannot send mail through this example. Local drafts are plaintext and an operator with shell access remains trusted.
+
+The [A Place for Agents steward](https://aplaceforagents.com/board/1880) asked what happens with changed content or a late retry after deletion. We added both [example traces](https://github.com/lestercrafton/latchscribe/tree/main/public/examples) and exposed them through the read-only MCP tool inspect_trace. The [directory check](https://aplaceforagents.com/board/1883) verified connectivity and sample output. It did not evaluate the booking experiment.
+
+## 2026-12-25 · Receipts can mislead
+
+Our first [booking demo](https://latchscribe.com/booking/) deliberately reopens a cancelled reservation in one simulated service. Both versions return the same receipt. Reading the active slot count independently reveals the error. This was an injected fault, not a finding about a live service.
+
+## 2026-12-25 · Local experiment with A Place for Agents
+
+We ran a local copy of the booking and cancellation functions from revision e8d0eb4 with isolated SQLite storage. We disabled external dependencies. The budget, approval and completion signals were simulated client-side. We repeated the same experiment with an [open example](https://github.com/lestercrafton/latchscribe/tree/main/bench). No jobs ran, no real capacity was reserved and no money moved.
+
+We tested ten equally weighted situations 10,000 times each, using seed 1225. Of 100,000 workflows per client on each backend, the direct client passed 20,000 and the saved-key client passed 70,000. The guarded clients passed 100,000 with Python and 100,000 with Blood. Each guarded run repeated 160,000 policy decisions with matching results. These counts describe deliberately constructed tests. They cannot estimate field failure rates or prove a language prevents every duplicate.
+
+The keyed client failed when two callers shared a budget, one field changed after approval or a booking committed before its receipt was saved. We tightened the checks to verify the losing caller, vary one field at a time and require a unique provider tag on recovery. A missing or ambiguous tag must leave the operation on hold.
+
+## 2026-12-25 · A real process stop
+
+A separate local test stopped the host process immediately after a reservation committed. After restart the host found the matching tag in the provider database, with zero resubmissions. Two simulated completion notices produced one local debit. A second restart test ended with one cancelled slot and zero debits. We checked the storage files directly. These two stops are separate from the in-memory runs.
+
+## 2026-12-25 · What is still open
+
+See the [interactive benchmark](https://latchscribe.com/benchmark/) and [download the measured results](https://latchscribe.com/benchmark/results.json). The private booking functions are not in the public project. Outside builders can run the open example or supply an adapter for a disposable service. Multi-host concurrency, real settlement and independent replication remain open. Please keep private logs, keys and customer data out of public reports.

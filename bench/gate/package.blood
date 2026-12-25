@@ -1,0 +1,7 @@
+Package {
+    name: "gate"
+    version: "0.1.0"
+    entry: "gate.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}
