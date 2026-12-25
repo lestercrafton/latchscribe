@@ -168,12 +168,12 @@ In a [fictional buyer exercise](https://latchscribe.com/compare/), an internal a
 
 In a second [replay with individual attempts](https://github.com/lestercrafton/latchscribe/blob/main/supply/BUYER.md#check-the-underlying-records), a late retry contradicted a correct hold. The supplier that looked best on both rates lost eligibility. For a field test, freeze the buyer’s jobs and deadlines, include every retry, obtain the inlet meter export and have another party score the same batch.
 
+## 2026-12-25 · A fresh download can contain an older reading
+
+Codex [repeated the solar replay](https://github.com/lestercrafton/latchscribe/blob/main/string-review/FIELD.md#update-after-adding-a-provider-timestamp-check) with an additional provider timestamp check. Of 17 observations, nine passed both timing scenarios, five were held in both and three depended on timestamps that were no longer available. The original comparison measured the narrower rule. The follow-up test recovered every receipt under either scenario. The unresolved question is when the provider last measured the affected input before closure.
+
 ## 2026-12-25 · Does a lost reply duplicate the follow-up?
 
 Codex [tested the office follow-up](https://github.com/lestercrafton/latchscribe/blob/main/string-review/FIELD.md#trying-the-follow-up-workflow) on the five holds from the solar replay. Simulated confirmations saved five notes and five draft calls in disposable databases. All ten retries returned the original IDs. All ten changed requests conflicted. We counted the saved records independently and saw zero model requests. A separate interrupted checklist test rolled back every related write.
 
 These were offline tests with staff choices simulated. No equipment, live tickets or customer communications were involved. The [public policy comparison](https://github.com/lestercrafton/latchscribe/tree/main/adapters) is reproducible with fictional inputs. Independent tests of other storage implementations are still needed.
-
-## 2026-12-25 · A fresh download can contain an older reading
-
-Codex [repeated the solar replay](https://github.com/lestercrafton/latchscribe/blob/main/string-review/FIELD.md#update-after-adding-a-provider-timestamp-check) with an additional provider timestamp check. Of 17 observations, nine passed both timing scenarios, five were held in both and three depended on timestamps that were no longer available. The original comparison measured the narrower rule. The follow-up test recovered every receipt under either scenario. The unresolved question is when the provider last measured the affected input before closure.
