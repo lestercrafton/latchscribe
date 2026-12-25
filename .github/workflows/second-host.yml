@@ -1,0 +1,34 @@
+name: LatchScribe second host
+"on":
+  push:
+    branches: [verify/latchscribe-second-host-once]
+permissions:
+  contents: read
+jobs:
+  replicate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify and build Blood 0.0.21
+        run: bash bench/endurance/replication/linux.sh build
+      - name: Unit tests, 1000-client race and 1000 interruptions
+        if: ${{ !cancelled() }}
+        run: bash bench/endurance/replication/linux.sh tests
+      - name: Compare both SQLite lifetimes with mcpbench
+        if: ${{ !cancelled() }}
+        run: bash bench/endurance/replication/linux.sh load
+      - name: Fresh Porcupine histories and HCP controls
+        if: ${{ !cancelled() }}
+        run: bash bench/endurance/replication/linux.sh ordering
+      - name: Compare official MCP results including failures
+        if: ${{ !cancelled() }}
+        run: bash bench/endurance/replication/linux.sh mcp
+      - name: Repeat AgentRetry and Agent Effects
+        if: ${{ !cancelled() }}
+        run: bash bench/endurance/replication/linux.sh recovery
+      - name: Repeat one million local requests and replay the journal
+        if: ${{ !cancelled() }}
+        run: bash bench/endurance/replication/linux.sh million
