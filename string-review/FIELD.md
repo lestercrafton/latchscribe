@@ -45,3 +45,9 @@ Both paths were warm. The local model received the test rules, a one-letter resp
 The [sampler](https://github.com/lestercrafton/latchscribe/blob/7500d248f455e945045667f49acef69c508c0098/promises/energy/meter.c) read CPU, GPU, DRAM and neural-engine energy estimates for the whole machine, including background activity and the remaining wait in each slot. Idle reference power varied between passes and sometimes exceeded the rule blocks. We did not subtract it. Results exclude warmup and gaps between blocks. This was neither a wall meter reading nor a hosted-model comparison.
 
 [Aggregate measurements](power/results.json) contain no plant readings. Run `python3 -IB power/verify.py` from this directory to recompute watts and joules per slot. The private decision inputs are omitted, so the aggregate check cannot reproduce individual judgments. Independent testers can use the [fictional examples](README.md) to challenge the identity and evidence requirements.
+
+## Repeat on December 25
+
+Background power differed between passes, so we repeated both orders with the same cases, model, prompt, rule, counter channels and two-second schedule. We preserved the first run above. The repeat measured **2.34 W for the rule and 11.86 W for the model**, a 80.25% difference. Individual passes differed by 80.4% and 80.1%. Mean energy per slot was 4.71 J and 23.84 J, respectively. The agreement counts remained 34 of 34 and 26 of 34. These are repeated decisions on the same 17 observations.
+
+The direction held up across runs. The size varied with machine activity. Run `python3 -IB power/verify.py repeat.json` to recompute the [repeat counters](power/repeat.json). The experiment does not establish savings in the operating portal.
