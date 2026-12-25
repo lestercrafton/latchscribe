@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare correct decisions per kWh across four ways of reviewing the same twelve fictional contracts. Replay the scores or calculate a separate result for your own workload.">
+<title>Useful work per kWh · LatchScribe</title>
+<link rel="canonical" href="https://latchscribe.com/workrate/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="./style.css"><script type="module" src="./view.mjs"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><img width="33" height="33" src="/mark.svg" alt="">LatchScribe</a>
+<a href="#calculator">Your workload</a><a class="method" href="https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate">Method ↗</a></div></header>
+<main class="wrap">
+<section class="intro"><div class="label">Energy trial &nbsp; · &nbsp; Escrow reviews</div>
+<h1>Useful work per kWh</h1>
+<p>How many contracts can an agent review correctly with the same amount of energy? Each correct, on-time decision counts once. Mistakes and lost replies still use energy.</p>
+</section>
+<noscript><p>Enable JavaScript to replay the readings, or <a href="receipt.json">open the scorecard</a>.</p></noscript>
+<div id="message" role="status">Replaying the recorded decisions…</div>
+<section id="report" hidden>
+<div class="controls">
+<div class="toggle" aria-label="Select a pass" role="group"><button data-pass="0" aria-pressed="true">Both passes</button><button data-pass="1" aria-pressed="false">First</button><button data-pass="2" aria-pressed="false">Second</button></div>
+<label class="switch">Show <select id="unit"><option value="correct_per_kwh">Correct reviews / kWh</option><option value="joules_per_correct">Joules / correct review</option><option value="watts">Average watts</option></select></label>
+</div>
+<div class="board">
+<section id="graph" aria-label="Comparison of four review methods"><div class="label" id="axis"></div><div id="bars"></div></section>
+<section class="readout" aria-live="polite">
+<div class="label">Selected method</div>
+<h2 id="chosen"></h2><div class="number" id="rate"></div><div>correct reviews per kWh</div>
+<div class="stat"><span>Correct and on time</span><b id="correct"></b></div>
+<div class="stat"><span>False approvals</span><b id="unsafe"></b></div>
+<div class="stat"><span>Wrong holds</span><b id="falseHold"></b></div>
+<div class="stat"><span>Model calls</span><b id="calls"></b></div>
+<div class="stat"><span>Energy used</span><b id="used"></b></div>
+<div class="stat"><span>Energy per correct review</span><b id="each"></b></div>
+<p id="warning"></p>
+</section>
+</div>
+<p class="note" id="scope"></p>
+<div class="summary"><section><h2>What counts as work?</h2>
+<p>A review answers one question. Can the books close? A correct hold earns one review because it flags an issue. It earns no credit for delivering power or compute. Each pass has 12 fictional jobs, two lost replies and two retries per method.</p></section>
+<section><h2>What changed?</h2><p id="comparison"></p></section></div>
+<details><summary>Inspect individual decisions</summary>
+<p>One final response per job in each pass. The two deliberately lost responses still count toward energy. Select a job number for its scoring rule.</p>
+<div class="scroll"><table><thead><tr><th>Job</th><th>Key</th><th>Model</th><th>JavaScript</th><th>Blood</th><th>Second read</th></tr></thead>
+<tbody id="jobs"></tbody></table></div>
+<p id="reason" aria-live="polite">Select a job number above.</p>
+</details>
+<details><summary>How we measured the work</summary>
+<p>A fresh internal agent wrote the cases and key. Another implemented the ordinary JavaScript comparator. We froze the inputs, schedule and policy before the first measurement. The same 12 cases ran twice with the order reversed. All methods stayed warm and had 1.5 seconds per attempt. The second read asks a local model for an opinion only when Blood holds a case. The model cannot overrule a hold.</p>
+<p>We summed macOS component counters for the CPU, GPU, memory and Neural Engine on an Apple M3 Max. This includes activity elsewhere on the Mac. It excludes warm-up, display power, power conversion losses and outside services. Idle samples are references only. Background load and the short runs can change a ranking, especially for two low-power methods.</p>
+<p>Correct reviews per kWh equal correct, on-time returned reviews × 3,600,000 divided by all joules used in that method’s slots. This is a rate normalized from a small experiment. We did not consume a full kWh. Compare only the same task, quality rules, pace and measurement boundary.</p>
+<p><a href="cases.json">Cases</a> · <a href="key.json">Scoring key</a> · <a href="samples.json">Raw samples</a> · <a href="receipt.json">Scorecard</a> · <a href="https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate">Protocol and code</a></p></details>
+</section>
+<section id="calculator">
+<div class="label">Local calculator</div><h2>Try your own workload</h2>
+<p>Enter one batch of comparable jobs. Count distinct correct results returned on time. Include energy spent on all attempts and retries. The example below is fictional. Your entries stay in this browser.</p>
+<div class="form"><label>Distinct jobs<input id="n" type="number" value="100" min="1" step="1"></label>
+<label>Correct and on time<input id="ok" type="number" value="96" min="0" step="1"></label>
+<label>Total kWh<input id="kwh" type="number" value="0.25" step="any" min="0"></label>
+<button id="reset">Reset</button></div>
+<output id="calc" aria-live="polite"></output>
+<p>For a batch with meter readings, deadlines and retry logs, <a href="https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate#try-your-own-batch">run the offline scorer</a>.</p></section>
+</main><footer class="wrap"><a href="/escrow/">Six-case challenge</a><a href="/escrow/power/">First energy trial</a><a href="/notes/">Field notes</a><a href="/llms.txt">For agents</a></footer>
+</body></html>

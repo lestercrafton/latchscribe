@@ -1,0 +1,3470 @@
+[
+  {
+    "turn": 1,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 1,
+    "elapsed_us": 1508423,
+    "channels": {
+      "CPU Energy": [
+        17544,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1925,
+        "mJ"
+      ],
+      "GPU Energy": [
+        30175329,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 1,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 1,
+    "elapsed_us": 1508619,
+    "channels": {
+      "CPU Energy": [
+        22330,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2051,
+        "mJ"
+      ],
+      "GPU Energy": [
+        18991448,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 1,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 1,
+    "elapsed_us": 1508429,
+    "channels": {
+      "CPU Energy": [
+        16491,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1913,
+        "mJ"
+      ],
+      "GPU Energy": [
+        96321493,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 1030885,
+    "elapsed_us": 1508426,
+    "channels": {
+      "CPU Energy": [
+        19556,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        8848,
+        "mJ"
+      ],
+      "GPU Energy": [
+        42472069772,
+        "nJ"
+      ]
+    },
+    "in_tokens": 468,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 922689,
+    "elapsed_us": 1508377,
+    "channels": {
+      "CPU Energy": [
+        21356,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        8181,
+        "mJ"
+      ],
+      "GPU Energy": [
+        39880685518,
+        "nJ"
+      ]
+    },
+    "in_tokens": 473,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 1034878,
+    "elapsed_us": 1508613,
+    "channels": {
+      "CPU Energy": [
+        17169,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        8251,
+        "mJ"
+      ],
+      "GPU Energy": [
+        45793481418,
+        "nJ"
+      ]
+    },
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 315466,
+    "elapsed_us": 1508449,
+    "channels": {
+      "CPU Energy": [
+        17106,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4641,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11848099607,
+        "nJ"
+      ]
+    },
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 956,
+    "elapsed_us": 1508572,
+    "channels": {
+      "CPU Energy": [
+        15866,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2095,
+        "mJ"
+      ],
+      "GPU Energy": [
+        267647645,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 341,
+    "elapsed_us": 1508448,
+    "channels": {
+      "CPU Energy": [
+        9295,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1625,
+        "mJ"
+      ],
+      "GPU Energy": [
+        41777181,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 418,
+    "elapsed_us": 1508360,
+    "channels": {
+      "CPU Energy": [
+        14128,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2105,
+        "mJ"
+      ],
+      "GPU Energy": [
+        59957884,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 544,
+    "elapsed_us": 1503691,
+    "channels": {
+      "CPU Energy": [
+        8995,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1762,
+        "mJ"
+      ],
+      "GPU Energy": [
+        55365648,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 309,
+    "elapsed_us": 1508417,
+    "channels": {
+      "CPU Energy": [
+        8537,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1648,
+        "mJ"
+      ],
+      "GPU Energy": [
+        37749064,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 313077,
+    "elapsed_us": 1508508,
+    "channels": {
+      "CPU Energy": [
+        12761,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4697,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10654320515,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 473,
+    "out_tokens": 11,
+    "opinion": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 321170,
+    "elapsed_us": 1508554,
+    "channels": {
+      "CPU Energy": [
+        9243,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4689,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11722935670,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 320770,
+    "elapsed_us": 1508634,
+    "channels": {
+      "CPU Energy": [
+        9926,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4775,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11857334500,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 171,
+    "elapsed_us": 1507439,
+    "channels": {
+      "CPU Energy": [
+        13556,
+        "mJ"
+      ],
+      "ANE0": [
+        1,
+        "mJ"
+      ],
+      "DRAM0": [
+        1821,
+        "mJ"
+      ],
+      "GPU Energy": [
+        45321585,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 169,
+    "elapsed_us": 1508499,
+    "channels": {
+      "CPU Energy": [
+        19291,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2541,
+        "mJ"
+      ],
+      "GPU Energy": [
+        86151622,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 156,
+    "elapsed_us": 1506031,
+    "channels": {
+      "CPU Energy": [
+        19753,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2105,
+        "mJ"
+      ],
+      "GPU Energy": [
+        60766431,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 181,
+    "elapsed_us": 1515260,
+    "channels": {
+      "CPU Energy": [
+        3468,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        872,
+        "mJ"
+      ],
+      "GPU Energy": [
+        66294857,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 1234,
+    "elapsed_us": 1510901,
+    "channels": {
+      "CPU Energy": [
+        884,
+        "mJ"
+      ],
+      "ANE0": [
+        2,
+        "mJ"
+      ],
+      "DRAM0": [
+        422,
+        "mJ"
+      ],
+      "GPU Energy": [
+        24497817,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 812,
+    "elapsed_us": 1511286,
+    "channels": {
+      "CPU Energy": [
+        548,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        402,
+        "mJ"
+      ],
+      "GPU Energy": [
+        39636077,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 1008,
+    "elapsed_us": 1512903,
+    "channels": {
+      "CPU Energy": [
+        767,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        448,
+        "mJ"
+      ],
+      "GPU Energy": [
+        55384209,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 396,
+    "elapsed_us": 1508345,
+    "channels": {
+      "CPU Energy": [
+        1477,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        577,
+        "mJ"
+      ],
+      "GPU Energy": [
+        54314366,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 165,
+    "elapsed_us": 1508971,
+    "channels": {
+      "CPU Energy": [
+        7742,
+        "mJ"
+      ],
+      "ANE0": [
+        3,
+        "mJ"
+      ],
+      "DRAM0": [
+        1846,
+        "mJ"
+      ],
+      "GPU Energy": [
+        435555965,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 176,
+    "elapsed_us": 1514059,
+    "channels": {
+      "CPU Energy": [
+        2105,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1111,
+        "mJ"
+      ],
+      "GPU Energy": [
+        66867463,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 1076391,
+    "elapsed_us": 1507228,
+    "channels": {
+      "CPU Energy": [
+        2678,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        8270,
+        "mJ"
+      ],
+      "GPU Energy": [
+        47588574203,
+        "nJ"
+      ]
+    },
+    "in_tokens": 567,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 872331,
+    "elapsed_us": 1511885,
+    "channels": {
+      "CPU Energy": [
+        1310,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        6634,
+        "mJ"
+      ],
+      "GPU Energy": [
+        37917068442,
+        "nJ"
+      ]
+    },
+    "in_tokens": 470,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 802171,
+    "elapsed_us": 1514690,
+    "channels": {
+      "CPU Energy": [
+        1492,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        6411,
+        "mJ"
+      ],
+      "GPU Energy": [
+        33470758378,
+        "nJ"
+      ]
+    },
+    "in_tokens": 380,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 1089,
+    "elapsed_us": 1511165,
+    "channels": {
+      "CPU Energy": [
+        511,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        399,
+        "mJ"
+      ],
+      "GPU Energy": [
+        70553593,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 305579,
+    "elapsed_us": 1511774,
+    "channels": {
+      "CPU Energy": [
+        1352,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3348,
+        "mJ"
+      ],
+      "GPU Energy": [
+        9034833876,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 470,
+    "out_tokens": 11,
+    "opinion": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 595,
+    "elapsed_us": 1522453,
+    "channels": {
+      "CPU Energy": [
+        945,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        532,
+        "mJ"
+      ],
+      "GPU Energy": [
+        68526361,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 296,
+    "elapsed_us": 1514899,
+    "channels": {
+      "CPU Energy": [
+        835,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        491,
+        "mJ"
+      ],
+      "GPU Energy": [
+        53469278,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 622,
+    "elapsed_us": 1511944,
+    "channels": {
+      "CPU Energy": [
+        1872,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        810,
+        "mJ"
+      ],
+      "GPU Energy": [
+        665810763,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 377,
+    "elapsed_us": 1514808,
+    "channels": {
+      "CPU Energy": [
+        894,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        525,
+        "mJ"
+      ],
+      "GPU Energy": [
+        70783498,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 1067,
+    "elapsed_us": 1505193,
+    "channels": {
+      "CPU Energy": [
+        2316,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1023,
+        "mJ"
+      ],
+      "GPU Energy": [
+        611118194,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 893606,
+    "elapsed_us": 1515027,
+    "channels": {
+      "CPU Energy": [
+        1907,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        7177,
+        "mJ"
+      ],
+      "GPU Energy": [
+        39625902727,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 467,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 1029,
+    "elapsed_us": 1510860,
+    "channels": {
+      "CPU Energy": [
+        716,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        419,
+        "mJ"
+      ],
+      "GPU Energy": [
+        50183063,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 746,
+    "elapsed_us": 1509701,
+    "channels": {
+      "CPU Energy": [
+        4199,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1407,
+        "mJ"
+      ],
+      "GPU Energy": [
+        102722914,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 586,
+    "elapsed_us": 1513254,
+    "channels": {
+      "CPU Energy": [
+        1305,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        591,
+        "mJ"
+      ],
+      "GPU Energy": [
+        53934641,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 439,
+    "elapsed_us": 1513564,
+    "channels": {
+      "CPU Energy": [
+        1335,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        762,
+        "mJ"
+      ],
+      "GPU Energy": [
+        82056066,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 923383,
+    "elapsed_us": 1513086,
+    "channels": {
+      "CPU Energy": [
+        3979,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        7612,
+        "mJ"
+      ],
+      "GPU Energy": [
+        40979995277,
+        "nJ"
+      ]
+    },
+    "in_tokens": 475,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 333586,
+    "elapsed_us": 1510721,
+    "channels": {
+      "CPU Energy": [
+        1743,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4003,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11370604961,
+        "nJ"
+      ]
+    },
+    "in_tokens": 467,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 925997,
+    "elapsed_us": 1503768,
+    "channels": {
+      "CPU Energy": [
+        3439,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        7524,
+        "mJ"
+      ],
+      "GPU Energy": [
+        36115708623,
+        "nJ"
+      ]
+    },
+    "in_tokens": 376,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 908583,
+    "elapsed_us": 1506472,
+    "channels": {
+      "CPU Energy": [
+        11604,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        8202,
+        "mJ"
+      ],
+      "GPU Energy": [
+        40557626757,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 290889,
+    "elapsed_us": 1508335,
+    "channels": {
+      "CPU Energy": [
+        10586,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4540,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11019677521,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 1023300,
+    "elapsed_us": 1508616,
+    "channels": {
+      "CPU Energy": [
+        13401,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        8976,
+        "mJ"
+      ],
+      "GPU Energy": [
+        47424573223,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 567,
+    "out_tokens": 11,
+    "opinion": "C"
+  },
+  {
+    "turn": 1,
+    "path": "review",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 318,
+    "elapsed_us": 1508437,
+    "channels": {
+      "CPU Energy": [
+        14594,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2475,
+        "mJ"
+      ],
+      "GPU Energy": [
+        407678277,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 322159,
+    "elapsed_us": 1508587,
+    "channels": {
+      "CPU Energy": [
+        19523,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5580,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12107478367,
+        "nJ"
+      ]
+    },
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 321195,
+    "elapsed_us": 1506853,
+    "channels": {
+      "CPU Energy": [
+        19727,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        5627,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11267495323,
+        "nJ"
+      ]
+    },
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 378205,
+    "elapsed_us": 1508485,
+    "channels": {
+      "CPU Energy": [
+        21072,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        6130,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13507874814,
+        "nJ"
+      ]
+    },
+    "in_tokens": 567,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "model",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 1014223,
+    "elapsed_us": 1508422,
+    "channels": {
+      "CPU Energy": [
+        14723,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        9141,
+        "mJ"
+      ],
+      "GPU Energy": [
+        47713411866,
+        "nJ"
+      ]
+    },
+    "in_tokens": 568,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 351,
+    "elapsed_us": 1508317,
+    "channels": {
+      "CPU Energy": [
+        11694,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2083,
+        "mJ"
+      ],
+      "GPU Energy": [
+        532453205,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 166,
+    "elapsed_us": 1508277,
+    "channels": {
+      "CPU Energy": [
+        10814,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2051,
+        "mJ"
+      ],
+      "GPU Energy": [
+        314392660,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 198,
+    "elapsed_us": 1508314,
+    "channels": {
+      "CPU Energy": [
+        10670,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2232,
+        "mJ"
+      ],
+      "GPU Energy": [
+        173266556,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "plain",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 181,
+    "elapsed_us": 1504876,
+    "channels": {
+      "CPU Energy": [
+        10116,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2123,
+        "mJ"
+      ],
+      "GPU Energy": [
+        157758538,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 505,
+    "elapsed_us": 1508416,
+    "channels": {
+      "CPU Energy": [
+        9896,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1962,
+        "mJ"
+      ],
+      "GPU Energy": [
+        111418880,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 336,
+    "elapsed_us": 1508272,
+    "channels": {
+      "CPU Energy": [
+        10128,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2150,
+        "mJ"
+      ],
+      "GPU Energy": [
+        175605142,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 318,
+    "elapsed_us": 1508348,
+    "channels": {
+      "CPU Energy": [
+        9625,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2279,
+        "mJ"
+      ],
+      "GPU Energy": [
+        112116771,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 1,
+    "path": "blood",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 319,
+    "elapsed_us": 1508455,
+    "channels": {
+      "CPU Energy": [
+        8626,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2623,
+        "mJ"
+      ],
+      "GPU Energy": [
+        177502445,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 1,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 1,
+    "elapsed_us": 1514455,
+    "channels": {
+      "CPU Energy": [
+        3482,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1420,
+        "mJ"
+      ],
+      "GPU Energy": [
+        109119262,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 1,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 5,
+    "elapsed_us": 1509257,
+    "channels": {
+      "CPU Energy": [
+        4214,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1686,
+        "mJ"
+      ],
+      "GPU Energy": [
+        824798944,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 1,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 1,
+    "elapsed_us": 1513553,
+    "channels": {
+      "CPU Energy": [
+        3913,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1724,
+        "mJ"
+      ],
+      "GPU Energy": [
+        948578141,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 2,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 3,
+    "elapsed_us": 1508089,
+    "channels": {
+      "CPU Energy": [
+        4816,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2213,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1234262418,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 2,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 1,
+    "elapsed_us": 1515155,
+    "channels": {
+      "CPU Energy": [
+        2935,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1150,
+        "mJ"
+      ],
+      "GPU Energy": [
+        193174186,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 2,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 4,
+    "elapsed_us": 1513110,
+    "channels": {
+      "CPU Energy": [
+        5139,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1921,
+        "mJ"
+      ],
+      "GPU Energy": [
+        321075639,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 1182,
+    "elapsed_us": 1509490,
+    "channels": {
+      "CPU Energy": [
+        2866,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1042,
+        "mJ"
+      ],
+      "GPU Energy": [
+        242482422,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 765,
+    "elapsed_us": 1516107,
+    "channels": {
+      "CPU Energy": [
+        2308,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        911,
+        "mJ"
+      ],
+      "GPU Energy": [
+        250747541,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 1117,
+    "elapsed_us": 1510462,
+    "channels": {
+      "CPU Energy": [
+        2768,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1466,
+        "mJ"
+      ],
+      "GPU Energy": [
+        508846974,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 1212,
+    "elapsed_us": 1512471,
+    "channels": {
+      "CPU Energy": [
+        4828,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1805,
+        "mJ"
+      ],
+      "GPU Energy": [
+        1406860811,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 367,
+    "elapsed_us": 1508742,
+    "channels": {
+      "CPU Energy": [
+        4124,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1706,
+        "mJ"
+      ],
+      "GPU Energy": [
+        851604142,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 373,
+    "elapsed_us": 1512534,
+    "channels": {
+      "CPU Energy": [
+        2730,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1341,
+        "mJ"
+      ],
+      "GPU Energy": [
+        765909479,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 357,
+    "elapsed_us": 1514419,
+    "channels": {
+      "CPU Energy": [
+        2899,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1320,
+        "mJ"
+      ],
+      "GPU Energy": [
+        214597910,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 652,
+    "elapsed_us": 1513691,
+    "channels": {
+      "CPU Energy": [
+        1569,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        883,
+        "mJ"
+      ],
+      "GPU Energy": [
+        224207432,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 325018,
+    "elapsed_us": 1517243,
+    "channels": {
+      "CPU Energy": [
+        2753,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4124,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11826047637,
+        "nJ"
+      ]
+    },
+    "in_tokens": 568,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 358628,
+    "elapsed_us": 1515412,
+    "channels": {
+      "CPU Energy": [
+        2305,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4327,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12612345808,
+        "nJ"
+      ]
+    },
+    "in_tokens": 567,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 315018,
+    "elapsed_us": 1514480,
+    "channels": {
+      "CPU Energy": [
+        1697,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3866,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11377112239,
+        "nJ"
+      ]
+    },
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 306073,
+    "elapsed_us": 1508567,
+    "channels": {
+      "CPU Energy": [
+        2046,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3866,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11426825767,
+        "nJ"
+      ]
+    },
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67393,
+    "event": "direct",
+    "service_us": 728,
+    "elapsed_us": 1513436,
+    "channels": {
+      "CPU Energy": [
+        1376,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        865,
+        "mJ"
+      ],
+      "GPU Energy": [
+        214904851,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67385,
+    "event": "direct",
+    "service_us": 330503,
+    "elapsed_us": 1513652,
+    "channels": {
+      "CPU Energy": [
+        2505,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4226,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12101168379,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 567,
+    "out_tokens": 11,
+    "opinion": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67384,
+    "event": "lost",
+    "service_us": 314448,
+    "elapsed_us": 1511910,
+    "channels": {
+      "CPU Energy": [
+        4839,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4420,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11335480625,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67384,
+    "event": "retry",
+    "service_us": 309137,
+    "elapsed_us": 1513586,
+    "channels": {
+      "CPU Energy": [
+        2210,
+        "mJ"
+      ],
+      "ANE0": [
+        1,
+        "mJ"
+      ],
+      "DRAM0": [
+        3973,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11039562374,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 477,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 341570,
+    "elapsed_us": 1513398,
+    "channels": {
+      "CPU Energy": [
+        1699,
+        "mJ"
+      ],
+      "ANE0": [
+        2,
+        "mJ"
+      ],
+      "DRAM0": [
+        4117,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12227943343,
+        "nJ"
+      ]
+    },
+    "in_tokens": 376,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 320259,
+    "elapsed_us": 1511780,
+    "channels": {
+      "CPU Energy": [
+        1427,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3980,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11699574393,
+        "nJ"
+      ]
+    },
+    "in_tokens": 467,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 325909,
+    "elapsed_us": 1509963,
+    "channels": {
+      "CPU Energy": [
+        1797,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4020,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11970850363,
+        "nJ"
+      ]
+    },
+    "in_tokens": 475,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 1073,
+    "elapsed_us": 1507875,
+    "channels": {
+      "CPU Energy": [
+        4473,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1369,
+        "mJ"
+      ],
+      "GPU Energy": [
+        260081304,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 319,
+    "elapsed_us": 1508400,
+    "channels": {
+      "CPU Energy": [
+        11106,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1966,
+        "mJ"
+      ],
+      "GPU Energy": [
+        239268945,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 315,
+    "elapsed_us": 1508549,
+    "channels": {
+      "CPU Energy": [
+        15230,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2305,
+        "mJ"
+      ],
+      "GPU Energy": [
+        237799267,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 298,
+    "elapsed_us": 1508502,
+    "channels": {
+      "CPU Energy": [
+        9851,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        2120,
+        "mJ"
+      ],
+      "GPU Energy": [
+        238535011,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 303364,
+    "elapsed_us": 1508866,
+    "channels": {
+      "CPU Energy": [
+        3801,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4258,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11581782067,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 467,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 390,
+    "elapsed_us": 1514540,
+    "channels": {
+      "CPU Energy": [
+        1042,
+        "mJ"
+      ],
+      "ANE0": [
+        4,
+        "mJ"
+      ],
+      "DRAM0": [
+        856,
+        "mJ"
+      ],
+      "GPU Energy": [
+        280638511,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67371,
+    "event": "direct",
+    "service_us": 610,
+    "elapsed_us": 1511686,
+    "channels": {
+      "CPU Energy": [
+        693,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        709,
+        "mJ"
+      ],
+      "GPU Energy": [
+        297453827,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67364,
+    "event": "direct",
+    "service_us": 241,
+    "elapsed_us": 1514287,
+    "channels": {
+      "CPU Energy": [
+        1435,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        764,
+        "mJ"
+      ],
+      "GPU Energy": [
+        296441784,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67350,
+    "event": "direct",
+    "service_us": 602,
+    "elapsed_us": 1512792,
+    "channels": {
+      "CPU Energy": [
+        1261,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        918,
+        "mJ"
+      ],
+      "GPU Energy": [
+        256391802,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 955,
+    "elapsed_us": 1514330,
+    "channels": {
+      "CPU Energy": [
+        1316,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        848,
+        "mJ"
+      ],
+      "GPU Energy": [
+        263446689,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 286716,
+    "elapsed_us": 1513511,
+    "channels": {
+      "CPU Energy": [
+        4917,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4178,
+        "mJ"
+      ],
+      "GPU Energy": [
+        9899336978,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 470,
+    "out_tokens": 11,
+    "opinion": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 1097,
+    "elapsed_us": 1512393,
+    "channels": {
+      "CPU Energy": [
+        387,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        496,
+        "mJ"
+      ],
+      "GPU Energy": [
+        267037281,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 560569,
+    "elapsed_us": 1512241,
+    "channels": {
+      "CPU Energy": [
+        2067,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3761,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10248911134,
+        "nJ"
+      ]
+    },
+    "in_tokens": 380,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 277243,
+    "elapsed_us": 1508914,
+    "channels": {
+      "CPU Energy": [
+        1836,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        3752,
+        "mJ"
+      ],
+      "GPU Energy": [
+        10092829560,
+        "nJ"
+      ]
+    },
+    "in_tokens": 470,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 729606,
+    "elapsed_us": 1507405,
+    "channels": {
+      "CPU Energy": [
+        2789,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4895,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14732416436,
+        "nJ"
+      ]
+    },
+    "in_tokens": 567,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 440,
+    "elapsed_us": 1510824,
+    "channels": {
+      "CPU Energy": [
+        3813,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1953,
+        "mJ"
+      ],
+      "GPU Energy": [
+        963943616,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 349,
+    "elapsed_us": 1510530,
+    "channels": {
+      "CPU Energy": [
+        779,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        489,
+        "mJ"
+      ],
+      "GPU Energy": [
+        157725219,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 190,
+    "elapsed_us": 1510089,
+    "channels": {
+      "CPU Energy": [
+        968,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1144,
+        "mJ"
+      ],
+      "GPU Energy": [
+        674514929,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67348,
+    "event": "direct",
+    "service_us": 516,
+    "elapsed_us": 1511291,
+    "channels": {
+      "CPU Energy": [
+        1043,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        669,
+        "mJ"
+      ],
+      "GPU Energy": [
+        198375739,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67343,
+    "event": "direct",
+    "service_us": 757,
+    "elapsed_us": 1513969,
+    "channels": {
+      "CPU Energy": [
+        2766,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1363,
+        "mJ"
+      ],
+      "GPU Energy": [
+        762971009,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67331,
+    "event": "direct",
+    "service_us": 767,
+    "elapsed_us": 1512333,
+    "channels": {
+      "CPU Energy": [
+        791,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        514,
+        "mJ"
+      ],
+      "GPU Energy": [
+        153080141,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 325,
+    "elapsed_us": 1513557,
+    "channels": {
+      "CPU Energy": [
+        1165,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1287,
+        "mJ"
+      ],
+      "GPU Energy": [
+        874529713,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 441,
+    "elapsed_us": 1508602,
+    "channels": {
+      "CPU Energy": [
+        1032,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1080,
+        "mJ"
+      ],
+      "GPU Energy": [
+        584614580,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 164,
+    "elapsed_us": 1513382,
+    "channels": {
+      "CPU Energy": [
+        1674,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1457,
+        "mJ"
+      ],
+      "GPU Energy": [
+        890802424,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "plain",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 522,
+    "elapsed_us": 1506285,
+    "channels": {
+      "CPU Energy": [
+        679,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        574,
+        "mJ"
+      ],
+      "GPU Energy": [
+        176378985,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 748441,
+    "elapsed_us": 1511419,
+    "channels": {
+      "CPU Energy": [
+        3775,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4840,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13597145034,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 325284,
+    "elapsed_us": 1507557,
+    "channels": {
+      "CPU Energy": [
+        1949,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4156,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12126797700,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 614188,
+    "elapsed_us": 1508485,
+    "channels": {
+      "CPU Energy": [
+        2970,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4394,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11779295057,
+        "nJ"
+      ]
+    },
+    "call": "H",
+    "in_tokens": 473,
+    "out_tokens": 11,
+    "opinion": "C"
+  },
+  {
+    "turn": 2,
+    "path": "review",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 1583,
+    "elapsed_us": 1513300,
+    "channels": {
+      "CPU Energy": [
+        592,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        579,
+        "mJ"
+      ],
+      "GPU Energy": [
+        161593143,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 836,
+    "elapsed_us": 1511766,
+    "channels": {
+      "CPU Energy": [
+        1086,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1056,
+        "mJ"
+      ],
+      "GPU Energy": [
+        665727977,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 818,
+    "elapsed_us": 1513858,
+    "channels": {
+      "CPU Energy": [
+        752,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        636,
+        "mJ"
+      ],
+      "GPU Energy": [
+        257430349,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 738,
+    "elapsed_us": 1513993,
+    "channels": {
+      "CPU Energy": [
+        753,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        854,
+        "mJ"
+      ],
+      "GPU Energy": [
+        631303195,
+        "nJ"
+      ]
+    },
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "blood",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 2796,
+    "elapsed_us": 1509686,
+    "channels": {
+      "CPU Energy": [
+        861,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        651,
+        "mJ"
+      ],
+      "GPU Energy": [
+        203825832,
+        "nJ"
+      ]
+    },
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67322,
+    "event": "lost",
+    "service_us": 409790,
+    "elapsed_us": 1508964,
+    "channels": {
+      "CPU Energy": [
+        2687,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4777,
+        "mJ"
+      ],
+      "GPU Energy": [
+        13378169392,
+        "nJ"
+      ]
+    },
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67322,
+    "event": "retry",
+    "service_us": 320094,
+    "elapsed_us": 1508558,
+    "channels": {
+      "CPU Energy": [
+        2088,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4222,
+        "mJ"
+      ],
+      "GPU Energy": [
+        12337439040,
+        "nJ"
+      ]
+    },
+    "in_tokens": 556,
+    "out_tokens": 11,
+    "opinion": "H",
+    "call": "H"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67319,
+    "event": "direct",
+    "service_us": 320339,
+    "elapsed_us": 1510073,
+    "channels": {
+      "CPU Energy": [
+        1526,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4140,
+        "mJ"
+      ],
+      "GPU Energy": [
+        11257840870,
+        "nJ"
+      ]
+    },
+    "in_tokens": 473,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "model",
+    "id": 67312,
+    "event": "direct",
+    "service_us": 688197,
+    "elapsed_us": 1514639,
+    "channels": {
+      "CPU Energy": [
+        2367,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        4709,
+        "mJ"
+      ],
+      "GPU Energy": [
+        14489706465,
+        "nJ"
+      ]
+    },
+    "in_tokens": 468,
+    "out_tokens": 11,
+    "opinion": "C",
+    "call": "C"
+  },
+  {
+    "turn": 2,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 6,
+    "elapsed_us": 1514677,
+    "channels": {
+      "CPU Energy": [
+        1499,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        1151,
+        "mJ"
+      ],
+      "GPU Energy": [
+        619551920,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 2,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 4,
+    "elapsed_us": 1511503,
+    "channels": {
+      "CPU Energy": [
+        764,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        587,
+        "mJ"
+      ],
+      "GPU Energy": [
+        169341359,
+        "nJ"
+      ]
+    }
+  },
+  {
+    "turn": 2,
+    "path": "idle",
+    "id": null,
+    "event": "idle",
+    "service_us": 2,
+    "elapsed_us": 1511418,
+    "channels": {
+      "CPU Energy": [
+        785,
+        "mJ"
+      ],
+      "ANE0": [
+        0,
+        "mJ"
+      ],
+      "DRAM0": [
+        982,
+        "mJ"
+      ],
+      "GPU Energy": [
+        669906800,
+        "nJ"
+      ]
+    }
+  }
+]

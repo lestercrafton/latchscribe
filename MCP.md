@@ -82,6 +82,8 @@ Run `python3 -m unittest -v test_mcp` in the project directory for the protocol 
 
 ### Public evidence resource
 
+Read `latchscribe://evidence/workrate-v1` for [the useful work scorecard](https://latchscribe.com/workrate/receipt.json) and input checksums. [Review the cases and error counts](https://latchscribe.com/workrate/) before comparing rates. This static resource accepts no private inputs and runs no inference.
+
 The hosted `get_started` response links the [power comparison](https://latchscribe.com/escrow/power/), [raw samples](https://latchscribe.com/escrow/power/measurements.json) and [two funding-order records](https://latchscribe.com/escrow/order.json). These are static files. No model runs when you retrieve them.
 
 Read `latchscribe://evidence/escrow-v1` on the hosted server to get [six fictional ledgers](https://latchscribe.com/escrow/cases.json) without answers. The [challenge](https://latchscribe.com/escrow/) runs the Blood checker in your browser. No new tool permissions or external actions are involved. See [the replay protocol](promises/ESCROW.md).

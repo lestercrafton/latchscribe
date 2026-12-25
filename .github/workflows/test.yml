@@ -31,6 +31,10 @@ jobs:
           node promises/tests.mjs
           node promises/test-escrow.mjs
           python3 -IB promises/energy/summarize.py
+          node --test promises/workrate/test-plain.mjs
+          node promises/workrate/test-batch.mjs
+          node promises/workrate/verify.mjs
+          python3 -IB promises/workrate/recount.py
           node promises/test-grant.mjs
           python3 -IB promises/precision.py
           python3 -IB promises/window.py

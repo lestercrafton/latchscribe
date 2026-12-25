@@ -1,0 +1,17 @@
+{
+  "workload":"fictional-review-batch-v1",
+  "unit":"one timely reconciliation decision",
+  "meter":{"boundary":"Fictional whole workstation AC inlet","duration_ms":60000,"start_mWh":280000,"end_mWh":282500},
+  "manifest":[
+    {"id":"job-a","expected":"close","deadline_ms":30000},
+    {"id":"job-b","expected":"hold","deadline_ms":40000},
+    {"id":"job-c","expected":"close","deadline_ms":55000}
+  ],
+  "attempts":[
+    {"id":"a1","job":"job-a","end_ms":4000,"state":"lost"},
+    {"id":"a2","job":"job-a","end_ms":7500,"state":"returned","output":"close"},
+    {"id":"b1","job":"job-b","end_ms":9000,"state":"returned","output":"hold"},
+    {"id":"c1","job":"job-c","end_ms":10000,"state":"failed"},
+    {"id":"c2","job":"job-c","end_ms":58000,"state":"returned","output":"close"}
+  ]
+}
