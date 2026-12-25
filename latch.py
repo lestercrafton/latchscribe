@@ -5,10 +5,12 @@ import hashlib
 import json
 import os
 import re
+import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
@@ -40,21 +42,98 @@ def pack(v):
     return json.dumps(v, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
 
 
-def policy(agent, action, spent, limit, approved, duplicate, conflict, *, evidence=None):
+class PolicySession:
+    """One trusted host, one isolated Blood child. One verified verdict per request."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.channel = self.process = None
+        self.owner = os.getpid()
+
+    def _check_host(self):
+        if self.owner != os.getpid():
+            raise RuntimeError("Create a separate policy session in each host process")
+
+    def __enter__(self):
+        self._check_host()
+        with self.lock:
+            if self.process is not None:
+                raise RuntimeError("Policy session is already active")
+            self.channel, child = socket.socketpair()
+            try:
+                self.channel.settimeout(5)
+                with child:
+                    self.process = subprocess.Popen([str(BINARY)], env={}, cwd=BINARY.parent,
+                                                    stdin=child, stdout=child, stderr=subprocess.DEVNULL)
+                self.channel.sendall(b"\x1e")
+                return self
+            except BaseException:
+                self._stop()
+                raise
+
+    def _stop(self):
+        if self.channel is not None:
+            self.channel.close()
+            self.channel = None
+        if self.process is not None:
+            try:
+                self.process.wait(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+            self.process = None
+
+    def __exit__(self, *exc):
+        self._check_host()
+        with self.lock:
+            self._stop()
+
+    def evaluate(self, data):
+        self._check_host()
+        with self.lock:
+            if self.process is None:
+                raise RuntimeError("Policy session is closed")
+            try:
+                if len(data) > 4096 or b"\n" in data:
+                    raise ValueError("Invalid policy frame")
+                self.channel.sendall(data + b"\n")
+                line = bytearray()
+                while not line.endswith(b"\n"):
+                    part = self.channel.recv(512)
+                    if not part or len(line) + len(part) > 512:
+                        raise ValueError("Incomplete or oversized response")
+                    line.extend(part)
+                return verdict(line)
+            except BaseException:
+                # A late response must never become the next call's decision.
+                self._stop()
+                raise
+
+
+def verdict(raw):
+    reply = json.loads(raw, object_pairs_hook=unique)
+    if (not isinstance(reply, dict) or set(reply) != {"decision", "reason"}
+            or reply["decision"] not in ("allow", "deny", "pending", "deduplicate")
+            or not isinstance(reply["reason"], str)
+            or not re.fullmatch("[a-z_]{1,60}", reply["reason"])):
+        raise ValueError
+    return reply
+
+
+def policy(agent, action, spent, limit, approved, duplicate, conflict, *, evidence=None, session=None):
     """No draft text, database handle, credentials or keys cross the Blood boundary."""
     request = dict(agent=agent, action=action, scope="audit" if action == "audit.read" else "drafts",
                    spent=spent, limit=limit, units=int(action == "draft.create"),
                    approved=approved, duplicate=duplicate, conflict=conflict)
     wire = request if evidence is None else dict(request=request, **evidence)
     try:
-        proc = subprocess.run([str(BINARY)], input=pack(wire).encode(), capture_output=True,
-                              check=True, env={}, timeout=5, cwd=BINARY.parent)
-        reply = json.loads(proc.stdout, object_pairs_hook=unique)
-        if (not isinstance(reply, dict) or set(reply) != {"decision", "reason"}
-                or reply["decision"] not in ("allow", "deny", "pending", "deduplicate")
-                or not isinstance(reply["reason"], str)
-                or not re.fullmatch("[a-z_]{1,60}", reply["reason"])):
-            raise ValueError
+        data = pack(wire).encode()
+        if session is None:
+            proc = subprocess.run([str(BINARY)], input=data, capture_output=True,
+                                  check=True, env={}, timeout=5, cwd=BINARY.parent)
+            reply = verdict(proc.stdout)
+        else:
+            reply = session.evaluate(data)
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         raise RuntimeError("Policy unavailable or invalid. No action taken. Check the Blood build.") from exc
     return {**request, **reply}
@@ -87,11 +166,12 @@ def history(db, count=100):
 class Store:
     """Trusted host. The role and operator approval come from separate entry points."""
 
-    def __init__(self, path, limit=None, *, task_id=None):
+    def __init__(self, path, limit=None, *, task_id=None, session=None):
         # Only the host sets this scope. Never read it from a tool argument.
         if task_id is not None and (not isinstance(task_id, str) or not KEY.fullmatch(task_id)):
             raise ValueError("Expected an opaque task ID in the operation key format")
         self.task_id = task_id
+        self.session = session
         self.path = Path(path).absolute()
         if limit is not None and (type(limit) is not int or not 0 <= limit <= MAX_LIMIT):
             raise ValueError("Invalid draft limit")
@@ -236,7 +316,8 @@ class Store:
                     SELECT DISTINCT op FROM task_attempts WHERE actor=? AND task=? AND digest=? LIMIT 2
                     )""", (agent, self.task_id, digest)).fetchone()
                 evidence = dict(bound=bound, matches=matches)
-            event = policy(agent, action, spent, limit, operator, duplicate, conflict, evidence=evidence)
+            event = policy(agent, action, spent, limit, operator, duplicate, conflict,
+                           evidence=evidence, session=self.session)
             if evidence is not None and event["reason"] in ("receipt_mismatch", "invalid_request"):
                 # An inconsistent store or an older policy build must not
                 # produce a new effect or an apparently replayable event.
@@ -304,7 +385,7 @@ class Store:
         return {"schema": SCHEMA, "events": events}
 
 
-def replay(trace):
+def replay(trace, *, session=None):
     """Rebuild a projection in memory and rerun Blood. Never calls Store or a draft tool."""
     if (not isinstance(trace, dict) or set(trace) != {"schema", "events"}
             or trace["schema"] != SCHEMA or not isinstance(trace["events"], list)
@@ -337,7 +418,7 @@ def replay(trace):
         approved = e["approved"]
         if approved:
             require(action == "draft.delete" and agent == "writer" and rec == (intent, target, "pending"))
-        expected = policy(agent, action, spent, limit, approved, duplicate, conflict)
+        expected = policy(agent, action, spent, limit, approved, duplicate, conflict, session=session)
         decision = expected["decision"]
         if decision == "deny":
             outcome = "blocked"

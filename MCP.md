@@ -74,6 +74,16 @@ Expect `allow`, then `deduplicate` on a new database. Both attempts refer to the
 
 Request deletion with `draft_delete` and `{"key":"remove-1","target":"d-001"}`. A pending decision means the draft remains. Only the operator can approve outside MCP. A reviewer can inspect recent decisions with `audit_read` and `{}`. Invalid input, unavailable tools and throttled requests stop at the bridge before the store sees them.
 
+## Keep Blood running between local calls
+
+The default starts a fresh policy process for each decision. To keep one process for the lifetime of a local bridge, rebuild with `make build` and pass `--policy-session` when launching it. Use a fresh task ID for an intentional new task.
+
+```sh
+python3 -I mcp_stdio.py --db /private/directory/drafts.sqlite3 --agent writer --task-id visit-17 --policy-session
+```
+
+The process reads only policy fields over a private local connection. It receives no draft content or operation keys. Every call still asks Blood for a decision inside its own transaction. There is no verdict cache. A broken connection, timeout or malformed response closes the session and aborts the transaction. Restart the bridge after a failure or policy update. The 120 calls per minute limit stays in effect. [See the burst measurements and limitations](bench/endurance/mcp/README.md).
+
 ## Keep a task ID across retries
 
 When a trusted launcher knows the workflow identity, use one local writer process per task and keep that ID when restarting the process.

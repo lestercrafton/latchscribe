@@ -194,6 +194,17 @@ async function plannerFixtures() {
 }
 
 async function localChecks() {
+  // Only modern, cacheable results carry these protocol hints.
+  for (const method of ["tools/list", "resources/list", "resources/templates/list", "resources/read"]) {
+    const params = method === "resources/read" ? { uri: "latchscribe://guide/start" } : {};
+    const current = await rpc(method, params, MODERN);
+    assert.equal(current.ttlMs, 0);
+    assert.equal(current.cacheScope, "private");
+    const legacy = await rpc(method, params);
+    assert.ok(!("ttlMs" in legacy) && !("cacheScope" in legacy));
+  }
+  const discovery = await rpc("server/discover", {}, MODERN);
+  assert.ok(!("ttlMs" in discovery) && !("cacheScope" in discovery));
   const ping = { jsonrpc: "2.0", id: "probe", method: "ping" };
   for (const method of ["GET", "DELETE", "PUT"]) await request(undefined, { method, status: 405 });
   await request(undefined, { method: "OPTIONS", status: 204, extra: { Origin: ORIGIN } });

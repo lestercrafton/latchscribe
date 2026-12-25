@@ -378,6 +378,12 @@ module.exports = async function mcp(req, res) {
   }
   const ok = result => {
     if (modern) {
+      // The 2026-07-28 schema requires cache hints for listings and resource reads.
+      // Keep these consistent with our conservative HTTP no-store policy.
+      if (["tools/list", "resources/list", "resources/templates/list", "resources/read"].includes(method)) {
+        result.ttlMs = 0;
+        result.cacheScope = "private";
+      }
       result.resultType = "complete";
       result._meta = { [PREFIX + "serverInfo"]: SERVER };
     }
