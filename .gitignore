@@ -87,3 +87,6 @@ public/.well-known/mcp/
 
 !bench/endurance/replication/package.json
 !bench/endurance/replication/package-lock.json
+
+/public/benchmark/peers/*.csv
+/public/benchmark/peers/summary.json

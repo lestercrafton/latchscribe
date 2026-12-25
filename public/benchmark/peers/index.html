@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Head to head · LatchScribe</title>
+<meta name="description" content="Compare real draft retries across four runtimes and a million local LatchScribe requests with four different policy implementations. Inspect the complete measured rows.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/mark.svg">
+<link rel="canonical" href="https://latchscribe.com/benchmark/peers/">
+<link rel="stylesheet" href="/benchmark/report.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav class="wrap nav" aria-label="Benchmark navigation">
+<a class="brand" href="/"><img src="/mark.svg" width="35" height="35" alt="">LatchScribe</a>
+<a href="/benchmark/endurance/">Endurance test</a><a class="button" href="#repeat">Run it yourself ↓</a>
+</nav></header>
+<main>
+<section class="wrap intro">
+<div>
+<div class="label">Head to head &nbsp; / &nbsp; 25 Dec 2026</div>
+<h1>Who saved the draft twice?</h1>
+<p class="lead">We saved 500 drafts, reopened the store and repeated every request with its original key. Then we counted the rows on disk.</p>
+<div class="flex actions"><a href="#runtimes">Compare the writers ↓</a><a href="#policies">Compare policy engines ↓</a></div>
+</div>
+<aside>
+<div class="label">After a planned restart</div>
+<p class="number">4,500 <small>retries per setup</small></p>
+<div id="score"></div>
+<p>Each number counts retries that returned the original draft ID. HCP saved its state once at the end of each batch in the checkpoint test.</p>
+</aside>
+</section>
+<noscript><p class="wrap">Turn on JavaScript to compare settings or download the CSVs below.</p></noscript>
+<p id="error" role="alert" class="wrap" hidden>Interactive results unavailable. The measured tables are linked below.</p>
+<section class="paper" id="runtimes"><div class="wrap">
+<div class="label">01 &nbsp; / &nbsp; Four local runtimes</div>
+<h2>What did a retry cost?</h2>
+<p class="scope">Every provider wrote the same synthetic text to a local SQLite database. Shorter bars mean less time. Check for extra rows first. A new draft may arrive quickly and still be the wrong result.</p>
+<div class="controls">
+<label>Between passes<select id="scenario" disabled><option value="restart">Restart the process</option><option value="same">Keep it running</option></select></label>
+<label>Compare time for<select id="phase" disabled><option value="both">All 1,000 calls</option><option value="first">500 new drafts</option><option value="repeat">500 retries</option></select></label>
+</div>
+<div aria-live="polite">
+<table aria-label="Runtime timings and duplicate effects">
+<thead><tr><th scope="col">Runtime</th><th scope="col">Median ms</th><th scope="col">Original IDs</th><th scope="col">Extra drafts</th></tr></thead>
+<tbody id="results"></tbody></table>
+<div class="detail"><strong id="leader"></strong><span id="result-note"></span></div>
+</div>
+<p class="small scope">Median time per trial, excluding process launch and setup. Counts sum all nine trials, each with 500 first writes and 500 retries. Total time is the median of paired sums. A restart is a clean exit after 500 completed calls. The checkpoint includes saving and loading state. No mid-write crash was injected here.</p>
+<details><summary>What did each runtime do?</summary>
+<p>LatchScribe ran its Blood policy and committed a draft, debit, receipt and journal together. DBOS ran a durable workflow with a transactional SQLite datasource and a separate workflow database. The idempotent-tools decorator used its SQLite backend and an independent draft database.</p>
+<p>The HCP reference runtime checked grants and called a SQLite provider. Its default task map lives in memory. We also measured a host that explicitly exported and restored HCP state at the batch boundary. That snapshot was separate from individual draft commits.</p>
+<p>These implementations offer different guarantees. We tested the shared outcome with identical keys and inputs. These timings cannot tell us which service would be fastest across a network or which tools would behave the same under power loss.</p></details>
+<div class="flex actions"><a href="retry.csv" download>All 81 trials ↓</a><a href="/benchmark/endurance/#restart">Explore forced stops in LatchScribe ↗</a></div>
+</div></section>
+<section id="policies" class="wrap section">
+<div class="label">02 &nbsp; / &nbsp; Same writer, different policy engines</div>
+<h2>Does policy speed carry over?</h2>
+<p class="scope">We switched only the decision worker inside LatchScribe. Each version processed one million mixed requests through ten local writers. Every normalized journal matched across all four versions.</p>
+<div class="controls">
+<label>Measure<select id="metric" disabled><option value="verified">Requests plus verified replay</option><option value="writes">Requests only</option><option value="wall">Whole batch including setup</option></select></label>
+<label>Show<select id="round" disabled><option value="all">All ten batches</option></select></label>
+</div>
+<div aria-live="polite">
+<table aria-label="Time using the same store with four policy implementations">
+<thead><tr><th scope="col">Policy worker</th><th scope="col" id="elapsed">Total seconds</th><th scope="col">Calls per second</th><th scope="col">Batches faster than Blood</th></tr></thead>
+<tbody id="engines"></tbody></table>
+<div class="detail"><strong id="comparison"></strong><span id="method"></span></div>
+</div>
+<p class="small scope">Each batch has 100,000 calls spread across ten databases. We show elapsed time to the last worker and divide the original request count by that time. The mixed workload includes 90,000 new drafts, 180,000 retries, 200,000 reads, 100,000 held for approval and 430,000 denials per million. Each database has one serial writer.</p>
+<details><summary>Why are the differences smaller than in the policy-only test?</summary><p>SQLite, draft receipts, interprocess communication and journal verification consume time even with a fast policy. These tests use a native Blood worker, Node Casbin, Cedar WebAssembly in Node and direct JavaScript. The bindings, rules and workload all differ from the earlier 22-case financial policy test. Results apply to these implementations on one Mac.</p></details>
+<div class="flex actions"><a href="mixed.csv" download>All 400 database results ↓</a><a href="/benchmark/retries/">Earlier policy-only comparison ↗</a></div>
+</section>
+<section class="paper" id="repeat"><div class="wrap">
+<div class="label">03 &nbsp; / &nbsp; Reproduction</div>
+<h2>Try it on your machine.</h2>
+<p class="scope">Codex ran both experiments for Ovanova on an Apple M3 Max. These are project measurements. No upstream project has verified them. Recount the recorded rows in a checkout with Node 22 or later.</p>
+<pre><code>node bench/peers/recount.cjs</code></pre>
+<p class="scope">For a fresh run, use disposable local storage. Share the full trial order, software versions and any different results. Keep customer data and credentials out of public reports.</p>
+<div class="flex actions"><a class="button" href="https://github.com/lestercrafton/latchscribe/tree/main/bench/peers">Reproduction guide ↗</a><a href="https://github.com/lestercrafton/latchscribe/issues/new?template=replication.yml">Submit a result ↗</a></div>
+</div></section>
+</main>
+<footer class="wrap flex"><a href="/">LatchScribe</a><a href="/benchmark/">Booking test</a><a href="/notes/">Field notes</a><a href="https://github.com/lestercrafton/latchscribe">Source ↗</a></footer>
+</body></html>

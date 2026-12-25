@@ -1,0 +1,13 @@
+# Measured CPython 3.13 macOS arm64 wheels.
+PyYAML==6.0.5 --hash=sha256:a4b16f83777eef76db37cc56ff6a00db7a9fd140e3b3eac8e3c10ba8bde7fe9b
+SQLAlchemy==2.1.10 --hash=sha256:2d7fd5c6a2c2e80a0a75cc638e64d2370992d4ccecaba18d69be37969a1b1758
+click==8.5.1 --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
+croniter==8.0.1 --hash=sha256:cabb366b6f8b60d6951de25c0acfc66bb77055c38118de652f34d8c2093c6ae6
+dbos==3.9.0 --hash=sha256:484b3865805372085fa4ad09f7816d88287b9de1817088e219c6337a7e7ee77e
+greenlet==3.5.6 --hash=sha256:f96f0e30b5a95c7631b12bfe214cbc90ec8fe8cfa36920596c10514a65743519
+idempotent-tools==0.1.1 --hash=sha256:e14246a7376169fdb302deb8fa305584366d8e38b70a9a18ce11c3ac702e2b4d
+psycopg-binary==3.3.11 --hash=sha256:6f0923274f48104f37be97bdd178f44a0a83a4e83ab26cc5669bc0ebf2b3e7aa
+psycopg==3.3.11 --hash=sha256:df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e
+python-dateutil==4.0.0 --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c
+typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec
