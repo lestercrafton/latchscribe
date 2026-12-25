@@ -1,0 +1,69 @@
+namespace review
+
+// One open finding and one observation. The trusted caller supplies both.
+// IDs are local to this fictional replay. All times use the same clock.
+@derive(std.Json)
+priv struct Evidence {
+    site: u64
+    input: u64
+    episode: u64
+    finding_s: u64
+    baseline_v: u64
+    seen_site: u64
+    seen_input: u64
+    seen_episode: u64
+    observed_s: u64
+    now_s: u64
+    good_light: bool
+    measured_v: u64
+}
+
+@derive(std.Json)
+priv struct ResultRow { eligible: bool, reason: str }
+
+priv fn hold(reason: str) -> ResultRow {
+    ResultRow { eligible: false, reason: reason.clone() }
+}
+
+priv fn review(e: Evidence) -> ResultRow {
+    if e.site == 0 || e.input == 0 || e.episode == 0 || e.finding_s == 0 {
+        return hold("invalid_finding")
+    }
+    if e.seen_site != e.site || e.seen_input != e.input { return hold("other_input") }
+    if e.seen_episode != e.episode { return hold("other_episode") }
+    if e.observed_s <= e.finding_s || e.observed_s > e.now_s { return hold("wrong_time") }
+    if e.now_s - e.observed_s > 900 { return hold("stale") }
+    if !e.good_light { return hold("poor_light") }
+    // Synthetic fixture limits. Validate before multiplying to avoid overflow.
+    if e.measured_v == 0 || e.measured_v > 2000 || e.baseline_v == 0 || e.baseline_v > 2000 {
+        return hold("invalid_voltage")
+    }
+    let scaled = e.measured_v * 100
+    if scaled < e.baseline_v * 95 || scaled > e.baseline_v * 105 {
+        return hold("outside_band")
+    }
+    ResultRow { eligible: true, reason: "recovery_observed" }
+}
+
+priv const MAX_BYTES: u64 = 2048
+
+priv fn parse(input: [u8]) -> ResultRow fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(input)
+    let count: u64 = 0
+    while cursor.next_field()?.is_some() { count += 1 }
+    if count != 12 { return hold("invalid_request") }
+    let e = std.json.decode_bytes<Evidence>(input)?
+    review(e)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_BYTES { break }
+    }
+    let answer = if input.len() > MAX_BYTES { hold("invalid_request") }
+        else { parse(input) ?? hold("invalid_request") }
+    let line = std.json.encode(answer)
+    line.push("\n")
+    std.sys.Stdio.write_out(line)?
+}
