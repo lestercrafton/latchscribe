@@ -25,3 +25,4 @@ fs.writeFileSync('public/compare/recount.json',recountData);
 
 require('./build-comparison.js');
 require('./build-endurance.js');
+require('./build-peers.js');
