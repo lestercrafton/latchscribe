@@ -15,3 +15,4 @@ for(const path of ['server.json','.well-known/mcp.json','.well-known/mcp/server-
   fs.copyFileSync('server.json','public/'+path);
 }
 require('./build-notes.js');
+require('./build-batch.js');

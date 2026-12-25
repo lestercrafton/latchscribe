@@ -68,3 +68,4 @@ public/.well-known/mcp/
 !public/workrate/key.json
 !public/workrate/receipt.json
 !public/workrate/samples.json
+!public/workrate/initial.json

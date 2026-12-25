@@ -8,16 +8,35 @@ For each method we divide accepted work by the gross kWh in all scheduled attemp
 
 ## What happened on one Mac
 
-| Method | Correct and on time | False closes | Wrong holds | Model requests | Total J | J per correct review | Correct reviews per kWh |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Direct local model | 16/24 | 6 | 2 | 28 | 951.08 | 59.44 | 60,563 |
-| Plain JavaScript | 24/24 | 0 | 0 | 0 | 185.94 | 7.75 | 464,673 |
-| Blood via WebAssembly | 24/24 | 0 | 0 | 0 | 191.85 | 7.99 | 450,356 |
-| Blood with a second model opinion on holds | 24/24 | 0 | 0 | 16 | 511.07 | 21.29 | 169,056 |
+The first run may have coincided with a separate solar-monitoring study on the same computer. On discovering that possibility, we kept the [initial observations](https://latchscribe.com/workrate/initial.json) and repeated the complete frozen schedule. We show both runs separately. The repeat is the default view. Neither run was isolated from background work.
 
-The three distinct false closes involved a residual of 0.000001 share, a payout before funding and an excessive refund. Each happened twice. The model also held a valid partial refund twice. The rule with a second read always kept the rule's decision. The model disagreed on six of sixteen calls. Consultation cost another 319.22 J. We only measured its cost and disagreements. The trial did not let an opinion change a decision.
+### Repeat measurement
 
-Blood produced 7.4 times as many correct reviews per component kWh as the direct model in the combined sample. The ratio was 8.85 in pass one and 5.20 in pass two. The two fixed-rule methods switched places. Idle power averaged 8.91 W then 2.99 W. This variability and the brief measurements prevent ranking the two languages. Keep the rules for precise accounting. Save model calls for work that genuinely requires interpretation.
+| Method | Correct and on time | False closes | Wrong holds | Late | Model requests | Total J | J per correct review | Correct reviews per kWh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct local model | 15/24 | 6 | 2 | 1 | 28 | 717.83 | 47.86 | 75,227 |
+| Plain JavaScript | 24/24 | 0 | 0 | 0 | 0 | 303.30 | 12.64 | 284,868 |
+| Blood via WebAssembly | 24/24 | 0 | 0 | 0 | 0 | 227.56 | 9.48 | 379,679 |
+| Blood with a model opinion on holds | 24/24 | 0 | 0 | 0 | 16 | 463.26 | 19.30 | 186,504 |
+
+Blood returned 5.05 times as many correct reviews per component kWh as asking the local model on every attempt. By pass the ratios were 5.20 and 4.93. The second opinion kept every rule decision unchanged by design. It disagreed 6 times during 16 consultations and used 235.70 J more than Blood alone. This measures the cost of consultation. It cannot establish whether model overrides would help.
+
+### Initial measurement
+
+| Method | Correct and on time | False closes | Wrong holds | Late | Model requests | Total J | J per correct review | Correct reviews per kWh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct local model | 16/24 | 6 | 2 | 0 | 28 | 951.08 | 59.44 | 60,563 |
+| Plain JavaScript | 24/24 | 0 | 0 | 0 | 0 | 185.94 | 7.75 | 464,673 |
+| Blood via WebAssembly | 24/24 | 0 | 0 | 0 | 0 | 191.85 | 7.99 | 450,356 |
+| Blood with a model opinion on holds | 24/24 | 0 | 0 | 0 | 16 | 511.07 | 21.29 | 169,056 |
+
+The initial comparison gave a ratio of 7.44. Three distinct false closes recurred on both passes. One involved a residual of 0.000001 share, one a payout before funding and one an excessive refund. The local model also held a valid partial refund twice.
+
+### Limits on interpretation
+
+Idle reference power averaged 8.91 W and 2.99 W in the initial run and 10.34 W and 9.24 W in the repeat. Before repeating we sampled up to twelve four-second windows looking for a reading under 5 W. None met that target, so we ran after the full wait and kept the readings. These are observations on a shared machine. The ranking of JavaScript and Blood switched between the first two passes. We draw no language efficiency conclusion. Do not apply this ratio to model hosting, energy bills, solar generation or the full cost of an agent.
+
+The [published solar review](../../string-review/FIELD.md) is a different task with private inputs. Of 69 records, 17 retained the evidence required for a replay. Its aggregate timing and counts can be checked via `python3 -IB string-review/power/verify.py`. Those cases contribute no credits or energy to this result.
 
 ## Reproduce the numbers offline
 
@@ -26,20 +45,23 @@ From the root of a trusted checkout, with Node 22 or newer and Python 3.10 or ne
 ```sh
 node promises/workrate/verify.mjs
 python3 -IB promises/workrate/recount.py
+python3 -IB promises/workrate/recount.py --initial
 node promises/workrate/test-batch.mjs
 ```
 
 The first command checks the schedule and energy units, replays the two deterministic implementations and compares the regenerated scorecard with the published one. The second independently counts timely decisions and energy with decimal arithmetic. It checks file hashes, not who measured the run. Anyone can read the scorecard with resources/read on the public LatchScribe MCP at `latchscribe://evidence/workrate-v1`.
 
-A fresh internal agent saw only the earlier input schema and scoring rules. It prepared [12 new synthetic records](../../public/workrate/cases.json) and a [separate key](../../public/workrate/key.json) before replay. Another internal agent wrote the JavaScript comparator without the new cases. The local measurement runner never loads the key. The schedule, labels, test inputs and four methods were committed locally at b5815d3 before the first timed run. Both commits were published after measurement. This is an internal test. It has no outside attestation.
+A fresh internal agent saw only the earlier input schema and scoring rules. It prepared [12 new synthetic records](../../public/workrate/cases.json) and a [separate key](../../public/workrate/key.json) before replay. Another internal agent wrote the JavaScript comparator without the new cases. The local measurement runner never loads the key. The schedule, labels, test inputs and four methods were committed locally at b5815d3 before the first timed run. We published the commits after measurement. This is an internal test. It has no outside attestation.
 
-Each method performed 14 attempts per pass, with deliberate lost replies for jobs 67322 and 67384. Each was recomputed once. Loss means we excluded an otherwise computed reply from delivery, with no induced network outage. No extra credit was given for correct lost responses. Jobs in the second pass repeat the first 12 in reverse block and case order. They are repetitions, not independent adoption. Each method occupies every position once per pass. All returned decisions met the 1.5-second limit. A late answer would earn zero, with the longer duration retained. Model prompt caching and background load could affect the result.
+Each measured run included two passes. Each method performed 14 attempts per pass, with deliberate lost replies for jobs 67322 and 67384. Each was recomputed once. Loss means we excluded an otherwise computed reply from delivery, with no induced network outage. No extra credit was given for correct lost responses. Jobs in the second pass repeat the first 12 in reverse block and case order. They are repetitions, not independent adoption. Each method occupies every position once per pass. A late answer earns zero, with the longer duration retained. Model prompt caching and background load could affect the result.
 
 We used the [earlier component sampler and local inference prompt](../energy/README.md), a 26.4B NVFP4 local model, Node 25.4.0 and Blood 0.0.21 on a plugged-in Apple M3 Max. Both rule engines stayed warm, as did the model. The Blood path uses a fresh WebAssembly instance for each input. The simple comparator covers only this ordinary closed-contract format. Equal scores on these fixtures do not prove general equivalence.
 
 Every recorded slot includes four machine-wide macOS Energy Model estimates, CPU Energy, GPU Energy, DRAM0 and ANE0. Sum their deltas, convert to joules, then multiply correct on-time decisions by 3,600,000 and divide by those joules. No idle subtraction. Idle reference slots and warm-up are separate. The result scales a small sample to a kWh. The trial did not meter the wall outlet, any data center or all services used by an agent. A different work unit, service level, hardware or energy boundary needs its own comparison.
 
 ## Try your own batch
+
+[Open the standalone batch checker](https://latchscribe.com/workrate/operator.html) or save that single HTML file to open offline. It uses the same scoring function as the Node tool. The downloaded browser scorecard includes the workload and meter labels and leaves out the input hash because entries can be edited. The input stays in the browser. The CLI adds a hash of the exact input bytes.
 
 A supplier can use [batch.mjs](batch.mjs) with its own bounded run. The [example](example.json) uses invented meter values. Run locally from the repository root.
 

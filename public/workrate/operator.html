@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>Metered batch review · LatchScribe</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f7ef;color:#12332f;margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1030px,92%);margin:auto}
+header{border-bottom:1px solid #ccd8ce}
+header div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 0}
+strong{font-size:23px;letter-spacing:-1px}
+small{font-size:13px}
+.label{font:700 12px/1.5 ui-monospace,monospace;color:#075c4c;text-transform:uppercase;letter-spacing:.1em}
+h1,.big{letter-spacing:-.052em;font-weight:635;font-size:clamp(39px,6vw,64px);line-height:1.05;margin:10px 0}
+h2{letter-spacing:-.04em;font-size:24px;line-height:1.1;margin:0 0 12px}
+p{margin:10px 0}
+.intro{padding:33px 0 20px}
+.intro p{max-width:795px;font-size:18px;color:#3e5c4f}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;border:1px solid #ceddd2;border-radius:20px;overflow:hidden;background:white}
+.box{padding:clamp(20px,2.6vw,32px);min-width:0}
+.screen{color:white;background:#0a4038}
+.screen .label,.big{color:#a7f0cf}
+.big{font-size:clamp(34px,4.3vw,56px);overflow-wrap:anywhere}
+#what,#scope{overflow-wrap:anywhere}
+#what{margin:0 0 20px;color:#d3eee2}#scope{font-size:14px;color:#c5e5d9}
+#status{color:#ffcf7b;font-weight:600;margin:16px 0}
+.row{border-top:1px solid #ffffff40;display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;gap:14px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+button,.open{display:inline-block;cursor:pointer;background:white;color:#075c4c;font:620 14px system-ui;padding:11px 14px;border-radius:10px;border:1px solid #a9bfb1}
+button:hover,.open:hover{background:#e1f6e6}
+.open{background:#075c4c;color:#fff;border-color:#075c4c}.open:hover{background:#073e38}
+button:focus-visible,textarea:focus-visible{outline:3px solid #d2742e;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#save{width:100%;background:#a7f0cf;color:#12332f;border:none}
+textarea{border:1px solid #bbcfc2;border-radius:10px;width:100%;padding:12px;color:#153933;background:#f7faf7;min-height:220px;font:13px/1.5 ui-monospace,monospace;resize:vertical}
+#problem{color:#9a361b;font-weight:640;overflow-wrap:anywhere}
+details{margin:22px 0 33px;background:white;border-radius:14px;padding:18px 22px;border:1px solid #ceddd2}
+summary{font-weight:650;cursor:pointer}
+li{margin:8px 0}code{white-space:normal;overflow-wrap:anywhere}
+footer{border-top:1px solid #ccd8ce;margin-top:20px;padding:18px 0 32px;font-size:14px;color:#435e54}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.intro p{font-size:16px}textarea{min-height:170px}header small{font-size:12px}strong{font-size:21px}.box{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>LatchScribe</strong><small>Offline · No uploads</small></div></header>
+<main class="wrap"><section class="intro">
+<div class="label">For operators</div><h1>Metered batch review</h1>
+<p>Count work that passed the agreed check and arrived on time. Include every attempt in the energy reading. Open the example, then replace it with one batch from your own meter.</p></section>
+<div class="grid">
+<section class="box">
+<h2>Batch record</h2>
+<p id="label">Fictional example</p>
+<div class="actions"><button id="open" class="open">Open JSON file</button><input type="file" accept=".json,application/json" id="file" hidden><button id="example">Save example</button><button id="reset">Reset</button></div>
+<label for="input"><small>Edit or paste JSON. The score updates as you type.</small></label>
+<textarea id="input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="problem" maxlength="2000000"></textarea>
+<p role="status" id="problem"></p>
+<small>A job gets at most one credit. Contradictory responses receive none. A late success still uses energy.</small>
+</section>
+<section class="box screen" aria-live="polite">
+<div class="label">Reported results</div><div class="big" id="number"></div>
+<div id="what"></div>
+<div id="rows"></div><p id="status"></p>
+<p id="scope"></p>
+<button id="save">Save scorecard</button>
+</section></div>
+<details open><summary>How to prepare a batch</summary>
+<ol><li>Agree on one work unit and its expected result before running. Keep a separate copy of that manifest with the reviewer. Each job has a unique ID, an expected string and a deadline in milliseconds from the beginning of the measurement.</li>
+<li>Record cumulative meter totals in integer milliwatt-hours at the beginning and end. One kWh is 1,000,000 mWh. Include the whole run, all failures and all retries. Record the physical boundary and the elapsed duration. If the meter resets, repeat the measurement.</li>
+<li>Give each attempt its own ID, job ID, end time in milliseconds and state. Use <code>returned</code> with an exact output string, or <code>failed</code> or <code>lost</code> without an output. Include jobs that never returned.</li>
+<li>Inspect incorrect and missing results before comparing rates. Only compare equivalent jobs, deadlines, error tolerance and meter scope. A higher number cannot excuse an incorrect approval.</li></ol>
+</details>
+<footer>Runs in this tab. The saved scorecard includes your workload name, unit and meter description. Review them before sharing. This tool cannot authenticate readings, detect unlogged attempts or authorize settlement.</footer>
+</main>
+<script>
+const positive=n=>Number.isSafeInteger(n)&&n>0
+const text=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=256
+function expect(ok,message){if(!ok)throw Error(message)}
+function scoreBatch(input){
+  const {workload,unit,meter,manifest,attempts}=input
+  expect(text(workload)&&text(unit),'Identify one workload and work unit')
+  expect(text(meter?.boundary)&&positive(meter.duration_ms),'Describe meter scope and interval')
+  expect(Number.isSafeInteger(meter.start_mWh)&&meter.start_mWh>=0&&positive(meter.end_mWh)&&
+    meter.end_mWh>meter.start_mWh,'Use increasing cumulative integer milliwatt-hours')
+  const consumed=meter.end_mWh-meter.start_mWh
+  expect(Array.isArray(manifest)&&manifest.length>0&&Array.isArray(attempts),'Missing jobs or attempts')
+  const jobs=new Map()
+  for(const j of manifest){
+    expect(text(j.id)&&!jobs.has(j.id)&&text(j.expected),'Invalid or duplicate job')
+    expect(positive(j.deadline_ms)&&j.deadline_ms<=meter.duration_ms,'Deadline outside meter interval')
+    jobs.set(j.id,{...j,seen:0,replies:[]})
+  }
+  const ids=new Set()
+  let lost=0,failed=0
+  for(const a of attempts){
+    const j=jobs.get(a.job)
+    expect(j&&text(a.id)&&!ids.has(a.id),'Unknown job or duplicate attempt')
+    ids.add(a.id)
+    expect(positive(a.end_ms)&&a.end_ms<=meter.duration_ms,'Attempt outside meter interval')
+    expect(['lost','failed','returned'].includes(a.state),'Unknown attempt state')
+    j.seen++
+    if(a.state==='returned'){
+      expect(text(a.output),'Missing result')
+      j.replies.push(a)
+    }else{
+      expect(a.output===undefined,'Only a returned response can report an output')
+      if(a.state==='lost')lost++
+      else failed++
+    }
+  }
+  const counted={correct:0,wrong:0,conflicting:0,late:0,missing:0}
+  let repeated=0
+  for(const j of jobs.values()){
+    repeated+=Math.max(0,j.seen-1)
+    if(!j.replies.length)counted.missing++
+    else if(new Set(j.replies.map(a=>a.output)).size!==1)counted.conflicting++
+    else if(j.replies.every(a=>a.end_ms>j.deadline_ms))counted.late++
+    else if(j.replies[0].output!==j.expected)counted.wrong++
+    else counted.correct++
+  }
+  return {schema:'latchscribe.metered-batch/v1',workload,unit,boundary:meter.boundary,duration_ms:meter.duration_ms,
+    evidence:'Operator-supplied inputs. Meter, manifest, task value and log completeness are unverified.',
+    jobs:jobs.size,attempts:ids.size,repeated_attempts:repeated,lost,failed,...counted,
+    kwh:consumed/1000000,correct_per_kwh:counted.correct*1000000/consumed,
+    joules_per_correct:counted.correct?consumed*3.6/counted.correct:null,
+    check_all_jobs:counted.correct===jobs.size?'matched':'review'}
+}
+
+const demo={"workload":"fictional-review-batch-v1","unit":"one timely reconciliation decision","meter":{"boundary":"Fictional whole workstation AC inlet","duration_ms":60000,"start_mWh":280000,"end_mWh":282500},"manifest":[{"id":"job-a","expected":"close","deadline_ms":30000},{"id":"job-b","expected":"hold","deadline_ms":40000},{"id":"job-c","expected":"close","deadline_ms":55000}],"attempts":[{"id":"a1","job":"job-a","end_ms":4000,"state":"lost"},{"id":"a2","job":"job-a","end_ms":7500,"state":"returned","output":"close"},{"id":"b1","job":"job-b","end_ms":9000,"state":"returned","output":"hold"},{"id":"c1","job":"job-c","end_ms":10000,"state":"failed"},{"id":"c2","job":"job-c","end_ms":58000,"state":"returned","output":"close"}]}
+const $=id=>document.getElementById(id)
+const put=(id,text)=>{$(id).textContent=text}
+const show=n=>n.toLocaleString('en-US',{maximumSignificantDigits:7})
+let result=null
+function fail(message){
+ result=null
+ $('save').disabled=true
+ put('number','—');put('what','Awaiting a valid batch')
+ $('rows').replaceChildren()
+ put('status','');put('scope','');put('problem',message)
+}
+function render(){
+ let entry
+ try {
+   const raw=$('input').value
+   if(raw.length>2000000)throw Error('File exceeds two million characters')
+   entry=JSON.parse(raw)
+   result=scoreBatch(entry)
+ }catch(e){
+   fail(e instanceof SyntaxError?'Check the JSON format.':e instanceof TypeError?'Check the record structure.':e.message)
+   return
+ }
+ $('save').disabled=false
+ const s=result
+ put('problem','');put('number',show(s.correct_per_kwh))
+ put('what','correct results per kWh · '+s.unit)
+ $('rows').replaceChildren()
+ const values=[['Correct and on time',s.correct+' / '+s.jobs],['Energy used',show(s.kwh)+' kWh'],
+ ['Energy per credit',s.joules_per_correct===null?'—':show(s.joules_per_correct)+' J'],
+ ['Attempts / repeats',s.attempts+' / '+s.repeated_attempts],['Lost / failed attempts',s.lost+' / '+s.failed],
+ ['Wrong / conflicting jobs',s.wrong+' / '+s.conflicting],['Late / missing jobs',s.late+' / '+s.missing]]
+ for(const [key,value] of values){
+   const div=document.createElement('div');div.className='row'
+   const span=document.createElement('span'),b=document.createElement('b')
+   span.textContent=key;b.textContent=value;div.append(span,b);$('rows').append(div)
+ }
+ put('status',s.check_all_jobs==='matched'?'All jobs matched the stated requirements.':(s.jobs-s.correct)+' of '+s.jobs+' jobs earned no credit. Review the log.')
+ put('scope','Meter boundary · '+s.boundary)
+}
+function reset(){
+ $('input').value=JSON.stringify(demo,null,2)
+ put('label','Fictional example')
+ render()
+}
+function download(name,obj){
+ const link=document.createElement('a')
+ const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)+'\n'],{type:'application/json'}))
+ link.href=url;link.download=name;link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+$('reset').onclick=reset
+$('example').onclick=()=>download('example.json',demo)
+$('save').onclick=()=>{if(result)download('scorecard.json',result)}
+$('input').oninput=()=>{put('label','Edited batch');render()}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return
+ $('file').value='';$('input').value=''
+ put('label','Local file')
+ fail('Reading file…')
+ try{
+   if(file.size>2000000)return fail('Choose a file smaller than 2 MB.')
+   $('input').value=await file.text()
+   render()
+ }catch(e){fail('Unable to read this file.')}
+}
+reset()
+</script>
+</body></html>

@@ -13,13 +13,15 @@ const wasm=new WebAssembly.Module(read('public/promises/escrow.wasm'))
 const blood=cases.map(c=>assess(c,wasm).verdict==='close'?'C':'H')
 const plain=cases.map(decide)
 const events=inspect(rows,key)
-for (const event of events) {
+const initial=data('initial')
+const earlier=inspect(initial,key)
+for (const event of [...events,...earlier]) {
   if (!['blood','plain','review'].includes(event.path)) continue
   const i=key.findIndex(k=>k.id===event.id)
   assert.equal(event.call,(event.path==='plain'?plain:blood)[i],'Deterministic replay mismatch')
 }
 const files=['public/workrate/cases.json','public/workrate/key.json','public/workrate/samples.json',
-  'public/workrate/score.mjs','public/promises/escrow.wasm','public/escrow/check.mjs','public/power/run.mjs',
+  'public/workrate/initial.json','public/workrate/score.mjs','public/promises/escrow.wasm','public/escrow/check.mjs','public/power/run.mjs',
   'promises/workrate/PLAN.md','promises/workrate/plain.mjs','promises/workrate/run.py',
   'promises/workrate/worker.mjs','promises/energy/local.py','promises/energy/meter.c']
 const receipt={
@@ -32,8 +34,11 @@ const receipt={
  profile:'One Apple M3 Max. Local 26.4B NVFP4 model. 1.5 s per attempt, two passes, two lost replies per path per pass.',
  frozen_revision:'b5815d3f7db5c23a9c7567b4a2c799e33220dd8b',
  results:scores(rows,key),
+ trial_note:'Primary results use a separate repeat of the frozen schedule. Other power testing may have overlapped the initial run. Inspect both runs. Do not pool them or attribute machine-wide energy to a program alone.',
+ initial_results:scores(initial,key),
  links:{view:'https://latchscribe.com/workrate/',cases:'https://latchscribe.com/workrate/cases.json',
     key:'https://latchscribe.com/workrate/key.json',raw:'https://latchscribe.com/workrate/samples.json',
+    initial:'https://latchscribe.com/workrate/initial.json',
     source:'https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate'},
  sha256:Object.fromEntries(files.map(p=>[p,createHash('sha256').update(read(p)).digest('hex')]))
 }

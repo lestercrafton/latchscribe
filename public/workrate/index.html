@@ -18,6 +18,8 @@
 <noscript><p>Enable JavaScript to replay the readings, or <a href="receipt.json">open the scorecard</a>.</p></noscript>
 <div id="message" role="status">Replaying the recorded decisions…</div>
 <section id="report" hidden>
+<div class="run"><label class="switch">Trial <select id="trial"><option value="repeat">Repeat measurement</option><option value="initial">Initial measurement</option></select></label>
+<span id="context"></span></div>
 <div class="controls">
 <div class="toggle" aria-label="Select a pass" role="group"><button data-pass="0" aria-pressed="true">Both passes</button><button data-pass="1" aria-pressed="false">First</button><button data-pass="2" aria-pressed="false">Second</button></div>
 <label class="switch">Show <select id="unit"><option value="correct_per_kwh">Correct reviews / kWh</option><option value="joules_per_correct">Joules / correct review</option><option value="watts">Average watts</option></select></label>
@@ -30,6 +32,7 @@
 <div class="stat"><span>Correct and on time</span><b id="correct"></b></div>
 <div class="stat"><span>False approvals</span><b id="unsafe"></b></div>
 <div class="stat"><span>Wrong holds</span><b id="falseHold"></b></div>
+<div class="stat"><span>Late or invalid</span><b id="late"></b></div>
 <div class="stat"><span>Model calls</span><b id="calls"></b></div>
 <div class="stat"><span>Energy used</span><b id="used"></b></div>
 <div class="stat"><span>Energy per correct review</span><b id="each"></b></div>
@@ -50,7 +53,15 @@
 <p>A fresh internal agent wrote the cases and key. Another implemented the ordinary JavaScript comparator. We froze the inputs, schedule and policy before the first measurement. The same 12 cases ran twice with the order reversed. All methods stayed warm and had 1.5 seconds per attempt. The second read asks a local model for an opinion only when Blood holds a case. The model cannot overrule a hold.</p>
 <p>We summed macOS component counters for the CPU, GPU, memory and Neural Engine on an Apple M3 Max. This includes activity elsewhere on the Mac. It excludes warm-up, display power, power conversion losses and outside services. Idle samples are references only. Background load and the short runs can change a ranking, especially for two low-power methods.</p>
 <p>Correct reviews per kWh equal correct, on-time returned reviews × 3,600,000 divided by all joules used in that method’s slots. This is a rate normalized from a small experiment. We did not consume a full kWh. Compare only the same task, quality rules, pace and measurement boundary.</p>
-<p><a href="cases.json">Cases</a> · <a href="key.json">Scoring key</a> · <a href="samples.json">Raw samples</a> · <a href="receipt.json">Scorecard</a> · <a href="https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate">Protocol and code</a></p></details>
+<p><a href="cases.json">Cases</a> · <a href="key.json">Scoring key</a> · <a href="samples.json">Repeat samples</a> · <a href="initial.json">Initial samples</a> · <a href="receipt.json">Scorecard</a> · <a href="https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate">Protocol and code</a></p></details>
+</section>
+<section id="solar">
+<div class="label">Separate field study &nbsp; · &nbsp; Ovanova</div>
+<h2>Did the affected solar input recover?</h2>
+<p>Of 69 historical automatic closures, 17 retained the exact observation and a usable input label. A proposed rule found sufficient evidence in 12. It held five for review. The other 52 records lacked enough evidence to replay.</p>
+<p>On the 17 retained cases, a JavaScript comparison matched 34 of 34 reference decisions over two passes. The local model matched 26 and held eight additional cases. These figures describe agreement with a rule. They cannot establish whether a panel was healthy.</p>
+<p>Only public aggregates are available for that timing run. Its timing may have overlapped the initial escrow experiment. The solar cases remain separate from the chart.</p>
+<a href="https://github.com/lestercrafton/latchscribe/blob/b45360a/string-review/FIELD.md">Read the solar field study ↗</a>
 </section>
 <section id="calculator">
 <div class="label">Local calculator</div><h2>Try your own workload</h2>
@@ -60,6 +71,6 @@
 <label>Total kWh<input id="kwh" type="number" value="0.25" step="any" min="0"></label>
 <button id="reset">Reset</button></div>
 <output id="calc" aria-live="polite"></output>
-<p>For a batch with meter readings, deadlines and retry logs, <a href="https://github.com/lestercrafton/latchscribe/tree/main/promises/workrate#try-your-own-batch">run the offline scorer</a>.</p></section>
+<p>Have a meter log and deadlines? <a href="operator.html">Open the offline batch checker</a> or <a download href="operator.html">download it</a>. Inputs stay on your device.</p></section>
 </main><footer class="wrap"><a href="/escrow/">Six-case challenge</a><a href="/escrow/power/">First energy trial</a><a href="/notes/">Field notes</a><a href="/llms.txt">For agents</a></footer>
 </body></html>

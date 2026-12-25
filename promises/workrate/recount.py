@@ -8,13 +8,15 @@ ROOT=Path(__file__).resolve().parents[2]
 def read(name):
     return json.loads((ROOT/'public/workrate'/(name+'.json')).read_text(),parse_float=D)
 key={r['id']:r['call'] for r in read('key')}
-samples=read('samples')
+import sys
+early='--initial' in sys.argv
+samples=read('initial' if early else 'samples')
 receipt=read('receipt')
 for name,h in receipt['sha256'].items():
     p=(ROOT/name).resolve()
     assert ROOT in p.parents and hashlib.sha256(p.read_bytes()).hexdigest()==h
 assert len(key)==12 and len(samples)==124
-for result in receipt['results']:
+for result in receipt['initial_results' if early else 'results']:
     turns=[1,2] if result['pass']==0 else [result['pass']]
     for method in result['methods']:
         group=[r for r in samples if r['turn'] in turns and r['path']==method['path']]

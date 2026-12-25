@@ -35,11 +35,13 @@ jobs:
           node promises/workrate/test-batch.mjs
           node promises/workrate/verify.mjs
           python3 -IB promises/workrate/recount.py
+          python3 -IB promises/workrate/recount.py --initial
           node promises/test-grant.mjs
           python3 -IB promises/precision.py
           python3 -IB promises/window.py
           node supply/tests.mjs
           node supply/test-gate.mjs
           node site-build.js
+          git diff --exit-code -- public/workrate/operator.html
       - name: Check the HTTP demo with local fixtures
         run: node tests/mcp_http.js

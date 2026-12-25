@@ -7,7 +7,7 @@ const names={model:'Local model',plain:'Plain JavaScript',blood:'Blood rule',rev
 const choice={C:'Close',H:'Hold',invalid:'Invalid'}
 const metrics={correct_per_kwh:['Correct reviews per kWh','higher is better'],joules_per_correct:['Joules per correct review','lower is better'],watts:['Average watts','lower is better']}
 const format=(n,unit)=>n==null?'—':unit==='correct_per_kwh'?nice(n):fixed(n)+(unit==='watts'?' W':' J')
-let pass=0,path='blood',events,key
+let pass=0,path='blood',events,key,repeated,initial
 function calculate(){
  const [n,c,k]=['n','ok','kwh'].map(id=>$(id).valueAsNumber)
  if(!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(c)||c<0||c>n||!Number.isFinite(k)||k<=0||!Number.isFinite(n/k)||!Number.isFinite(k*3.6e6)){
@@ -38,6 +38,9 @@ function decisions(){
  $('jobs').replaceChildren(...tr)
 }
 function render(focus=false){
+ const early=$('trial').value==='initial'
+ events=early?initial:repeated
+ put('context',early?'Another test may have overlapped this run. Use it to check sensitivity.':'Repeated after a possible overlap. Both trials include variable background load.')
  const data=methods.map(p=>aggregate(events,p,pass))
  const idle=aggregate(events,'idle',pass)
  const unit=$('unit').value
@@ -59,12 +62,14 @@ function render(focus=false){
  put('chosen',names[path]);put('rate',nice(cur.correct_per_kwh))
  put('correct',cur.useful+' / '+cur.jobs);put('unsafe',cur.false_closes)
  put('falseHold',cur.false_holds);put('used',fixed(cur.joules)+' J')
- put('calls',cur.calls);put('each',fixed(cur.joules_per_correct)+' J')
+ put('late',cur.late+cur.invalid);put('calls',cur.calls);put('each',fixed(cur.joules_per_correct)+' J')
  const notice=cur.unsafe_outputs_including_losses?'Review required. A false close can let an invalid contract through.':cur.all_correct_no_unsafe_output?'Every review matched the key on time.':'Some jobs did not earn credit.'
  put('warning',notice+' '+cur.lost+' lost replies counted toward energy only.')
- put('scope','Select a bar for details. These rates scale measured fractions of a kWh. They include background activity across four Mac components. Idle averaged '+fixed(idle.watts)+' W. We did not measure at the outlet.')
- const [llm,,blood,extra]=data
- put('comparison','Blood returned '+(blood.correct_per_kwh/llm.correct_per_kwh).toFixed(1)+' times as many correct reviews per kWh as the local model. Both rule implementations got every decision right. Their ranking reversed between passes. A second read cost '+extra.calls+' model calls, with '+extra.second_opinion_disagreements+' disagreements. It had no authority to change a decision.')
+ put('scope','Select a bar for details. These rates scale measured fractions of a kWh. They include background activity across four Mac components. Idle averaged '+fixed(idle.watts)+' W and can exceed active periods as background work changes. No wall meter was used.')
+ const [llm,js,blood,extra]=data
+ const ratio=llm.correct_per_kwh?(blood.correct_per_kwh/llm.correct_per_kwh).toFixed(2):null
+ const text=ratio?'Blood returned '+ratio+' times as many correct reviews per kWh as the local model. ':'The local model earned no credit. '
+ put('comparison',text+'Plain JavaScript got '+js.useful+' of '+js.jobs+' right. A second read on holds cost '+extra.calls+' model calls, with '+extra.second_opinion_disagreements+' disagreements. It had no authority to change a decision.')
  document.querySelectorAll('[data-pass]').forEach(b=>b.setAttribute('aria-pressed',String(pass===Number(b.dataset.pass))))
  decisions()
 }
@@ -74,10 +79,13 @@ async function start(){
    if(!r.ok)throw Error('Missing fixture')
    return r.json()
  }
- const [rows,answers,receipt]=await Promise.all(['samples','key','receipt'].map(load))
+ const [rows,first,answers,receipt]=await Promise.all(['samples','initial','key','receipt'].map(load))
  key=answers
- events=inspect(rows,key)
- if(JSON.stringify(scores(rows,key))!==JSON.stringify(receipt.results))throw Error('Result differs')
+ repeated=inspect(rows,key)
+ initial=inspect(first,key)
+ if(JSON.stringify(scores(rows,key))!==JSON.stringify(receipt.results)||
+    JSON.stringify(scores(first,key))!==JSON.stringify(receipt.initial_results))throw Error('Result differs')
+ $('trial').onchange=()=>render()
  for(const btn of document.querySelectorAll('[data-pass]'))btn.onclick=()=>{pass=Number(btn.dataset.pass);render()}
  $('unit').onchange=()=>render()
  render()
