@@ -2,7 +2,11 @@
 from collections import Counter
 from pathlib import Path
 import json
-data = json.loads(Path(__file__).with_name('results.json').read_text())
+import sys
+source = sys.argv[1] if len(sys.argv) == 2 else 'results.json'
+if source not in ('results.json', 'repeat.json') or len(sys.argv)>2:
+    raise SystemExit('Usage: verify.py [results.json | repeat.json]')
+data = json.loads(Path(__file__).with_name(source).read_text())
 
 def totals(blocks):
     watts = {}
