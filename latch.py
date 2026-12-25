@@ -207,7 +207,7 @@ class Store:
 
     def _identity(self):
         file = self.path.lstat()
-        if not stat.S_ISREG(file.st_mode) or file.st_mode & 0o077:
+        if not stat.S_ISREG(file.st_mode) or stat.S_IMODE(file.st_mode) != 0o600:
             raise RuntimeError("Expected the same private database file")
         return file.st_dev, file.st_ino
 

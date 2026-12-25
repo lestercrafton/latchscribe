@@ -96,16 +96,18 @@ class ConnectedStore(unittest.TestCase):
 
     def test_permissions_checked_before_use_and_commit(self):
         with self.store.connected():
-            try:
-                with self.assertRaises(RuntimeError), self.store.transaction() as db:
-                    db.execute("UPDATE settings SET spent=1")
-                    self.path.chmod(0o640)
-                self.assertFalse(db.in_transaction)
-                with self.assertRaises(RuntimeError):
-                    self.store.status()
-            finally:
-                self.path.chmod(0o600)
-            self.assertEqual(latch.Store(self.path).status()["spent"], 0)
+            for mode in (0o640, 0o400, 0o200):
+                with self.subTest(mode=oct(mode)):
+                    try:
+                        with self.assertRaises(RuntimeError), self.store.transaction() as db:
+                            db.execute("UPDATE settings SET spent=1")
+                            self.path.chmod(mode)
+                        self.assertFalse(db.in_transaction)
+                        with self.assertRaises(RuntimeError):
+                            self.store.status()
+                    finally:
+                        self.path.chmod(0o600)
+                    self.assertEqual(latch.Store(self.path).status()["spent"], 0)
 
     @unittest.skipUnless(latch.BINARY.is_file(), "Build the policy first")
     def test_trace_parity_and_immediate_visibility_to_another_host(self):
