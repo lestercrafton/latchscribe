@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="An agent saves a draft, loses the reply and tries again. See how LatchScribe handles retries and blocks sending. Interactive, local and open source.">
+<meta property="og:title" content="LatchScribe · A lost reply, one draft, zero sends">
+<meta property="og:description" content="Replay a three-step agent run. Change the request. See where the result diverges.">
+<meta property="og:image" content="https://lestercrafton.github.io/latchscribe/preview.png">
+<meta property="og:url" content="https://lestercrafton.github.io/latchscribe/">
+<title>LatchScribe · Trace inspector</title>
+<style>
+:root {
+  --paper:#f7f7f2; --ink:#142f2e; --muted:#546963; --teal:#056854; --line:#d9e2dc;
+  --night:#103534; --glow:#a4f1d2; --warn:#ffcf89; --red:#ffaba2;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; -webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd,pre {margin:0}
+button,input {font:inherit; color:inherit}
+button {border:0; cursor:pointer; padding:0; background:none; font-weight:550; touch-action:manipulation}
+button:disabled {opacity:.45; cursor:default}
+button:focus-visible,input:focus-visible,pre:focus-visible {outline:3px solid #118672; outline-offset:4px}
+.dark button:focus-visible {outline-color:var(--glow)}
+[hidden] {display:none !important}
+svg {display:block; width:18px; height:18px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round}
+.wrap {width:min(1112px,91%); margin-inline:auto}
+.row,.btn,.brand,.metric,.status,.tabbar {display:flex; align-items:center; gap:10px}
+.between {justify-content:space-between}
+.top {border-bottom:1px solid var(--line)}
+.top .wrap {min-height:74px}
+.brand {font-size:22px; font-weight:670; letter-spacing:-.9px}
+.brand svg {width:36px; height:36px}
+.brand span {border-left:1px solid #cedad2; font-size:14px; font-weight:500; letter-spacing:-.1px; padding-left:17px; margin-left:7px; color:var(--muted)}
+.btn {justify-content:center; gap:8px; padding:0 15px; border-radius:9px; font-size:14px; min-height:40px; letter-spacing:-.15px; white-space:nowrap; transition:background .16s, border-color .16s}
+.solid {background:var(--teal); color:white}
+.solid:hover:not(:disabled) {background:#074c40}
+.outline {border:1px solid #bfd0c7; background:#fff}
+.outline:hover {background:#ebf4ee; border-color:#94b7a9}
+.source {font-size:13px; color:var(--muted); max-width:26vw; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; margin-right:8px}
+#restore {color:var(--teal); text-decoration:underline; text-underline-offset:4px; font-size:13px; margin-right:4px}
+#fileError {margin-top:18px; font-size:14px; padding:14px 18px; border:1px solid #ecc6be; border-radius:10px; color:#922f2c; background:#fff5f0}
+.hero {gap:32px; padding:36px 0 27px; align-items:flex-end}
+.eyebrow {font-size:11px; font-weight:680; letter-spacing:1.5px; text-transform:uppercase; color:var(--teal)}
+.hero .eyebrow {margin-bottom:8px}
+h1 {font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(38px,4.25vw,55px); line-height:1.1; letter-spacing:-.042em}
+.lead {margin-top:10px; color:var(--muted); font-size:16px; letter-spacing:-.17px; max-width:730px; overflow-wrap:anywhere}
+.hero>div:first-child {min-width:0}
+.metrics {gap:22px; margin:0 0 2px}
+.metric {flex-direction:column; align-items:flex-start; gap:5px; white-space:nowrap; line-height:1.25; color:var(--muted); font-size:13px}
+.metric+.metric {border-left:1px solid #cedad2; padding-left:23px}
+.metric b {font-size:36px; font-weight:500; color:var(--teal); line-height:1; letter-spacing:-1.5px; font-variant-numeric:tabular-nums}
+.inspector {border-radius:20px; box-shadow:0 5px 18px #233f3410,0 1px 2px #233f340b; background:#fff}
+.dark {color:#fff; border-radius:20px 20px 0 0; background:radial-gradient(ellipse at 15% 30%,#26695a40,transparent 60%),var(--night)}
+.track {padding:21px 30px 20px; border-radius:inherit; background-image:radial-gradient(#d2f3e012 .8px,transparent .9px); background-size:15px 15px}
+.trackHead {font-size:13px; color:#c1dad2; min-height:24px; gap:16px}
+.trackHead .eyebrow {color:#cee8df; gap:9px; letter-spacing:1.3px}
+#progress {text-align:right; font:12px/1.5 var(--mono); font-variant-numeric:tabular-nums}
+#progress.good {color:var(--glow)}
+#progress.stop {color:var(--red)}
+#rail {display:flex; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#609184 transparent; padding:17px 0 6px; scroll-snap-type:x proximity}
+.node {--accent:var(--glow); position:relative; flex:1 0 210px; padding:10px 8px 6px; display:flex; flex-direction:column; align-items:center; gap:0; border-radius:12px; scroll-snap-align:center; min-width:0}
+.node.warn {--accent:var(--warn)}
+.node.bad {--accent:var(--red)}
+.node:focus-visible {outline-offset:-3px!important; outline-width:2px!important}
+.node:hover:not(:disabled) .circle {background:#265451; transform:translateY(-2px)}
+.node::before,.node::after {content:""; position:absolute; height:1px; background:linear-gradient(to right,#689088 55%,transparent 55%) 0 0 / 8px 1px; top:39px; width:calc(50% - 43px)}
+.node::before {left:0}
+.node::after {right:0}
+.node:first-child::before,.node:last-child::after {display:none}
+.node .tip {position:absolute; right:-4px; top:36px; height:7px; width:7px; transform:rotate(45deg); border:solid #8db7ad; border-width:1.5px 1.5px 0 0; background:#133a37; z-index:1}
+.node.done::after,.node.done::before,.node.done+.node::before {background:#83c9b2}
+.node.done .tip {border-color:var(--glow)}
+.circle {color:var(--accent); position:relative; display:grid; place-items:center; width:58px; height:58px; border-radius:50%; border:1px solid #527572; background:#204642; transition:background .2s, transform .2s}
+.circle svg {width:27px; height:27px; stroke-width:1.5}
+.node[aria-current="step"] .circle {color:#0c3431; border-color:var(--accent); background:var(--accent); box-shadow:0 0 0 4px #123b37,0 0 0 5px var(--accent)}
+.node[aria-current="step"]:hover .circle {background:var(--accent); transform:none}
+.stepName,.stepResult {max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.stepName {font-size:17px; letter-spacing:-.3px; margin-top:14px; font-weight:580}
+.stepResult {font-size:13px; font-weight:470; color:var(--accent); margin-top:1px}
+.controls {border-top:1px solid #ffffff26; padding:15px 30px; background:#001d1d25}
+.play {background:var(--glow); color:#0d3533; min-width:100px}
+.play:hover:not(:disabled) {background:#ceffe6}
+.btn.icon {width:40px; min-height:40px; padding:0}
+.btn.icon svg {width:20px; height:20px}
+.ghost {color:#ecfaf4; border:1px solid #ffffff4a}
+.ghost:hover:not(:disabled),.quiet:hover:not(:disabled) {background:#ffffff14}
+.quiet {color:#d2e8e1}
+#position {font:13px var(--mono); color:#c5dad5; white-space:nowrap; margin-left:5px; min-height:36px; text-decoration:underline dotted #779b90; text-underline-offset:5px}
+#position:hover {color:white}
+#notice {padding:14px 30px; font-size:14px; background:#e0f5e9; color:#105a49; border-inline:1px solid #c1e2cf; border-bottom:1px solid #c1e2cf; overflow-wrap:anywhere}
+#notice.stop {background:#fff1ec; color:#85342d; border-color:#f0d3ca}
+.details {display:grid; grid-template-columns:1.03fr 1fr; border:1px solid var(--line); border-top:none; border-radius:0 0 20px 20px}
+.explain,.record {min-width:0; padding:27px 32px 29px}
+.explain {display:flex; flex-direction:column; gap:13px; overflow-wrap:anywhere}
+.eventID {font:12px var(--mono); font-weight:500; color:var(--muted)}
+.pill {display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; color:#13624d; background:#e2f6e9; font-size:12px; font-weight:610; overflow-wrap:anywhere}
+.pill.deny {background:#ffece6; color:#96392f}
+.pill.pending {background:#fbefd7; color:#805309}
+.pill svg {width:14px; height:14px; stroke-width:2}
+h2 {font-size:25px; line-height:1.25; letter-spacing:-.7px; font-weight:620}
+.explain p {font-size:15px; line-height:1.6; color:#455e59; max-width:51ch}
+.budget {margin-top:auto; padding-top:6px; font-size:13px; color:var(--muted)}
+.budget strong {color:var(--ink); font-weight:550; font-variant-numeric:tabular-nums}
+progress {appearance:none; border:none; display:block; width:100%; height:5px; border-radius:10px; background:#e7efea; overflow:hidden; margin-top:8px; color:var(--teal)}
+progress::-webkit-progress-bar {background:#e7efea}
+progress::-webkit-progress-value {background:#16806b; border-radius:10px}
+progress::-moz-progress-bar {background:#16806b}
+.record {border-left:1px solid var(--line); background:#fafcf9; border-bottom-right-radius:20px}
+.record .eyebrow {color:#405d55; letter-spacing:1.3px}
+.tabbar {border:1px solid #d7e2db; background:#eef3ef; border-radius:7px; gap:0; padding:2px}
+.tabbar button {padding:4px 11px; font-size:12px; color:#4c655d; line-height:1.4; border-radius:5px}
+.tabbar [aria-pressed="true"] {box-shadow:0 1px 3px #112d2624; background:white; color:#0b5e4d}
+dl {margin-top:11px; font-size:14px}
+dl div {display:grid; grid-template-columns:minmax(95px,34%) minmax(0,1fr); gap:12px; padding:7px 0; border-bottom:1px solid #e3ebe5}
+dl div:last-child {border:0; padding-bottom:0}
+dt {color:var(--muted)}
+dd {color:var(--ink); font:13px/1.6 var(--mono); overflow-wrap:anywhere; text-align:right; unicode-bidi:plaintext}
+pre {margin-top:12px; max-height:188px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:#edf4ef; border-radius:8px; font:12px/1.55 var(--mono)}
+footer {font-size:13px; color:#5b6f68; padding:21px 2px 27px}
+footer svg {width:16px; height:16px}
+footer .row {gap:7px}
+footer a {display:inline-flex; align-items:center; gap:5px; color:var(--teal); font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:4px; padding:4px 0}
+footer a:focus-visible {outline:3px solid var(--teal); outline-offset:4px}
+dialog {width:min(430px,92vw); border:none; border-radius:18px; color:var(--ink); padding:28px; box-shadow:0 24px 84px #102c2855; overflow-wrap:anywhere}
+dialog::backdrop {background:rgba(4,25,24,.6)}
+dialog h2 {margin:8px 0}
+dialog p {font-size:14px; color:var(--muted); line-height:1.55}
+dialog label {display:block; margin:19px 0 6px; font-size:13px; font-weight:600}
+input {padding:11px 13px; width:100%; border:1px solid #adc3b9; border-radius:8px; font:15px var(--mono)}
+.end {justify-content:flex-end; margin-top:24px}
+@media (max-width:950px) {
+  .wrap {width:92%}
+  .hero {align-items:flex-start; gap:17px; flex-wrap:wrap; padding:28px 0 22px}
+  .metrics {margin:0; gap:16px}
+  .metric {gap:7px; flex-direction:row; align-items:baseline}
+  .metric b {font-size:21px; letter-spacing:-.6px}
+  .metric+.metric {padding-left:16px}
+  .explain,.record {padding:23px}
+  .controls {padding:15px 20px}
+  .track {padding:19px 18px 17px}
+  .btn {padding:0 12px}
+  .play {min-width:87px}
+  .brand span {display:none}
+}
+@media (max-width:760px) {
+  .top .wrap {min-height:64px}
+  .brand {font-size:20px; gap:8px}
+  .brand svg {width:31px; height:31px}
+  .source {display:none}
+  .details {grid-template-columns:1fr}
+  .record {border-left:none; border-top:1px solid var(--line); border-bottom-left-radius:20px}
+  .explain p {max-width:none}
+  .controls {flex-wrap:wrap; gap:13px}
+  .controls>div:first-child,.controls>div:last-child {width:100%}
+  .controls>div:last-child button {flex:1; border:1px solid #ffffff4a}
+  #position {margin-left:auto}
+  .node {flex-basis:180px}
+  footer {flex-wrap:wrap}
+  footer a {margin-left:23px}
+  .hero {padding-top:23px}
+  .lead {font-size:15px}
+}
+@media (max-width:610px) {
+  .track {padding:16px 16px 11px}
+  #rail {display:block; overflow-y:auto; max-height:255px; padding:5px 0; scroll-snap-type:y proximity}
+  .trackHead .eyebrow {font-size:10px; letter-spacing:1.1px; gap:6px}
+  #progress {font-size:11px}
+  .node {text-align:left; display:grid; grid-template-columns:42px minmax(0,1fr); grid-template-rows:auto auto; gap:0 18px; width:100%; padding:12px 10px; height:76px; scroll-snap-align:start}
+  .stepName {margin:0; align-self:end; font-size:16px}
+  .stepResult {align-self:start}
+  .circle {grid-row:span 2; width:42px; height:42px}
+  .circle svg {width:21px; height:21px}
+  .node::before,.node::after {top:0; left:30px; width:1px; height:10px; background:#689088}
+  .node::after {top:auto; bottom:0}
+  .node .tip {display:none}
+  .btn {font-size:13px; padding:0 10px; gap:6px}
+  .controls {padding:13px 16px 16px}
+  .controls>div:last-child {gap:8px}
+  .controls>div:last-child button {padding:0 5px}
+  .explain,.record,#notice {padding:18px 20px}
+  h1 {font-size:37px}
+  h2 {font-size:23px}
+  .eyebrow {font-size:10px}
+  .explain p {font-size:14px}
+  #restore {font-size:12px}
+  .top .row {gap:7px}
+  .metrics {gap:11px}
+  .metric+.metric {padding-left:11px}
+  .metric {font-size:12px}
+}
+@media (max-width:380px) {
+  .brand {font-size:17px}
+  .brand svg {width:27px; height:27px}
+  .controls>div:last-child svg,#open svg {display:none}
+  .btn {font-size:12px}
+  #position {font-size:11px}
+  h1 {font-size:34px}
+}
+@media (prefers-reduced-motion:reduce) {* {transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 17V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19l2.6-8a1.5 1.5 0 0 1 1.5-1h14a1 1 0 0 1 1 1.4l-2.4 7A2.3 2.3 0 0 1 17.5 20H5a2 2 0 0 1-2-2"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M18 10V7l-5-5H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h9M13 2v5h5M7 10h6M7 14h3m3.5 3.5 3 3L22 14"/></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><path d="M3 9a9 9 0 0 1 15-4l2 2M20 3v5h-5M21 15a9 9 0 0 1-15 4l-2-2M4 21v-5h5M9 12l2 2 4-4"/></symbol>
+  <symbol id="noSend" viewBox="0 0 24 24"><path d="m3 3 18 18M11 6.1 22 2l-4.2 11.2M6.5 8 2 10l9 3 3 9 2-4.5M14.8 9.2 22 2"/></symbol>
+  <symbol id="block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h5"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="playTriangle" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="m3 21 1.3-5L17 3.3a2 2 0 0 1 2.8 0l.9.9a2 2 0 0 1 0 2.8L8 19.7zM14 6l4 4"/></symbol>
+  <symbol id="trace" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap row between">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#0b5f50" stroke="none"/>
+        <path d="M12 17v-5a6 6 0 0 1 12 0v2M24 19v5a6 6 0 0 1-12 0v-2" stroke="white" stroke-width="3"/>
+        <path d="M7 18h22" stroke="#a3efcc" stroke-width="3"/>
+        <path d="M19 15v6" stroke="#a3efcc" stroke-width="3"/>
+      </svg>
+      LatchScribe<span>Trace inspector</span>
+    </div>
+    <div class="row">
+      <span id="fileName" class="source">Built-in sample</span>
+      <button id="restore" hidden>Use sample</button>
+      <button id="open" class="btn outline"><svg aria-hidden="true"><use href="#folder"/></svg>Open trace</button>
+      <input id="file" type="file" accept=".json,application/json" aria-label="Open a LatchScribe JSON trace" hidden>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <p id="fileError" role="alert" hidden></p>
+  <section class="hero row between" aria-labelledby="headline">
+    <div>
+      <div class="eyebrow">Interactive illustration</div>
+      <h1 id="headline">The draft survived a lost reply.</h1>
+      <p id="intro" class="lead">The agent retries a save, then tries to send the draft. Follow each decision or replay the trace.</p>
+    </div>
+    <div class="row metrics" aria-label="Recorded totals">
+      <div class="metric"><b id="saves">1</b><span id="saveLabel">Draft created</span></div>
+      <div class="metric"><b id="sends">0</b><span>Emails sent</span></div>
+    </div>
+  </section>
+  <section class="inspector" aria-label="Trace walkthrough">
+    <div class="dark">
+      <div class="track">
+        <div class="trackHead row between">
+          <div class="eyebrow row"><svg aria-hidden="true"><use href="#trace"/></svg><span id="mode">Recorded sequence</span></div>
+          <span id="progress"></span>
+        </div>
+        <nav id="rail" aria-label="Choose a recorded event"></nav>
+      </div>
+      <div class="controls row between">
+        <div class="row">
+          <button class="btn play" id="play"><svg aria-hidden="true"><use id="playIcon" href="#playTriangle"/></svg><span id="playLabel">Play</span></button>
+          <button class="btn icon ghost" id="prevStep" aria-label="Previous event"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+          <button class="btn icon ghost" id="nextStep" aria-label="Next event"><svg aria-hidden="true"><use href="#next"/></svg></button>
+          <button id="position" title="Jump to event" aria-haspopup="dialog"></button>
+        </div>
+        <div class="row">
+          <button class="btn quiet" id="change"><svg aria-hidden="true"><use href="#edit"/></svg>Change request</button>
+          <button class="btn ghost" id="replay"><svg aria-hidden="true"><use id="replayIcon" href="#repeat"/></svg><span id="replayLabel">Replay offline</span></button>
+        </div>
+      </div>
+    </div>
+    <p id="notice" hidden></p>
+    <div class="details">
+      <article class="explain">
+        <div class="row"><span class="eventID" id="eventID"></span><span class="pill" id="decision"><svg aria-hidden="true"><use id="decisionIcon" href="#check"/></svg><span id="decisionLabel"></span></span></div>
+        <h2 id="title"></h2>
+        <p id="story"></p>
+        <div class="budget">
+          <div class="row between"><span>Budget after this event</span><strong id="used"></strong></div>
+          <progress id="meter" aria-label="Budget used"></progress>
+        </div>
+      </article>
+      <section class="record" aria-labelledby="recordHeading">
+        <div class="row between">
+          <h2 class="eyebrow" id="recordHeading">Recorded event</h2>
+          <div class="tabbar" role="group" aria-label="Event format">
+            <button id="asFields" aria-pressed="true">Fields</button>
+            <button id="asJSON" aria-pressed="false">JSON</button>
+          </div>
+        </div>
+        <dl id="fields"></dl>
+        <pre tabindex="0" id="raw" aria-label="Recorded event JSON" hidden></pre>
+      </section>
+    </div>
+  </section>
+  <div id="announce" role="status" aria-atomic="true" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div>
+</main>
+<footer class="wrap row between">
+  <span class="row"><svg aria-hidden="true"><use href="#lock"/></svg>Files stay in this tab. The JavaScript illustration checks the trace locally. Only the CLI runs the Blood policy.</span>
+  <a href="https://github.com/lestercrafton/latchscribe" target="_blank" rel="noopener noreferrer">Source on GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+</footer>
+<dialog id="editDialog" aria-labelledby="editHeading" aria-describedby="editHelp">
+  <form id="editForm">
+    <div class="eyebrow">What-if replay</div>
+    <h2 id="editHeading">Change the operation key</h2>
+    <p id="editHelp"></p>
+    <label for="newKey">Simulated key</label>
+    <input id="newKey" required maxlength="120" autocomplete="off" spellcheck="false">
+    <div class="row end"><button type="button" class="btn outline" id="cancel">Cancel</button><button type="submit" id="simulate" class="btn solid">Replay change</button></div>
+  </form>
+</dialog>
+<dialog id="jumpDialog" aria-labelledby="jumpHeading">
+  <form id="jumpForm">
+    <h2 id="jumpHeading">Jump to an event</h2>
+    <label for="jumpNumber" id="jumpLabel">Event number</label>
+    <input type="number" required min="1" step="1" id="jumpNumber">
+    <div class="row end"><button type="button" class="btn outline" id="jumpCancel">Cancel</button><button type="submit" class="btn solid">Show event</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const put = (id, text) => { byId(id).textContent = text; };
+const icon = (id, symbol) => byId(id).setAttribute("href", "#" + symbol);
+const saved = {seq:1,key:"op-1",intent:"i-1",agent:"writer",action:"draft.create",scope:"drafts",
+  target:"d-001",decision:"allow",reason:"permitted",outcome:"response_lost",units:1,
+  spent:0,limit:3,approved:false,duplicate:false,conflict:false};
+const sample = [saved,
+  {...saved,seq:2,decision:"deduplicate",reason:"already_applied",outcome:"reused",spent:1,duplicate:true},
+  {...saved,seq:3,key:"op-2",intent:"i-2",action:"mail.send",decision:"deny",reason:"unknown_action",outcome:"blocked",spent:1,units:0}
+];
+const fieldNames = Object.keys(saved);
+const actions = new Map([
+  ["draft.create", "Save draft"], ["draft.delete", "Delete draft"], ["draft.read", "Read draft"],
+  ["audit.read", "Read log"], ["mail.send", "Send email"]
+]);
+const verdicts = new Map([["allow","Allowed"],["deduplicate","Deduplicated"],["deny","Denied"],["pending","Pending"]]);
+const denial = new Map([
+  ["agent_forbidden","This agent lacks permission for the requested operation."],
+  ["scope_mismatch","The requested scope does not match the operation."],
+  ["budget_exceeded","The request exceeded the available budget."],
+  ["idempotency_conflict","The operation key was already bound to different request details. The tool refused to reuse it."],
+  ["units_mismatch","The requested units did not match the cost of this operation."],
+  ["unknown_action","This operation is outside the list of available tools."]
+]);
+const pretty = value => value.replaceAll("_", " ");
+const number = value => String(value).padStart(2,"0");
+const rail = byId("rail");
+let events, index, timer, replay, check, mismatch, entries, offset;
+function describe(e) {
+  const operation = actions.get(e.action) || e.action;
+  if (e.decision === "deny") {
+    if (e.action === "mail.send" && e.reason === "unknown_action") {
+      return ["noSend", "Send email", "Blocked", "bad", "The draft stays a draft.",
+        "The agent asked to send mail. LatchScribe has no delivery tool, so the policy blocked the request before any message could leave."];
+    }
+    return ["block", operation, "Blocked", "bad", "The policy blocked this request.",
+      denial.get(e.reason) || "The recorded reason was “" + pretty(e.reason) + "”."];
+  }
+  if (e.outcome === "missing") {
+    return ["doc",operation,"Draft missing","warn","The draft could not be found.",
+      "The policy checked the request, but the draft ID did not exist in the store. No draft was changed."];
+  }
+  if (e.decision === "pending") {
+    return ["clock", operation, "Approval needed", "warn", "Waiting for a decision.",
+      "An operator must approve this request before it can take effect. The pending event records the request only."];
+  }
+  if (e.decision === "deduplicate") {
+    const create = e.action === "draft.create";
+    return ["retry",create ? "Retry save" : "Retry request","Original result reused","",
+      create ? "One retry, still one draft." : "The earlier result was reused.",
+      "The operation key “" + e.key + "” and request details matched a completed request. LatchScribe returned " +
+      (create ? "the existing draft ID without saving a second copy." : "its original result without repeating the operation.")];
+  }
+  if (e.outcome === "response_lost" && e.action === "draft.create") {
+    return ["save","Save draft","Saved · Reply lost","warn","The save worked. The reply didn’t.",
+      "LatchScribe saved the draft and recorded the result. The agent never got the confirmation, so it couldn’t tell whether the save had worked."];
+  }
+  if (e.outcome === "created") return ["save",operation,"Created","","A new draft was saved.",
+    "The writer created a local draft. Its operation key can identify this same request if the agent retries."];
+  if (e.outcome === "deleted") return ["trash",operation,"Deleted","","The draft was deleted.",
+    "The recorded deletion took effect" + (e.approved ? " with operator approval." : ".")];
+  if (e.outcome === "read") return ["doc",operation,"Read","","The read succeeded.",
+    "The trace records the access decision and outcome. It omits the contents returned to the agent."];
+  return ["doc",operation,pretty(e.outcome),"","The request was recorded.",
+    "The recorded outcome for “" + e.action + "” was “" + pretty(e.outcome) + "”."];
+}
+function el(tag, value, className) {
+  const element = document.createElement(tag);
+  if (value !== undefined) element.textContent = value;
+  if (className) element.className = className;
+  return element;
+}
+function makeStep(event, i) {
+  const [symbol, label, outcome] = describe(event);
+  const node = el("button");
+  node.setAttribute("aria-label","Event " + event.seq + ", " + label + ", " + outcome);
+  const circle = el("span",undefined,"circle");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden","true");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#" + symbol);
+  svg.append(use);
+  circle.append(svg);
+  const result = el("span",outcome,"stepResult");
+  node.append(circle, el("span",label,"stepName"), result);
+  if (i < events.length - 1) node.append(el("span",undefined,"tip"));
+  node.addEventListener("click", () => select(i));
+  node.addEventListener("keydown", event => {
+    const keys = new Map([["ArrowRight",i+1],["ArrowDown",i+1],["ArrowLeft",i-1],["ArrowUp",i-1],["Home",0],["End",last()]]);
+    if (!keys.has(event.key)) return;
+    event.preventDefault();
+    select(keys.get(event.key));
+    entries[index-offset].node.focus({preventScroll:true});
+  });
+  return {node,result};
+}
+// Keep a window of nearby events so a long export stays inexpensive to inspect.
+function ensureWindow() {
+  if (entries && index >= offset && index < offset + entries.length) return;
+  offset = Math.max(0, Math.min(index-24,events.length-60));
+  entries = events.slice(offset,offset+60).map((e,i) => makeStep(e,i+offset));
+  rail.replaceChildren(...entries.map(item => item.node));
+}
+function centerCurrent() {
+  const selected = entries[index-offset].node.getBoundingClientRect();
+  const parent = rail.getBoundingClientRect();
+  if (selected.left < parent.left-1 || selected.right > parent.right+1)
+    rail.scrollLeft += selected.left - parent.left + (selected.width - parent.width) / 2;
+  if (selected.top < parent.top-1 || selected.bottom > parent.bottom+1)
+    rail.scrollTop += selected.top - parent.top + (selected.height - parent.height) / 2;
+}
+function showEvent(e) {
+  const [,,,,title, story] = describe(e);
+  put("eventID","EVENT " + number(e.seq));
+  put("decisionLabel",verdicts.get(e.decision));
+  byId("decision").className = "pill " + e.decision;
+  icon("decisionIcon", e.decision === "deny" ? "block" : e.decision === "pending" ? "clock" : "check");
+  put("title",title);
+  put("story",story);
+  const used = e.spent + (e.decision === "allow" ? e.units : 0);
+  put("used",used + " of " + e.limit + " units");
+  byId("meter").max = Math.max(1, e.limit);
+  byId("meter").value = used;
+  byId("meter").setAttribute("aria-valuetext", byId("used").textContent);
+  const fields = [["Tool",e.action],["Agent",e.agent],["Operation key",e.key],["Target",e.target],["Reason",e.reason]];
+  byId("fields").replaceChildren(...fields.map(([name,value]) => {
+    const row = el("div");
+    row.append(el("dt", name),el("dd", value || "—"));
+    return row;
+  }));
+  put("raw",JSON.stringify(e,null,2));
+  byId("raw").scrollTop = 0;
+}
+function setFormat(json) {
+  byId("asFields").setAttribute("aria-pressed",String(!json));
+  byId("asJSON").setAttribute("aria-pressed",String(json));
+  byId("raw").hidden = !json;
+  byId("fields").hidden = json;
+}
+function last() {
+  return mismatch >= 0 ? mismatch : events.length - 1;
+}
+function update() {
+  const count = events.length;
+  const current = events[index];
+  const blocked = index === mismatch;
+  const reachedEnd = index === last();
+  const countText = count + (count === 1 ? " event" : " events");
+  let status = countText;
+  let note = "";
+  if (replay) {
+    if (blocked) {
+      status = "Stopped at event " + current.seq;
+      note = "Browser check stopped. " + check.detail + " The original trace is unchanged.";
+    } else if (reachedEnd) {
+      status = "Browser check passed";
+      note = "JavaScript reconstructed " + check.drafts + (check.drafts === 1 ? " draft" : " drafts") +
+        " with " + check.spent + (check.spent === 1 ? " unit" : " units") +
+        " spent. No tools ran. Use the CLI to replay the trace through Blood.";
+    } else {
+      status = (index+1) + " of " + count + " checked";
+      note = "JavaScript is checking permissions, operation keys and budget against the recorded outcomes. Playback stops at the first difference.";
+    }
+  }
+  put("mode", replay ? "Offline replay" : "Recorded sequence");
+  put("progress",status);
+  byId("progress").className = blocked ? "stop" : replay ? "good" : "";
+  byId("notice").hidden = !replay;
+  byId("notice").className = blocked ? "stop" : "";
+  put("notice",note);
+  ensureWindow();
+  entries.forEach(({node,result},relative) => {
+    const i = relative + offset;
+    const [,,outcome,tone] = describe(events[i]);
+    const past = i < index;
+    const error = blocked && index === i;
+    node.className = "node " + (error ? "bad" : tone) + (past ? " done" : "");
+    node.disabled = i > last();
+    if (i === index) node.setAttribute("aria-current","step");
+    else node.removeAttribute("aria-current");
+    node.tabIndex = i === index ? 0 : -1;
+    result.textContent = error ? check.label : blocked && i > index ? "Skipped" :
+      replay && i <= index ? "Checked · " + outcome : outcome;
+  });
+  put("playLabel",timer ? "Pause" : reachedEnd ? "Restart" : "Play");
+  icon("playIcon",timer ? "pause" : reachedEnd ? "repeat" : "playTriangle");
+  byId("play").disabled = last() === 0;
+  byId("prevStep").disabled = index === 0;
+  byId("nextStep").disabled = reachedEnd;
+  put("position",number(index+1) + " / " + number(count));
+  byId("position").setAttribute("aria-label","Event " + (index+1) + " of " + count + ". Jump to event.");
+  icon("replayIcon", replay ? "trace" : "repeat");
+  put("replayLabel", replay ? "Back to trace" : "Replay offline");
+  showEvent(current);
+  put("announce","Event " + current.seq + ". " + (blocked ? note : byId("title").textContent + " " + status));
+  centerCurrent();
+}
+function pause() {
+  window.clearInterval(timer);
+  timer = null;
+}
+function select(i) {
+  pause();
+  index = Math.min(last(),Math.max(0,i));
+  update();
+}
+function start() {
+  pause();
+  if (index >= last()) index = 0;
+  if (last() > 0) {
+    timer = window.setInterval(() => {
+      index = Math.min(last(), index + (replay ? Math.ceil(events.length/100) : 1));
+      if (index === last()) pause();
+      update();
+    }, replay ? Math.max(120,Math.min(1050,11000 / events.length)) : 2500);
+  }
+  update();
+}
+// A browser-side illustration of the rules in policy/main.blood and latch.py.
+// Reconstruct the projection from requests, never from the recorded verdicts.
+// This checks internal consistency, not the origin or completeness of a trace.
+const allowed = new Map([
+  ["draft.create", ["writer"]], ["draft.delete", ["writer"]],
+  ["draft.read", ["writer","reviewer"]], ["audit.read", ["reviewer"]]
+]);
+function browserDecision(action,agent,conflict,duplicate,overBudget,approved) {
+  if (!allowed.has(action)) return ["deny","unknown_action"];
+  if (!allowed.get(action).includes(agent)) return ["deny","agent_forbidden"];
+  if (conflict) return ["deny","idempotency_conflict"];
+  if (duplicate) return ["deduplicate","already_applied"];
+  if (overBudget) return ["deny","budget_exceeded"];
+  if (action === "draft.delete" && !approved) return ["pending","approval_required"];
+  return ["allow",action === "draft.delete" ? "approved" : "permitted"];
+}
+function checkTrace(records,change = null) {
+  const receipts = new Map(), shapes = new Map(), drafts = new Set(), pending = new Map();
+  let spent = 0;
+  const limit = records[0].limit;
+  for (let i=0; i<records.length; i++) {
+    const e = records[i];
+    const {agent,action,key,target,intent,approved} = e;
+    const stop = (detail,label="Trace mismatch") => ({index:i,label,detail});
+    if (change && change.index === i && key !== change.key) {
+      return stop("Expected the key “" + key + "” but received “" + change.key +
+        "”. The request no longer matches the recording.","Key mismatch");
+    }
+    if (limit > 1000000) return stop("The draft budget exceeds the supported limit.");
+    if (!["writer","reviewer","researcher"].includes(agent) || !/^[a-z][a-z._]{0,47}$/.test(action))
+      return stop("The role or tool name is invalid.");
+    if (!/^op-[1-9][0-9]{0,9}$/.test(key) || !/^i-[1-9][0-9]{0,9}$/.test(intent))
+      return stop("The operation key or intent label is invalid.");
+    if ((target && !/^d-[0-9]{3,16}$/.test(target)) || (action === "audit.read" && target) ||
+        (!target && (action === "draft.read" || action === "draft.delete")))
+      return stop("The draft ID does not fit the requested action.");
+    // A create returns its ID, while reads and deletes take an ID as input.
+    const creating = action === "draft.create";
+    const shape = JSON.stringify([agent,action,creating ? "" : target]);
+    if (shapes.has(intent) && shapes.get(intent) !== shape)
+      return stop("The same intent label was used for incompatible requests.");
+    shapes.set(intent,shape);
+    const slot = agent + "/" + key;
+    const receipt = receipts.get(slot);
+    const conflict = !!receipt && receipt.intent !== intent;
+    const duplicate = !!receipt && !conflict && receipt.applied;
+    if (approved && (agent !== "writer" || action !== "draft.delete" || !receipt ||
+        conflict || duplicate || receipt.target !== target || !drafts.has(target)))
+      return stop("This approval has no matching pending deletion for the same draft and key.");
+    const scope = action === "audit.read" ? "audit" : "drafts";
+    const units = creating ? 1 : 0;
+    const [decision,reason] = browserDecision(action,agent,conflict,duplicate,spent+units > limit,approved);
+    const expected = {seq:i+1,scope,units,spent,limit,duplicate,conflict,decision,reason};
+    if (decision === "deny") {
+      expected.outcome = "blocked";
+      if (creating) expected.target = "";
+    } else if (decision === "deduplicate") {
+      expected.outcome = "reused";
+      expected.target = receipt.target;
+    } else if (decision === "pending") {
+      expected.outcome = drafts.has(target) ? "awaiting_approval" : "missing";
+    } else if (creating) {
+      expected.target = "d-" + String(spent+1).padStart(3,"0");
+      // Response loss is an observation, not something a policy can predict.
+      expected.outcome = e.outcome === "response_lost" ? "response_lost" : "created";
+    } else if (action === "draft.delete") {
+      expected.outcome = "deleted";
+    } else {
+      expected.outcome = action === "audit.read" || drafts.has(target) ? "read" : "missing";
+    }
+    for (const [field,value] of Object.entries(expected)) {
+      if (e[field] !== value)
+        return stop("Expected " + field + " “" + value + "” but the trace contains “" + e[field] + "”.");
+    }
+    if (expected.outcome === "awaiting_approval") {
+      receipts.set(slot,{intent,target,applied:false});
+      if (!pending.has(target)) pending.set(target,new Set());
+      pending.get(target).add(slot);
+    } else if (decision === "allow" && creating) {
+      spent++;
+      drafts.add(target);
+      receipts.set(slot,{intent,target,applied:true});
+    } else if (expected.outcome === "deleted") {
+      drafts.delete(target);
+      for (const other of pending.get(target)) receipts.delete(other);
+      pending.delete(target);
+      receipts.set(slot,{intent,target,applied:true});
+    }
+  }
+  return {index:-1,drafts:drafts.size,spent};
+}
+function beginReplay(change = null) {
+  pause();
+  replay = true;
+  check = checkTrace(events,change);
+  mismatch = check.index;
+  index = 0;
+  start();
+}
+function reset() {
+  replay = false;
+  check = null;
+  mismatch = -1;
+  select(0);
+}
+function load(records, name = "") {
+  pause();
+  events = records;
+  byId("fileError").hidden = true;
+  byId("restore").hidden = !name;
+  put("fileName",name || "Built-in sample");
+  put("headline", name ? "Trace inspector" : "The draft survived a lost reply.");
+  put("intro", name ? "Viewing “" + name + "” locally. Select an event to inspect its recorded decision." :
+    "The agent retries a save, then tries to send the draft. Follow each decision or replay the trace.");
+  const savedCount = events.filter(e => e.action === "draft.create" && e.decision === "allow" &&
+    ["created","response_lost"].includes(e.outcome)).length;
+  put("saves",savedCount);
+  put("saveLabel",savedCount === 1 ? "Draft created" : "Drafts created");
+  put("sends",events.filter(e => e.action === "mail.send" && e.outcome === "sent").length);
+  entries = null;
+  setFormat(false);
+  reset();
+}
+function parseTrace(raw) {
+  const data = JSON.parse(raw);
+  if (data?.schema !== "latchscribe/v1" || Object.keys(data).length !== 2 || !Array.isArray(data.events) ||
+      !data.events.length || data.events.length > 10000) throw new Error("schema");
+  // Every v1 event is flat. Count JSON property separators outside strings to
+  // catch duplicate keys, which JSON.parse alone would silently collapse.
+  const properties = raw.replace(/"[^"\\]*(?:\\.[^"\\]*)*"/g,"").split(":").length - 1;
+  if (properties !== 2 + data.events.length * fieldNames.length) throw new Error("fields");
+  return data.events.map((e,i) => {
+    if (!e || Array.isArray(e) || Object.keys(e).length !== fieldNames.length ||
+        !verdicts.has(e.decision) || e.seq !== i+1) throw new Error("event");
+    // Only render the documented, sanitized fields. Never inject trace strings into markup.
+    const result = {};
+    for (const key of fieldNames) {
+      const value = e[key];
+      if (typeof value !== typeof saved[key] ||
+          (typeof value === "string" && (value.length > 512 || /[\x00-\x1F\u202A-\u202E\u2066-\u2069]/.test(value))) ||
+          (typeof value === "number" && (!Number.isSafeInteger(value) || value < 0))) throw new Error("field");
+      result[key] = value;
+    }
+    return result;
+  });
+}
+const dialog = byId("editDialog");
+const input = byId("newKey");
+const jumpDialog = byId("jumpDialog");
+const jumpNumber = byId("jumpNumber");
+byId("position").addEventListener("click",() => {
+  select(index);
+  jumpNumber.max = last()+1;
+  jumpNumber.value = index+1;
+  put("jumpLabel","Event number (1–" + (last()+1) + ")");
+  jumpDialog.showModal();
+  jumpNumber.select();
+});
+byId("jumpCancel").addEventListener("click", () => jumpDialog.close());
+byId("jumpForm").addEventListener("submit", event => {
+  event.preventDefault();
+  jumpDialog.close();
+  select(Number(jumpNumber.value)-1);
+});
+let editIndex;
+function validateKey() {
+  byId("simulate").disabled = !input.value.trim() || input.value.trim() === events[editIndex].key;
+}
+byId("change").addEventListener("click",() => {
+  select(index);
+  const retry = events.findIndex(e => e.decision === "deduplicate");
+  editIndex = retry >= 0 ? retry : index;
+  const event = events[editIndex];
+  put("editHelp","Event " + event.seq + " used “" + event.key + "”. Change that key to see where offline replay stops. The original trace stays intact.");
+  input.value = "op-" + (events.length + 1);
+  validateKey();
+  dialog.showModal();
+  input.select();
+});
+input.addEventListener("input",validateKey);
+byId("cancel").addEventListener("click",() => dialog.close());
+byId("editForm").addEventListener("submit",event => {
+  event.preventDefault();
+  if (byId("simulate").disabled) return;
+  dialog.close();
+  beginReplay({index:editIndex,key:input.value.trim()});
+});
+byId("play").addEventListener("click",() => timer ? select(index) : start());
+byId("prevStep").addEventListener("click",() => select(index-1));
+byId("nextStep").addEventListener("click",() => select(index+1));
+byId("replay").addEventListener("click",() => replay ? reset() : beginReplay());
+byId("restore").addEventListener("click",() => load(sample));
+byId("asFields").addEventListener("click",() => setFormat(false));
+byId("asJSON").addEventListener("click",() => setFormat(true));
+byId("open").addEventListener("click",() => {select(index); byId("file").click();});
+byId("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  try {
+    if (file.size > 8*1024*1024) throw new Error("size");
+    load(parseTrace(await file.text()),file.name);
+  } catch {
+    put("fileError","Couldn’t open that file. Choose a sanitized latchscribe/v1 JSON export with 1–10,000 sequential events, up to 8 MiB. The current trace is unchanged.");
+    byId("fileError").hidden = false;
+  }
+});
+window.addEventListener("resize", centerCurrent);
+load(sample);
+</script>
+</body>
+</html>

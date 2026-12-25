@@ -1,0 +1,15 @@
+# Local state never belongs in a public project.
+__pycache__/
+*.py[cod]
+.blood/
+policy/policy
+*.db
+*.db-*
+*.sqlite*
+*.json
+!example.json
+.DS_Store
+*.log
+.env*
+private/
+local/

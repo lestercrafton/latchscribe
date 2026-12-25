@@ -1,0 +1,7 @@
+Package {
+    name: "policy"
+    version: "0.1.0"
+    entry: "policy.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}

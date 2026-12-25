@@ -1,0 +1,105 @@
+namespace policy
+
+// The host supplies authenticated identity, metering and approval state.
+// Never pass an agent's unverified JSON straight through to this program.
+@derive(std.Json)
+priv struct Request {
+    agent: str
+    action: str
+    scope: str
+    units: u64
+    spent: u64
+    limit: u64
+    approved: bool
+    duplicate: bool
+    conflict: bool
+}
+
+@derive(std.Json)
+priv struct Verdict {
+    decision: str
+    reason: str
+}
+
+priv fn deny(reason: str) -> Verdict {
+    Verdict { decision: "deny", reason: reason.clone() }
+}
+
+// A successful authorization must be consumed once to issue its verdict.
+// The host separately binds that verdict to one operation in its transaction.
+@derive(Copy, Eq)
+priv enum Operation { CreateDraft, DeleteDraft, ReadDraft, ReadAudit }
+
+priv linear struct Permit { priv operation: Operation }
+
+priv fn authorize(r: Request) -> Permit fails { Verdict } {
+    let op = if r.action == "draft.create" { Operation.CreateDraft }
+        else if r.action == "draft.delete" { Operation.DeleteDraft }
+        else if r.action == "draft.read" { Operation.ReadDraft }
+        else if r.action == "audit.read" { Operation.ReadAudit }
+        else { fail deny("unknown_action") }
+
+    let permitted = match op {
+        .CreateDraft | .DeleteDraft => r.agent == "writer",
+        .ReadDraft => r.agent == "writer" || r.agent == "reviewer",
+        .ReadAudit => r.agent == "reviewer",
+    }
+    if !permitted { fail deny("agent_forbidden") }
+    let scope = if op == .ReadAudit { "audit" } else { "drafts" }
+    if r.scope != scope { fail deny("scope_mismatch") }
+    let cost: u64 = if op == .CreateDraft { 1 } else { 0 }
+    if r.units != cost { fail deny("units_mismatch") }
+
+    // A collision takes precedence even if an inconsistent caller sets both flags.
+    if r.conflict { fail deny("idempotency_conflict") }
+    if r.duplicate { fail Verdict { decision: "deduplicate", reason: "already_applied" } }
+
+    // Short-circuit before subtracting to stay safe at both u64 boundaries.
+    if r.spent > r.limit || cost > r.limit - r.spent { fail deny("budget_exceeded") }
+    if op == .DeleteDraft && !r.approved {
+        fail Verdict { decision: "pending", reason: "approval_required" }
+    }
+    Permit { operation: op }
+}
+
+priv fn issue(move permit: Permit) -> Verdict {
+    let Permit { operation } = move permit
+    let reason = if operation == .DeleteDraft { "approved" } else { "permitted" }
+    Verdict { decision: "allow", reason }
+}
+
+priv fn decide(r: Request) -> Verdict {
+    try {
+        let permit = authorize(r)?
+        issue(move permit)
+    } catch { v => v }
+}
+
+// Derived decoding checks required fields and types. Counting fields also
+// rejects extras and repeated keys, even when the duplicate values agree.
+priv fn evaluate(bytes: [u8]) -> Verdict fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(bytes)
+    let count: u64 = 0
+    while cursor.next_field()?.is_some() { count += 1 }
+    if count != 9 { return deny("invalid_request") }
+    let request = std.json.decode_bytes<Request>(bytes)?
+    decide(request)
+}
+
+priv const MAX_INPUT: u64 = 4096
+
+priv fn respond(input: [u8]) -> str {
+    let result = if input.len() > MAX_INPUT { deny("invalid_request") }
+        else { evaluate(input) ?? deny("invalid_request") }
+    let line = std.json.encode(result)
+    line.push("\n")
+    line
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

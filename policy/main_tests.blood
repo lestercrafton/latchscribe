@@ -1,0 +1,139 @@
+namespace policy
+
+priv fn sample() -> Request {
+    Request {
+        agent: "writer", action: "draft.create", scope: "drafts", units: 1,
+        spent: 0, limit: 1, approved: false, duplicate: false, conflict: false,
+    }
+}
+
+test "only writers create, and only reviewers see the audit log" {
+    let r = sample()
+    assert decide(r).decision == "allow"
+    r.agent = "reviewer"
+    assert decide(r).reason == "agent_forbidden"
+    r.action = "audit.read"
+    r.scope = "audit"
+    r.units = 0
+    assert decide(r).decision == "allow"
+    r.agent = "writer"
+    assert decide(r).reason == "agent_forbidden"
+    r.action = "draft.read"
+    assert decide(r).reason == "scope_mismatch"
+    r.scope = "drafts"
+    assert decide(r).decision == "allow"
+    r.agent = "reviewer"
+    assert decide(r).decision == "allow"
+    r.agent = "researcher"
+    assert decide(r).decision == "deny"
+}
+
+test "approval is required only for a fresh, otherwise authorized deletion" {
+    let r = Request { action: "draft.delete", units: 0, limit: 0, ..sample() }
+    assert decide(r).decision == "pending"
+    assert decide(r).reason == "approval_required"
+    r.approved = true
+    assert decide(r).decision == "allow"
+    assert decide(r).reason == "approved"
+    r.agent = "reviewer"
+    assert decide(r).decision == "deny"
+    r.agent = "writer"
+    r.approved = false
+    r.duplicate = true
+    assert decide(r).decision == "deduplicate"
+    r.conflict = true
+    assert decide(r).reason == "idempotency_conflict"
+}
+
+test "a retry never bypasses access checks or spends twice" {
+    let r = Request { duplicate: true, spent: 1, ..sample() }
+    assert decide(r).decision == "deduplicate"
+    r.units = 0
+    assert decide(r).reason == "units_mismatch"
+    r.units = 1
+    r.scope = "audit"
+    assert decide(r).reason == "scope_mismatch"
+    r.scope = "drafts"
+    r.agent = "reviewer"
+    assert decide(r).reason == "agent_forbidden"
+    r.agent = "writer"
+    r.action = "mail.send"
+    r.approved = true
+    assert decide(r).reason == "unknown_action"
+}
+
+test "budget boundaries cannot wrap" {
+    let r = Request { spent: std.u64.MAX, limit: std.u64.MAX, ..sample() }
+    assert decide(r).reason == "budget_exceeded"
+    r.spent = std.u64.MAX - 1
+    assert decide(r).decision == "allow"
+    r.limit = 0
+    assert decide(r).reason == "budget_exceeded"
+    r.spent = 0
+    assert decide(r).reason == "budget_exceeded"
+    r.action = "draft.read"
+    r.units = 0
+    assert decide(r).decision == "allow"
+}
+
+test "property: a fresh create is allowed exactly below the limit" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let r = sample()
+    r.limit = t.draw<u64>()
+    r.spent = if t.bool() { r.limit } else { t.draw<u64>() }
+    r.approved = t.bool()
+    let verdict = decide(r)
+    assert (verdict.decision == "allow") == (r.spent < r.limit)
+    assert std.json.encode(verdict) == std.json.encode(decide(r))
+}
+
+test "property: an unknown principal is denied regardless of state" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let r = sample()
+    r.agent = "unknown-$seed"
+    r.approved = t.bool()
+    r.duplicate = t.bool()
+    r.conflict = t.bool()
+    r.spent = t.draw<u64>()
+    if t.bool() { r.action = "draft.delete"; r.units = 0 }
+    assert decide(r).decision == "deny"
+}
+
+test "property: a known deletion can never skip its gates" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let r = Request { action: "draft.delete", units: 0, ..sample() }
+    r.approved = t.bool()
+    r.duplicate = t.bool()
+    r.conflict = t.bool()
+    let expected = if r.conflict { "deny" } else if r.duplicate { "deduplicate" }
+        else if r.approved { "allow" } else { "pending" }
+    assert decide(r).decision == expected
+}
+
+test "one JSON object yields one decision" {
+    let line = respond(std.json.encode(sample()))
+    let v = std.json.decode<Verdict>(line)?
+    assert v.decision == "allow"
+    assert v.reason == "permitted"
+    assert line.ends_with("\n")
+}
+
+test "invalid input fails closed" {
+    let input = std.json.encode(sample())
+    let cases = [
+        "", "null", "{}", "bad input", "$input$input",
+        input.replace("\"limit\":1", "\"limit\":18446744073709551616"),
+        input.replace("\"units\":1", "\"units\":true"),
+        input.replace("\"units\":1", "\"units\":1,\"units\":1"),
+        input.replace("\"approved\"", "\"unexpected\""),
+        input.replace("\"approved\":false,", ""),
+    ]
+    for bad in cases {
+        let v = std.json.decode<Verdict>(respond(bad))?
+        assert v.decision == "deny"
+        assert v.reason == "invalid_request"
+    }
+    let padded = input.clone()
+    while padded.len() <= MAX_INPUT { padded.push("                ") }
+    assert std.json.decode<Verdict>(respond(padded))?.decision == "deny"
+}
