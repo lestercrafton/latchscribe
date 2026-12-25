@@ -13,7 +13,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
-from contextlib import closing, nullcontext
+from contextlib import ExitStack, closing, nullcontext
 from concurrent.futures import ProcessPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -133,7 +133,7 @@ def verify_store(store, session):
 
 
 def run(shard):
-    directory, number, batches, cold = shard
+    directory, number, batches, cold, reuse = shard
     reports = []
     with (nullcontext() if cold else latch.PolicySession()) as session:
         for batch in range(batches):
@@ -142,7 +142,11 @@ def run(shard):
             with closing(sqlite3.connect(path)) as keep:
                 verify(keep.execute('PRAGMA journal_mode=WAL').fetchone()==('wal',), 'WAL unavailable')
                 stores = [latch.Store(path, task_id=f'task-{i}', session=session) for i in range(CLIENTS)]
-                row = asyncio.run(exercise(stores))
+                with ExitStack() as handles:
+                    if reuse:
+                        for store in stores:
+                            handles.enter_context(store.connected())
+                    row = asyncio.run(exercise(stores))
                 # Replay is an independent, side-effect-free second pass.
                 with latch.PolicySession() as audit:
                     row['replayed'] = verify_store(stores[0],audit)
@@ -175,6 +179,7 @@ def main():
     cli.add_argument('--batches', type=int, default=10)
     cli.add_argument('--meter',type=Path)
     cli.add_argument('--cold',action='store_true')
+    cli.add_argument('--reuse-db',action='store_true',help='One SQLite connection per task for the batch')
     cli.add_argument('--approvals',type=Path,help='Export separate pending-target checks after timing')
     args = cli.parse_args()
     if not (1<=args.workers<=16 and 1<=args.batches<=10):
@@ -190,7 +195,7 @@ def main():
             meter_read(meter)
             begin = clock()
             with ProcessPoolExecutor(args.workers,mp_context=ctx,initializer=start,initargs=(barrier,)) as pool:
-                jobs = [(tmp, i, args.batches,args.cold) for i in range(args.workers)]
+                jobs = [(tmp, i, args.batches,args.cold,args.reuse_db) for i in range(args.workers)]
                 rows = [row for group in pool.map(run,jobs) for row in group]
             seconds = (clock()-begin)/1e9
             energy = meter_read(meter)
@@ -209,7 +214,7 @@ def main():
             meter.stdin.close()
             meter.wait(timeout=5)
     print(json.dumps(dict(seconds=seconds, workers=args.workers,batches=args.batches,clients_per_worker=CLIENTS,
-                          mode='one-shot' if args.cold else 'session',energy=energy,os=sys.platform,
+                          mode='one-shot' if args.cold else 'session',reuse_db=args.reuse_db,energy=energy,os=sys.platform,
                           python=sys.version.split()[0],sqlite=sqlite3.sqlite_version)),file=sys.stderr)
     w=csv.DictWriter(sys.stdout,fieldnames=list(rows[0]),lineterminator='\n')
     w.writeheader()

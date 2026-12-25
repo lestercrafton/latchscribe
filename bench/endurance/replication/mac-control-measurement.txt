@@ -1,0 +1,1 @@
+{"seconds": 409.381264125, "workers": 10, "batches": 10, "clients_per_worker": 100, "mode": "session", "reuse_db": false, "energy": {}, "os": "darwin", "python": "3.13.1", "sqlite": "3.45.3"}

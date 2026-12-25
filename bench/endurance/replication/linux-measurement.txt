@@ -1,0 +1,1 @@
+{"seconds": 393.298511118, "workers": 10, "batches": 10, "clients_per_worker": 100, "mode": "session", "energy": {}, "os": "linux", "python": "3.12.3", "sqlite": "3.45.1"}

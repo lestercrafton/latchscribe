@@ -82,4 +82,8 @@ public/.well-known/mcp/
 /public/benchmark/retries/results.csv
 /public/benchmark/endurance/*.csv
 /public/benchmark/endurance/measurement.txt
+/public/benchmark/endurance/mac-metered-measurement.txt
 /public/benchmark/endurance/summary.json
+
+!bench/endurance/replication/package.json
+!bench/endurance/replication/package-lock.json

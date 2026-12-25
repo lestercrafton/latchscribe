@@ -2,6 +2,8 @@
 
 The [public HTTP demo](../../../api/mcp.js) serves examples. The [local writer](../../../mcp_stdio.py) runs Blood and writes to SQLite. These tests ran on loopback and local pipes on an M3 Max on December 25, 2026. No traffic went to the public server.
 
+The [SQLite follow-up](../replication/README.md) kept the policy worker running in both arms and repeated the conformance suite on Linux. The original process comparison below remains separate.
+
 ## HTTP compatibility
 
 We ran the [official MCP conformance CLI 0.2.0](https://github.com/modelcontextprotocol/conformance/tree/42652fa94e5797dab97380c765564ecb2d4ccbbe) against the HTTP handler. We ran the entire active server suite once per revision, with no expected failures file. The [original checks](before.csv) and [retest](after.csv) include every status, including repeated checks within a scenario.

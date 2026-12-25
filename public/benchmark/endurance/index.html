@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One million local calls · LatchScribe endurance test</title>
-<meta name="description" content="Replay a million local agent calls, compare two Blood process modes and inspect the effects of 20,000 forced restarts. Six public tools, results and reproducible checks.">
+<meta name="description" content="Compare local LatchScribe runs on macOS and Linux. Inspect one million decisions, SQLite connection reuse, process recovery and six public tests.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/mark.svg">
 <link rel="canonical" href="https://latchscribe.com/benchmark/endurance/">
@@ -23,7 +23,7 @@
 <div class="label">Endurance test &nbsp; / &nbsp; 25 Dec 2026</div>
 <h1>One million calls.<br>Every decision replayed.</h1>
 <p class="lead">A thousand scripted clients asked LatchScribe to save, retry, read and delete fictional drafts. We checked the surviving records and ran every journal entry through Blood again.</p>
-<div class="flex actions"><a href="#restart">Explore a restart ↓</a><a href="#failures">See what failed ↓</a></div>
+<div class="flex actions"><a href="#replication">Compare Mac and Linux ↓</a><a href="#restart">Explore a restart ↓</a><a href="#failures">See what failed ↓</a></div>
 </div>
 <aside>
 <div class="label">What happened to the million calls?</div>
@@ -48,8 +48,8 @@
 <div class="controls">
 <label>Stop the process
 <select id="cut" disabled><option value="after">Just after commit</option><option value="before">Just before commit</option></select></label>
-<label>Run Blood
-<select id="lifetime" disabled><option value="session">One process per session</option><option value="process">One process per call</option></select></label>
+<label>Local writer on Mac
+<select id="lifetime" disabled><option value="session">Blood per session</option><option value="process">Blood per call</option><option value="connected">Blood and SQLite per session</option></select></label>
 </div>
 <div id="scenario" aria-live="polite">
 <div class="steps">
@@ -57,28 +57,43 @@
 <div><div class="label">Retry decision</div><strong id="decision">Reuse</strong><span id="explain">Return the original draft ID</span></div>
 <div><div class="label">After recovery</div><strong>1 draft</strong><span>One unit spent in total</span></div>
 </div>
-<p id="recovered" class="result">Both modes recovered all 5,000 interruptions on each side of the commit.</p>
+<p id="recovered" class="result">All three Mac runs recovered all 5,000 interruptions on each side of the commit.</p>
 </div>
 <p class="small scope">Timing starts when the supervisor launches the replacement interpreter. It ends when that process reports the checked retry. It excludes failure detection and shutdown. Eight supervisors ran in parallel. We interrupted processes, not power to the machine.</p>
-<div class="flex actions"><a href="restarts.csv" download>10,000 per-call trials ↓</a><a href="session-restarts.csv" download>10,000 session trials ↓</a></div>
+<div class="flex actions"><a href="restarts.csv" download>10,000 per-call trials ↓</a><a href="session-restarts.csv" download>10,000 session trials ↓</a><a href="mac-restart.csv" download>10,000 with SQLite reuse ↓</a></div>
 </div></section>
 <section class="wrap section" id="speed">
-<div class="label">02 &nbsp; / &nbsp; Local MCP writer</div>
-<h2>How much does startup cost?</h2>
-<p class="scope">We added an optional session that keeps Blood running. Every request still gets its own policy decision and transaction. Compare 120-call bursts in the local writer. A fresh server and database started each trial.</p>
+<div id="replication" class="label">02 &nbsp; / &nbsp; Local MCP writer on two machines</div>
+<h2>What changes when SQLite stays open?</h2>
+<p class="scope">We tested a writer that reuses its SQLite connection. Both versions keep Blood running, check every request and commit each write separately. Pick a machine and workload to compare the results. The earlier Blood startup experiment is also available below.</p>
 <div class="controls">
+<label>Experiment<select id="experiment" disabled>
+<option value="mac-final">SQLite · Mac, final</option>
+<option value="linux">SQLite · Linux</option>
+<option value="mac">SQLite · Mac, same code as Linux</option>
+<option value="mac-pilot">SQLite · Mac, pilot</option>
+<option value="original">Blood · Mac, original</option>
+</select></label>
 <label>Draft contents<select id="work" disabled><option value="distinct">120 distinct drafts</option><option value="retry">One draft and 119 retries</option></select></label>
 <label>Requests in flight<select id="width" disabled><option value="1">One at a time</option><option value="16">Up to 16 at a time</option></select></label>
 </div>
 <div id="load" aria-live="polite">
 <table aria-label="Measured local writer bursts">
-<thead><tr><th scope="col">Blood process</th><th scope="col">Calls/s</th><th scope="col">Median ms</th><th scope="col">95th % ms</th><th scope="col">99th % ms</th></tr></thead>
+<thead><tr><th id="component" scope="col">Connection</th><th scope="col">Calls/s</th><th scope="col">Median ms</th><th scope="col">95th % ms</th><th scope="col">99th % ms</th></tr></thead>
 <tbody id="rates"></tbody></table>
-<div class="detail"><b id="change">Distinct drafts, one at a time, rose from 308 to 1,164 calls per second.</b>
-<span>Every trial finished without a reported error. All 2,880 calls were checked against the saved drafts and receipts.</span></div>
+<div class="detail"><b id="change"></b><span id="checks"></span></div>
 </div>
-<p class="small scope">Medians of three runs per setting on one M3 Max. A local adapter handles initialization for mcpbench. The bridge processes requests in order. Its 120 calls per minute limit still applies, so these short bursts cannot predict sustained throughput.</p>
-<a href="load.csv" download>Download all 24 burst measurements ↓</a>
+<p class="small scope">Each row shows the median of the trial rates and the median of each trial’s latency percentiles. The driver sends requests through a local adapter to one serial writer. Each burst starts with a fresh server and database. The 120 calls per minute limit still applies. These short bursts cannot predict sustained throughput.</p>
+<div class="flex actions"><a id="download" href="mac-final.csv" download>Download these trials ↓</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/replication">Code, versions and all trials ↗</a></div>
+<div class="repeat">
+<h3>Did the full workload hold up?</h3>
+<p class="scope" id="replica-story">Every run matched the original counts and replayed all one million decisions. The same Mac took 409.4 seconds when the writer opened a connection per call. Keeping one per task took 40.9 and 44.7 seconds in two runs. Peak memory for the largest worker rose from 80.5 MiB to 162.1 and 177.8 MiB. The advantage here was larger than in the single-writer bursts above. SQLite reuse remains optional.</p>
+<div class="table"><table aria-label="Separate million-call experiments">
+<thead><tr><th scope="col">Machine and SQLite mode</th><th scope="col">Replayed</th><th scope="col">Time</th><th scope="col">Peak per worker</th></tr></thead>
+<tbody id="machines"></tbody></table></div>
+<p class="small scope">Each linked CSV contains 100 databases. Time includes replay. Peak memory covers the largest Python worker, excluding child processes. The Mac test with reuse held 100 task connections per worker. Linux ran the original storage mode. Machine speeds and operating system memory counters differ. The project ran every test on this page. Independent replication remains open.</p>
+<div class="flex actions"><a href="https://github.com/lestercrafton/latchscribe/actions/runs/51770314876">Inspect the Linux run ↗</a><a href="https://github.com/lestercrafton/latchscribe/issues/new?template=replication.yml">Submit an independent result ↗</a></div>
+</div>
 </section>
 <section class="paper" id="tests"><div class="wrap">
 <div class="label">03 &nbsp; / &nbsp; Six public tools</div>
@@ -89,7 +104,7 @@
 <article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/ordering#hcp-inspired-draft-controls">HCP-inspired checks ↗</a></h3><strong>12 of 12 controls</strong><p>We tested role limits, a one-use deletion approval, its exact target and the record of a refusal. This covers a subset of the reference runtime’s capabilities.</p></article>
 <article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/recovery#agentretry">AgentRetry ↗</a></h3><strong>181 extra writes → 0</strong><p>Across 4,064 scripted episodes per mode, stable task IDs stopped duplicate writes. The original callers still escalated 1,072 times, including 312 missing writes.</p></article>
 <article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/recovery#agent-effects-testkit">Agent Effects Testkit ↗</a></h3><strong>14 of 15 → 15 of 15</strong><p>The key-only control wrote twice when a caller retried with a new key after commit. The task-scoped adapter passed all contracts. Six trials stopped at upstream preflight.</p></article>
-<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/mcp#local-writer-load">mcpbench ↗</a></h3><strong>2,880 local calls</strong><p>The driver exercised the real draft store through a local adapter. We counted 1,452 new drafts and 1,428 returns of an existing draft.</p></article>
+<article><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/mcp#local-writer-load">mcpbench ↗</a></h3><strong>2,880 original calls</strong><p>The original test compared two Blood process modes. We counted 1,452 new drafts and 1,428 returns of an existing draft.</p></article>
 <article class="warning"><h3><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance/mcp#http-compatibility">Official MCP conformance ↗</a></h3><strong>79 checks still failed</strong><p>Adding cache hints on four operations raised wire schema checks from 84/88 to 88/88. The broader suite still returned a failure status.</p></article>
 </div>
 <div id="failures">
@@ -101,14 +116,15 @@
 </div></section>
 <section class="section wrap" id="machine">
 <div class="label">04 &nbsp; / &nbsp; Resources and workload</div>
-<h2>What did a million calls cost?</h2>
+<h2>What did the original Mac run cost?</h2>
 <p class="scope">The store test used ten local writers, each serving 100 queued clients against its own database. Each of ten batches started with fresh stores. Turnaround includes setup, every SQLite transaction, independent checks and a second pass through Blood to replay the journal.</p>
 <div class="stats" id="stats"></div>
 <p id="energy" class="scope"></p>
+<p id="metered" class="scope"></p>
 <p class="small scope">These are gross machine-wide estimates for CPU, GPU, DRAM0 and ANE0 on one Apple M3 Max. Other work ran during part of the interval. We did not measure wall power or isolate energy attributable to the program. Memory is the largest individual Python worker peak, excluding child processes.</p>
 <details><summary>Were 1,000 clients writing to one database?</summary><p>The million-call workload had 1,000 outstanding client requests before the writers started. A separate exercise queued 1,000 different tasks for one remaining unit on a single database, using 16 worker threads. One won, the other 999 were blocked, and a retry recovered the winner’s original draft without another charge.</p><a href="race.csv" download>Download the shared-budget race ↓</a></details>
 <details><summary>What qualified as a correct result?</summary><p>We required the expected decision for every call, exact draft contents and receipt links, correct quotas, pending approval targets and a complete replay. Blocked attempts include requests to send. There is no mail transport in this example. All stores used fictional text and disposable files.</p></details>
-<div class="flex actions"><a href="million.csv" download>100 database measurements ↓</a><a href="measurement.txt" download>Raw energy counters ↓</a><a href="approvals.csv" download>Approval checks ↓</a></div>
+<div class="flex actions"><a href="million.csv" download>100 database measurements ↓</a><a href="measurement.txt" download>Original counters ↓</a><a href="mac-metered-measurement.txt" download>Follow-up counters ↓</a><a href="approvals.csv" download>Approval checks ↓</a></div>
 </section>
 <section class="paper" id="challenge"><div class="wrap">
 <div class="label">05 &nbsp; / &nbsp; Open challenge</div>

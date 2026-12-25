@@ -7,6 +7,7 @@ import os
 import re
 import socket
 import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
@@ -172,6 +173,8 @@ class Store:
             raise ValueError("Expected an opaque task ID in the operation key format")
         self.task_id = task_id
         self.session = session
+        self._connection = None
+        self._lease = threading.Lock()
         self.path = Path(path).absolute()
         if limit is not None and (type(limit) is not int or not 0 <= limit <= MAX_LIMIT):
             raise ValueError("Invalid draft limit")
@@ -192,17 +195,59 @@ class Store:
                 raise ValueError("Existing limit is fixed. Choose a new database for a new budget.")
 
     @contextmanager
-    def transaction(self):
+    def _open(self):
         db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
         try:
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA synchronous=FULL")
             db.execute("PRAGMA secure_delete=ON")
-            db.execute("BEGIN IMMEDIATE")
             yield db
+        finally:
+            db.close()
+
+    def _identity(self):
+        file = self.path.lstat()
+        if not stat.S_ISREG(file.st_mode) or stat.S_IMODE(file.st_mode) != 0o600:
+            raise RuntimeError("Expected the same private database file")
+        return file.st_dev, file.st_ino
+
+    @contextmanager
+    def connected(self):
+        """One private connection for a single-threaded local writer. Never batch commits."""
+        if not self._lease.acquire(blocking=False):
+            raise RuntimeError("This store is already connected")
+        try:
+            identity = self._identity()
+            with self._open() as db:
+                self._connection = (db, os.getpid(), threading.get_ident(), identity)
+                try:
+                    yield self
+                finally:
+                    self._connection = None
+        finally:
+            self._lease.release()
+
+    @contextmanager
+    def transaction(self):
+        if self._connection is None:
+            with self._open() as db:
+                db.execute("BEGIN IMMEDIATE")
+                yield db
+                db.commit()
+            return
+        db, pid, thread, identity = self._connection
+        if (pid != os.getpid() or thread != threading.get_ident() or identity != self._identity()
+                or db.in_transaction):
+            raise RuntimeError("Store connection changed or is already in use")
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            yield db
+            if self._identity() != identity:
+                raise RuntimeError("Database changed during transaction")
             db.commit()
         finally:
-            db.close()  # rolls back any unfinished transaction
+            if db.in_transaction:
+                db.rollback()
 
     def status(self):
         with self.transaction() as db:

@@ -2,7 +2,7 @@
 
 [Interactive results](https://latchscribe.com/benchmark/endurance/) · [Share a reproduction](https://github.com/lestercrafton/latchscribe/discussions/4) · [Earlier task-ID benchmark](../retries/README.md)
 
-The question is whether the local draft runtime can enforce authority and budget, preserve committed work across interruption and explain its decisions. Codex ran these experiments for Ovanova on December 25, 2026, with synthetic data. This is a self-reported test on one Mac. There was no model, email transport, paid API, external transaction or live service under load.
+The question is whether the local draft runtime can enforce authority and budget, preserve committed work across interruption and explain its decisions. Codex ran these experiments for Ovanova on December 25, 2026, with synthetic data. The first tests ran on one Mac. We then repeated the workload on a GitHub-hosted Linux runner and tested an optional SQLite change. See the [second machine, new Mac controls and complete paired results](replication/README.md). All runs are self-reported. There was no model, email transport, paid API, external transaction or live service under load.
 
 ## Recount first
 
@@ -28,11 +28,11 @@ The first command checks the published schedule, counts, target summaries, recov
 
 The public tools supply workloads, validation or reference implementations. Their authors did not certify LatchScribe. No combined score or cross-product ranking follows from this table.
 
-## The million-call workload
+## The original million-call workload
 
 [Per-store counts and timing](million.csv) · [Counter readings](measurement.txt) · [Pending approval checks](approvals.csv) · [Runner](million.py)
 
-Ten spawned Python workers each ran 100 asynchronous clients on a separate database. A barrier held all 1,000 initial requests until submission. One writer drained each database's queue in FIFO order. Each client had at most one request outstanding. The stores used SQLite WAL, a connection kept open and a new transaction with synchronous FULL per call. Ten batches of 100,000 calls used 100 disposable databases, each within the 10,000-entry replay limit. This tests 1,000 logical clients on one host. The concurrency of the writers was ten.
+Ten spawned Python workers each ran 100 asynchronous clients on a separate database. A barrier held all 1,000 initial requests until submission. One writer drained each database's queue in FIFO order. Each client had at most one request outstanding. Each database used SQLite WAL. An idle connection held WAL open in both configurations. In the original run the writer opened a separate connection for each call. With reuse, each task held a connection for its batch. Both modes used a new transaction with synchronous FULL per call. Ten batches of 100,000 calls used 100 disposable databases, each within the 10,000-entry replay limit. This tests 1,000 logical clients on one host. The concurrency of the writers was ten.
 
 Every call invokes the actual local Blood policy. The million uses the optional persistent session. A separate process per store replayed the redacted journal from the initial state. Replaying a row checks its decision, reason, outcome, target and quota progression. Replay uses canonical operation IDs. The runner also checks database integrity, the actual text of every draft, application receipts, attempt mappings and quota. An independent read-only pass checks which exact draft each pending request names. A failed assertion stops the run.
 

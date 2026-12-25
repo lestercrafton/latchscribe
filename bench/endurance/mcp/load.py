@@ -18,7 +18,7 @@ from mcp_stdio import Session, serve
 COUNT = 120
 
 
-def bridge(policy_session=None):
+def bridge(policy_session=None, reuse=False):
     # mcpbench sends only tools/call. Complete a real handshake on this same Session.
     os.umask(0o077)
     session = Session(Store("scratch.db", limit=COUNT, task_id="local-load", session=policy_session), "writer")
@@ -32,7 +32,11 @@ def bridge(policy_session=None):
     serve(session, io.BytesIO(preface.encode()), reply)
     assert json.loads(reply.getvalue())["result"]["protocolVersion"] == version
     assert session.state == "ready"
-    serve(session, sys.stdin.buffer, CheckedOutput())
+    if reuse:
+        with session.store.connected():
+            serve(session, sys.stdin.buffer, CheckedOutput())
+    else:
+        serve(session, sys.stdin.buffer, CheckedOutput())
 
 
 class CheckedOutput:
@@ -81,14 +85,14 @@ def run(binary, concurrency, repeated, mode):
                 round(report["throughput_per_sec"], 4), latency["p50"], latency["p95"], latency["p99"]]
 
 
-def measure(binary):
+def measure(binary, paired=False):
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["trial", "policy", "workload", "concurrency", "ok", "errors", "created", "reused",
                      "calls_per_second", "p50_ns", "p95_ns", "p99_ns"])
     cases = [(1, False), (16, True), (1, True), (16, False)]
-    for trial in range(3):
+    for trial in range(6 if paired else 3):
         for concurrency, repeated in cases[trial:] + cases[:trial]:
-            modes = ["process", "session"]
+            modes = ["session", "connected"] if paired else ["process", "session"]
             if trial % 2:
                 modes.reverse()
             for mode in modes:
@@ -104,6 +108,11 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--bridge", "session"]:
         with PolicySession() as p:
             bridge(p)
+    elif sys.argv[1:] == ["--bridge", "connected"]:
+        with PolicySession() as p:
+            bridge(p, True)
+    elif len(sys.argv) == 3 and sys.argv[1] == "--compare-db":
+        measure(str(Path(sys.argv[2]).resolve()), paired=True)
     elif len(sys.argv) == 2:
         measure(str(Path(sys.argv[1]).resolve()))
     else:

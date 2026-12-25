@@ -4,7 +4,7 @@
 
 ## Challenge a result
 
-- [Explore a million local calls](https://latchscribe.com/benchmark/endurance/) and the [six test tools and reproduction steps](https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance). Check the recorded tables offline with `node bench/endurance/recount.cjs`. Run tests locally. The HTTP demo is read-only.
+- [Explore a million local calls](https://latchscribe.com/benchmark/endurance/) and the [six test tools and reproduction steps](https://github.com/lestercrafton/latchscribe/tree/main/bench/endurance). The [Mac and Linux trials](https://latchscribe.com/benchmark/endurance/#replication) compare two SQLite connection lifetimes in short local bursts. Check the recorded tables offline with `node bench/endurance/recount.cjs`. Run tests locally. The HTTP demo is read-only.
 - [Explore changed retry keys and policy throughput](https://latchscribe.com/benchmark/retries/) or download the [retry outcomes](https://latchscribe.com/benchmark/retries/results.csv) and [adapter runs](https://latchscribe.com/benchmark/retries/runs.csv). From the repository root, run `node bench/authz/recount.mjs` offline to verify the arithmetic.
 - The local draft test and the 22-case authorization benchmark are separate. The first uses disposable SQLite stores. The second measures policy adapters only. [Share independent evidence](https://github.com/lestercrafton/latchscribe/discussions/4) with synthetic examples.
 

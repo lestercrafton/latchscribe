@@ -84,6 +84,16 @@ python3 -I mcp_stdio.py --db /private/directory/drafts.sqlite3 --agent writer --
 
 The process reads only policy fields over a private local connection. It receives no draft content or operation keys. Every call still asks Blood for a decision inside its own transaction. There is no verdict cache. A broken connection, timeout or malformed response closes the session and aborts the transaction. Restart the bridge after a failure or policy update. The 120 calls per minute limit stays in effect. [See the burst measurements and limitations](bench/endurance/mcp/README.md).
 
+### Reuse the database connection
+
+For a single local bridge that receives a burst of requests, add `--reuse-db` to keep one SQLite connection open. This is a separate option from `--policy-session`. Use both to match the [paired writer trials](bench/endurance/replication/README.md).
+
+```sh
+python3 -I mcp_stdio.py --db /private/directory/drafts.sqlite3 --agent writer --task-id visit-17 --policy-session --reuse-db
+```
+
+Python callers can use `with store.connected():` on the owning thread. Use a separate store per worker. Each request still begins its own immediate transaction, asks Blood, journals the decision and commits or rolls back before returning. A second connection can see each committed change immediately. No transaction spans two tool calls. The bridge keeps FULL synchronization, secure deletion and its call limit. The bridge checks the file identity and requires mode 0600 before use and again before commit. Stop it before moving or changing the file. Only use a trusted directory.
+
 ## Keep a task ID across retries
 
 When a trusted launcher knows the workflow identity, use one local writer process per task and keep that ID when restarting the process.

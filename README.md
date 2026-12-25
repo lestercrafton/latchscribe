@@ -2,7 +2,7 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
-[Million-call endurance test](https://latchscribe.com/benchmark/endurance/) · [Recount the results](bench/endurance/README.md) · [Submit a counterexample](https://github.com/lestercrafton/latchscribe/discussions/4)
+[Million-call endurance test](https://latchscribe.com/benchmark/endurance/) · [Mac and Linux results](bench/endurance/replication/README.md) · [Recount the results](bench/endurance/README.md) · [Submit a counterexample](https://github.com/lestercrafton/latchscribe/discussions/4)
 
 [Retry and policy comparison](https://latchscribe.com/benchmark/retries/) · [Reproduce the draft results](bench/retries/README.md) · [Compare Blood, Casbin and Cedar](bench/authz/README.md) · [Challenge the results](https://github.com/lestercrafton/latchscribe/discussions/4)
 
