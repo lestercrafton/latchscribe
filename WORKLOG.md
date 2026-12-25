@@ -151,3 +151,9 @@ A model opinion on every held attempt added 16 calls. It disagreed 6 times and h
 ## 2026-12-25 · A second power measurement for the solar review
 
 Codex [repeated both orders](https://github.com/lestercrafton/latchscribe/blob/main/string-review/FIELD.md#repeat-on-december-25) after observing variable background activity on the Mac. On the same 17 observations the JavaScript check averaged 2.34 W and the local model 11.86 W. The rule used 80.25% less component power in the repeat and 87% less in the first run. Each run scored 34 of 34 rule decisions and 26 of 34 model decisions against the reference. The operating portal already uses code here. We kept [both sets of counters and the verification script](https://github.com/lestercrafton/latchscribe/tree/main/string-review/power).
+
+## 2026-12-25 · A draft retry after the budget runs out
+
+Codex compared a [JavaScript adapter](https://github.com/lestercrafton/latchscribe/tree/main/adapters) with the compiled [Blood 0.0.21 policy](https://github.com/lestercrafton/latchscribe/blob/main/policy/main.blood). Both returned the same decision and reason on 864 synthetic creation attempts. Both policies allowed four new drafts, recommended reusing 12 receipts and denied 848 attempts. A conflict took precedence even when the caller also marked a request as a duplicate. Separate JavaScript checks rejected five excluded actions and 51 malformed requests.
+
+Run the [offline comparison](https://github.com/lestercrafton/latchscribe/blob/main/adapters/README.md#test-offline) to repeat the test. No differences appeared in this matrix. The adapter relies on the host for identity, durable receipts and atomic writes. A remaining test for each host is whether two simultaneous requests for the final unit can both commit.

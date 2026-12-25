@@ -69,3 +69,5 @@ public/.well-known/mcp/
 !public/workrate/receipt.json
 !public/workrate/samples.json
 !public/workrate/initial.json
+
+!adapters/package.json
