@@ -9,6 +9,7 @@ This plugin connects Antigravity to `https://latchscribe.com/mcp` over Streamabl
 | Tool | Example input | Expected result |
 | --- | --- | --- |
 | `get_started` | `{}` | A short tour and links to the project |
+| `inspect_trace` | `{"scenario":"changed-content"}` | Different text under one key conflicts with the original save |
 | `inspect_trace` | `{"scenario":"baseline"}` | One saved draft, one reused ID and one blocked send |
 | `inspect_trace` | `{"scenario":"changed-key"}` | The first mismatch is event 2 |
 | `simulate_decision` | `{"role":"writer","action":"draft.delete","approved":false}` | The deletion is pending |

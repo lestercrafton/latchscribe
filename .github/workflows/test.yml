@@ -19,5 +19,7 @@ jobs:
           persist-credentials: false
       - name: Check the local stdio protocol with a mock store
         run: python3 -B -m unittest -v test_mcp.ProtocolTests
+      - name: Detect a cancelled booking reactivated by a retry
+        run: python3 -I -B examples/booking_check.py
       - name: Check the HTTP demo with local fixtures
         run: node tests/mcp_http.js

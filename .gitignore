@@ -24,3 +24,4 @@ public/.well-known/mcp/
 !antigravity/latchscribe/mcp_config.json
 /public/example.json
 /public/server.json
+!public/examples/*.json

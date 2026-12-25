@@ -16,6 +16,10 @@ LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime.
 
 Use **`https://latchscribe.com/mcp`** over Streamable HTTP. The hosted JavaScript simulation offers three read-only tools. Try `get_started`, `inspect_trace` and `simulate_decision`. Use only predefined synthetic examples. This server cannot access a local draft store or issue real approvals. [Server manifest](server.json) · [Agent guide](https://latchscribe.com/llms.txt)
 
+## A retry test for compute bookings
+
+[Run the standalone Python example](examples/README.md) to compare two synthetic services. Both give the agent the expected receipt. One quietly reactivates a cancelled slot. The test checks the booking history, active slots and units consumed through a separate read. No external marketplace or account is involved.
+
 ## Try it
 
 The [browser demo](https://latchscribe.com/demo/) works without setup. Select **Change request** to see the first difference when a retry uses another key. You can also open [docs/index.html](docs/index.html) locally. The viewer illustrates recorded events. Use the CLI for an independent replay against the compiled policy.
@@ -81,7 +85,7 @@ This is a consistency check. An edited but internally consistent history can pas
 
 ## Boundaries for pilots
 
-**Experimental. Use synthetic or low-risk drafts.** Blood is [pre-alpha](https://github.com/anomalyco/blood/blob/v0.0.21/.github/SECURITY.md). The trusted host, its files and its operator must be protected separately. MCP is a local pipe. Anyone who controls the launch arguments, shell, policy, operator CLI or database can bypass these limits. Give an untrusted client only its chosen tool interface. Do not grant it direct access to the same underlying service.
+**Experimental. Use synthetic or low-risk drafts.** Blood is [pre-alpha](https://github.com/anomalyco/blood/blob/v0.0.21/.github/SECURITY.md). The trusted host, its files and its operator must be protected separately. The private draft MCP uses a local pipe. The public HTTP demo has no connection to that pipe. Anyone who controls the launch arguments, shell, policy, operator CLI or database can bypass these limits. Give an untrusted client only its chosen tool interface. Do not grant it direct access to the same underlying service.
 
 Local drafts are plaintext. The decision log records valid requests reaching the host, including denials. Protocol rejections and failed transactions do not enter it. The database also retains request digests. The design does not provide secure erasure, a tamper-proof log or isolation for arbitrary plugins. A remote integration would need its own permissions, durable idempotency or reconciliation and handling of ambiguous timeouts.
 

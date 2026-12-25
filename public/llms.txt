@@ -14,15 +14,17 @@
 ## Public tools
 
 - get_started({}) returns a quick start and links.
-- inspect_trace({"scenario":"baseline"}) demonstrates a lost acknowledgement, a retry that reuses d-001 and a prohibited send. Try "changed-key" for divergence at event 2, or "approval" for a simulated deletion.
+- inspect_trace({"scenario":"baseline"}) demonstrates a lost acknowledgement, a retry that reuses d-001 and a prohibited send. Try "changed-key" for divergence at event 2, "approval" for a simulated deletion, "changed-content" for a conflicting request, or "late-retry" for a save retried after deletion.
 - simulate_decision({"role":"writer","action":"draft.delete","approved":false}) predicts a policy result. Use writer, reviewer or researcher with draft.create, draft.read, draft.delete, audit.read or mail.send. Optional remaining is an integer from 0 through 25. Optional retry and approved are booleans.
 
 Send only predefined options. No draft text, credentials, personal data or uploads. A simulated decision has no operational authority. The server never creates or sends mail and cannot read local data. The public simulation is JavaScript. The local engine requires Blood 0.0.21 and Python 3.10+.
 
-## Two replay challenges
+## Replay challenges
 
 - [Different content under one key](https://latchscribe.com/examples/changed-content.json) — the changed request conflicts. Find the original draft in event 1 and compare the intent labels.
 - [Retry after an approved deletion](https://latchscribe.com/examples/late-retry.json) — the receipt references an earlier creation. The final read reports missing. No new draft is created.
+
+- [Offline compute booking check](https://github.com/lestercrafton/latchscribe/tree/main/examples) — try the Python example to catch a simulated reactivation after cancellation. It never books a real slot.
 
 ## Contribute
 

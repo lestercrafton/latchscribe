@@ -84,6 +84,14 @@ async function smoke() {
   assert.notEqual(changed.trace.events[0].key, changed.trace.events[1].key);
   const approval = await tool("inspect_trace", { scenario: "approval" });
   assert.deepEqual(approval.trace.events.map(e => e.outcome), ["created", "awaiting_approval", "deleted"]);
+  const late = await tool("inspect_trace", { scenario: "late-retry" }, MODERN);
+  assert.deepEqual(late.trace, require("../public/examples/late-retry.json"));
+  assert.deepEqual(late.trace.events.slice(-2).map(e => e.outcome), ["reused", "missing"]);
+  const conflict = await tool("inspect_trace", { scenario: "changed-content" });
+  assert.deepEqual(conflict.trace, require("../public/examples/changed-content.json"));
+  assert.equal(conflict.trace.events[1].reason, "idempotency_conflict");
+  assert.equal(late.expectedDivergenceAt, null);
+  assert.equal(conflict.expectedDivergenceAt, null);
   const cases = [
     [{ action: "draft.create", remaining: 1 }, "allow", 0],
     [{ action: "draft.create", remaining: 0 }, "deny", 0],
@@ -100,9 +108,16 @@ async function smoke() {
     assert.equal(data.hypotheticalRemaining, remaining);
   }
   const { resources } = await rpc("resources/list", {}, MODERN);
-  assert.equal(resources.length, 4);
-  const { contents } = await rpc("resources/read", { uri: "latchscribe://examples/baseline" }, MODERN);
-  assert.deepEqual(JSON.parse(contents[0].text), normal);
+  const samples = [normal, changed, approval, late, conflict];
+  const names = samples.map(sample => sample.scenario);
+  assert.deepEqual(tools.find(t => t.name === "inspect_trace").inputSchema.properties.scenario.enum, names);
+  assert.deepEqual(resources.map(r => r.uri), ["latchscribe://guide/start",
+    ...names.map(name => "latchscribe://examples/" + name)]);
+  for (const sample of samples) {
+    const uri = "latchscribe://examples/" + sample.scenario;
+    const { contents } = await rpc("resources/read", { uri }, MODERN);
+    assert.deepEqual(JSON.parse(contents[0].text), sample);
+  }
   console.log("PASS   MCP discovery, handshake, ping, three public tools, all sample traces, role decisions and resources");
 }
 

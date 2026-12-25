@@ -25,7 +25,18 @@ const INTRO = {
            feedback: REPO + "/issues" },
 };
 
-const SCENARIOS = ["baseline", "changed-key", "approval"];
+// Static imports let Vercel bundle these public fixtures without resolving user paths.
+const EXAMPLES = new Map([
+  ["late-retry", {
+    trace: require("../public/examples/late-retry.json"),
+    explanation: "A delayed save retry arrives after the operator approved deletion. The receipt returns the historical draft ID. A read confirms the draft remains deleted.",
+  }],
+  ["changed-content", {
+    trace: require("../public/examples/changed-content.json"),
+    explanation: "A retry reuses the original key with different text. The policy denies the conflicting request. A reviewer can still read the original draft.",
+  }],
+]);
+const SCENARIOS = ["baseline", "changed-key", "approval", ...EXAMPLES.keys()];
 const ROLES = ["writer", "reviewer", "researcher"];
 const ACTIONS = ["draft.create", "draft.read", "draft.delete", "audit.read", "mail.send"];
 const TOOLS = [
@@ -52,6 +63,9 @@ const TOOLS = [
 ].map(tool => ({ ...tool, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
 
 function scenario(name) {
+  if (EXAMPLES.has(name)) {
+    return { scope: SCOPE, scenario: name, expectedDivergenceAt: null, ...EXAMPLES.get(name) };
+  }
   const saved = { seq: 1, key: "op-1", intent: "i-1", agent: "writer", action: "draft.create", scope: "drafts",
     target: "d-001", decision: "allow", reason: "permitted", outcome: "response_lost", units: 1, spent: 0,
     limit: 3, approved: false, duplicate: false, conflict: false };

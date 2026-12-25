@@ -18,6 +18,7 @@ Restart Gemini CLI and enter `/mcp list` to check the connection. If a local ser
 | Tool | Try this input | What to look for |
 | --- | --- | --- |
 | `get_started` | `{}` | A tour of the synthetic demo |
+| `inspect_trace` | `{"scenario":"late-retry"}` | A past receipt survives deletion, and the final read confirms the draft is gone |
 | `inspect_trace` | `{"scenario":"changed-key"}` | The second event claims a receipt for a different key |
 | `simulate_decision` | `{"role":"writer","action":"draft.create","remaining":0,"retry":true}` | The simulated retry reuses the receipt even with zero units left |
 
