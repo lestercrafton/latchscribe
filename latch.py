@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), cap INTE
 CREATE TABLE IF NOT EXISTS drafts(id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS receipts(actor TEXT, op TEXT, digest TEXT NOT NULL, target TEXT NOT NULL,
   state TEXT CHECK(state IN ('pending','applied')), PRIMARY KEY(actor,op));
+CREATE TABLE IF NOT EXISTS task_plans(task TEXT PRIMARY KEY, digest TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS task_attempts(
   actor TEXT NOT NULL, task TEXT NOT NULL, attempt TEXT NOT NULL, digest TEXT NOT NULL,
   op TEXT NOT NULL, PRIMARY KEY(actor,task,attempt));
@@ -39,13 +40,14 @@ def pack(v):
     return json.dumps(v, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
 
 
-def policy(agent, action, spent, limit, approved, duplicate, conflict):
+def policy(agent, action, spent, limit, approved, duplicate, conflict, *, evidence=None):
     """No draft text, database handle, credentials or keys cross the Blood boundary."""
     request = dict(agent=agent, action=action, scope="audit" if action == "audit.read" else "drafts",
                    spent=spent, limit=limit, units=int(action == "draft.create"),
                    approved=approved, duplicate=duplicate, conflict=conflict)
+    wire = request if evidence is None else dict(request=request, **evidence)
     try:
-        proc = subprocess.run([str(BINARY)], input=pack(request).encode(), capture_output=True,
+        proc = subprocess.run([str(BINARY)], input=pack(wire).encode(), capture_output=True,
                               check=True, env={}, timeout=5, cwd=BINARY.parent)
         reply = json.loads(proc.stdout, object_pairs_hook=unique)
         if (not isinstance(reply, dict) or set(reply) != {"decision", "reason"}
@@ -137,6 +139,49 @@ class Store:
         """Trusted operator only. Approval and deletion are a single transaction."""
         return self._apply("writer", "draft.delete", key, target, "", "", operator=True)
 
+    def create_plan(self, steps):
+        """Trusted host only. Recover a bounded, predeclared list of local drafts.
+
+        Each step commits separately. Rerun the exact plan in the same scope
+        after interruption. No draft text is stored in the plan index.
+        """
+        if self.task_id is None or not isinstance(steps, list) or not 1 <= len(steps) <= 32:
+            raise ValueError("A task ID and 1 to 32 draft steps are required")
+        plan = []
+        for step in steps:
+            if not isinstance(step, dict) or set(step) != {"key", "subject", "body"}:
+                raise ValueError("Expected a draft key, subject and body")
+            key, subject, body = step["key"], step["subject"], step["body"]
+            validate("writer", "draft.create", key, "", subject, body)
+            plan.append((key, subject, body))
+        texts = [(s, b) for _, s, b in plan]
+        if len(set(texts)) != len(plan) or len({k for k, _, _ in plan}) != len(plan):
+            raise ValueError("Use distinct steps and keys. Put intentional copies in separate tasks.")
+        fingerprint = hashlib.sha256(pack(texts).encode()).hexdigest()
+        with self.transaction() as db:
+            db.execute("INSERT INTO task_plans VALUES(?,?) ON CONFLICT(task) DO NOTHING",
+                       (self.task_id, fingerprint))
+            saved, = db.execute("SELECT digest FROM task_plans WHERE task=?", (self.task_id,)).fetchone()
+            if saved != fingerprint:
+                raise ValueError("The ordered task plan changed")
+        ids = []
+        for key, subject, body in plan:
+            args = ("writer", "draft.create", key, "", subject, body)
+            try:
+                result = self.invoke(*args)
+            except TimeoutError:
+                # Retry only this exact authorized operation, once. The
+                # original transaction may already have spent its unit.
+                result = self.invoke(*args)
+            if result["outcome"] not in ("created", "reused"):
+                raise RuntimeError("Draft plan stopped at step " + str(len(ids) + 1) + ": " + result["reason"])
+            with self.transaction() as db:
+                row = db.execute("SELECT subject,body FROM drafts WHERE id=?", (result["target"],)).fetchone()
+            if row != (subject, body):
+                raise RuntimeError("Draft plan stopped because the saved result is missing or changed")
+            ids.append(result["target"])
+        return ids
+
     def _receipt_key(self, db, agent, action, attempt, digest):
         """Resolve a scoped create under the same write lock as its receipt.
 
@@ -182,7 +227,20 @@ class Store:
             duplicate = rec is not None and not conflict and rec[2] == "applied"
             if operator and (not rec or conflict or rec[1] != target or rec[2] != "pending"):
                 raise ValueError("No matching pending request. Reload before approving.")
-            event = policy(agent, action, spent, limit, operator, duplicate, conflict)
+            evidence = None
+            if self.task_id is not None and action == "draft.create":
+                # Independent checks on both indexes under the same write lock.
+                bound = db.execute("SELECT 1 FROM task_attempts WHERE actor=? AND task=? AND attempt=?",
+                                   (agent, self.task_id, attempt)).fetchone() is not None
+                matches, = db.execute("""SELECT count(*) FROM (
+                    SELECT DISTINCT op FROM task_attempts WHERE actor=? AND task=? AND digest=? LIMIT 2
+                    )""", (agent, self.task_id, digest)).fetchone()
+                evidence = dict(bound=bound, matches=matches)
+            event = policy(agent, action, spent, limit, operator, duplicate, conflict, evidence=evidence)
+            if evidence is not None and event["reason"] in ("receipt_mismatch", "invalid_request"):
+                # An inconsistent store or an older policy build must not
+                # produce a new effect or an apparently replayable event.
+                raise RuntimeError("Check task receipts and the scoped policy build")
             decision = event["decision"]
             seq = db.execute("SELECT coalesce(max(seq),0)+1 FROM journal").fetchone()[0]
             if decision == "deny":

@@ -102,6 +102,68 @@ class TaskReceipts(unittest.TestCase):
         self.assertEqual(self.s.status()["spent"],1)
         self.assertEqual(latch.replay(self.s.trace())["spent"],1)
 
+    def test_missing_and_ambiguous_receipts_fail_closed(self):
+        self.create(self.s, "a")
+        with self.s.transaction() as db:
+            receipt = db.execute("SELECT * FROM receipts").fetchone()
+            db.execute("DELETE FROM receipts")
+        for k in ("a", "b"):
+            with self.assertRaisesRegex(RuntimeError, "task receipts"):
+                self.create(self.s, k)
+        with self.s.transaction() as db:
+            db.execute("INSERT INTO receipts VALUES (?,?,?,?,?)", receipt)
+            db.execute("""INSERT INTO task_attempts SELECT actor,task,'other',digest,'task:other'
+                          FROM task_attempts WHERE attempt='a'""")
+        with self.assertRaisesRegex(RuntimeError, "task receipts"):
+            self.create(self.s, "a")
+        self.assertEqual((self.s.status()["spent"], len(self.s.status()["events"])), (1, 1))
+
+    def test_plans_require_explicit_steps_and_the_original_order(self):
+        first = dict(key="a", subject="Ticket", body="Check the schedule")
+        second = dict(key="b", subject="Confirmation", body="Schedule checked")
+        for bad in ([], [first, first], [first, dict(second, key="a")],
+                    [first, dict(second, approved=True)], [first, dict(second, body="")]):
+            with self.assertRaises(ValueError):
+                self.s.create_plan(bad)
+        with self.assertRaises(ValueError):
+            latch.Store(self.path).create_plan([first, second])
+        self.assertEqual(self.s.status()["spent"], 0)
+        ids = self.s.create_plan([first, second])
+        self.assertEqual(ids, ["d-001", "d-002"])
+        reopened = latch.Store(self.path, task_id="first")
+        self.assertEqual(reopened.create_plan([dict(first, key="x"),dict(second, key="y")]), ids)
+        for changed in ([second, first], [first, dict(second, body="Edited")], [first]):
+            with self.assertRaises(ValueError):
+                reopened.create_plan(changed)
+        self.assertEqual(reopened.status()["spent"], 2)
+
+    def test_plan_recovers_lost_first_reply_and_stops_at_deleted_step(self):
+        from unittest.mock import patch
+        steps = [dict(key=k, subject=k, body="Details") for k in ("one","two")]
+        apply = self.s._apply
+        seen = []
+        def lose_once(*args, **kwargs):
+            seen.append(args[2])
+            return apply(*args, **kwargs, lose_reply=len(seen) == 1)
+        with patch.object(self.s, "_apply", side_effect=lose_once):
+            self.assertEqual(self.s.create_plan(steps), ["d-001","d-002"])
+        self.assertEqual(seen, ["one","one","two"])
+        self.assertEqual(latch.replay(self.s.trace())["spent"], 2)
+        self.s.invoke("writer","draft.delete","delete","d-001")
+        self.s.approve("delete","d-001")
+        with self.assertRaisesRegex(RuntimeError, "missing or changed"):
+            self.s.create_plan(steps)
+        self.assertEqual(self.s.status()["spent"], 2)
+        self.assertEqual(len(self.s.status()["drafts"]), 1)
+
+    def test_plan_does_not_bypass_the_budget(self):
+        store = latch.Store(self.path.with_name("partial.db"), limit=1, task_id="case")
+        steps = [dict(key=k, subject=k, body="Details") for k in ("a","b","c")]
+        with self.assertRaisesRegex(RuntimeError, "step 2: budget_exceeded"):
+            store.create_plan(steps)
+        self.assertEqual(store.status()["spent"], 1)
+        self.assertEqual([e["outcome"] for e in store.status()["events"]], ["created","blocked"])
+
     def test_cli_and_mcp_share_host_scope_across_processes(self):
         args=[sys.executable,"-IB",str(ROOT/"latch.py"),"--db",str(self.path),
               "create","first-key","--task-id","first"]
