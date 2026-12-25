@@ -2,6 +2,8 @@
 
 **Give an agent permission to draft. Keep the decision to send.**
 
+[Retry and policy comparison](https://latchscribe.com/benchmark/retries/) · [Reproduce the draft results](bench/retries/README.md) · [Compare Blood, Casbin and Cedar](bench/authz/README.md) · [Challenge the results](https://github.com/lestercrafton/latchscribe/discussions/4)
+
 [Useful work per kWh](https://latchscribe.com/workrate/) · [Replay the scorecard](promises/workrate/README.md)
 
 [Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md) · [Compare the energy used](https://latchscribe.com/escrow/power/)
@@ -82,6 +84,8 @@ printf 'Visit\nMeet Tuesday?\n' | python3 latch.py --db "$db" create attempt-3 -
 The first two calls return `d-001`. The third creates `d-002`. The host binds each accepted attempt key to the receipt for the exact subject and body within that task, role and database. A bound key with changed content conflicts. A new key **and** different text create a distinct draft if authorized. Even changing whitespace counts. Use separate task IDs for two intentional copies of identical text. A deleted draft stays deleted on retry.
 
 Task IDs use the operation key format, up to 64 characters. Keep them opaque. The private database retains the task and attempt IDs. Exported replay traces show equality of canonical receipt IDs and omit the underlying IDs. Replay verifies the decisions after the host resolves keys. It cannot prove the host chose the right task. Keep retries in the same mode. Reusing a bound key across modes is rejected. A fresh key after losing the task ID has no link back to the old receipt.
+
+The Blood policy checks scoped receipt evidence before allowing a new write. For an ordered list of drafts authorized in advance, a trusted host can use [Store.create_plan](bench/retries/README.md#recover-only-steps-specified-in-advance) to retry a lost reply and check the saved draft before continuing. Each step commits separately.
 
 See [local MCP launch options](MCP.md#keep-a-task-id-across-retries), [retry measurements](bench/retries/README.md) and the [separate authorization comparison](bench/authz/README.md).
 

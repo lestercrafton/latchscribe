@@ -2,6 +2,11 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Challenge a result
+
+- [Explore changed retry keys and policy throughput](https://latchscribe.com/benchmark/retries/) or download the [retry outcomes](https://latchscribe.com/benchmark/retries/results.csv) and [adapter runs](https://latchscribe.com/benchmark/retries/runs.csv). From the repository root, run `node bench/authz/recount.mjs` offline to verify the arithmetic.
+- The local draft test and the 22-case authorization benchmark are separate. The first uses disposable SQLite stores. The second measures policy adapters only. [Share independent evidence](https://github.com/lestercrafton/latchscribe/discussions/4) with synthetic examples.
+
 ## Compare compute offers
 
 - Read latchscribe://evidence/compare-v1 for a fictional buyer and seven offers. [Try the comparison](https://latchscribe.com/compare/) or [replay the test](https://github.com/lestercrafton/latchscribe/blob/main/supply/BUYER.md). Compare terms first, then accepted outcomes per USD and per kWh. Simulated quotes have no booking authority.

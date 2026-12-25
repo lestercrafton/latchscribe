@@ -43,3 +43,21 @@ Every adapter matched eight permits, fourteen denials, their reason codes and ob
 | Cedar WASM 4.16.0 with preparsed policies | 20,120 | 51.417 | 58.959 |
 
 For this workload the typed adapter handled 8.9 times as many requests as the JSON adapter to the same Blood rule. Direct JavaScript was fastest. Both fixed-rule implementations give up features the general-purpose engines provide. The two Blood bindings live in the benchmark only. These ratios cannot be applied to the draft runtime, real deployments or other language bindings.
+
+## Challenge the measurements
+
+From the repository root, run `node bench/authz/recount.mjs` to recompute the published medians, ratios and retry totals from both CSVs without installing packages. The verifier also checks the trial schedule, case counts and expected controls. It checks recorded evidence. A fresh run tests performance.
+
+For a new measurement, build the module and set up the two adapters as described above. From this directory, start three fresh Node processes. Retain all ten rounds per process. Take the median of each adapter’s three reported trial medians for each metric separately. Divide the resulting throughput values to compare implementations.
+
+```sh
+run_dir=$(mktemp -d)
+for trial in 1 2 3; do
+  node compare.mjs --peers > "$run_dir/trial-$trial.json" || exit 1
+done
+printf 'Reports saved in %s\\n' "$run_dir"
+```
+
+These are end-to-end adapter requests. The host short-circuits cases that do not require the role engine. Of the 22 catalog cases, 15 reach Casbin and 21 reach Cedar. Both Blood bindings run on every case. A different binding, implementation or scenario mix can change the ranking.
+
+[Share an independent result or counterexample](https://github.com/lestercrafton/latchscribe/discussions/4). Include your revision, machine, runtime and package versions, binding changes, results of the parity checks and all rounds. Use synthetic examples only.

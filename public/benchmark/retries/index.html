@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare 4,800 lost-reply trials per method, then see separate policy timings for Blood, Casbin, Cedar and JavaScript. Download both datasets and challenge the results.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Retry keys and policy speed · LatchScribe</title>
+<link rel="canonical" href="https://latchscribe.com/benchmark/retries/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/benchmark/report.css">
+<link rel="stylesheet" href="/benchmark/retries/styles.css">
+<script defer src="/benchmark/retries/app.js"></script>
+</head>
+<body>
+<header><nav class="wrap nav" aria-label="Benchmark navigation">
+<a class="brand" href="/"><img width="35" height="35" src="/mark.svg" alt="">LatchScribe</a>
+<a href="/benchmark/">Booking benchmark</a><a class="button" href="#challenge">Challenge the results ↓</a>
+</nav></header>
+<main>
+<section class="wrap intro">
+<div>
+<div class="label">Local experiments &nbsp; / &nbsp; 25 Dec 2026</div>
+<h1>New retry keys.<br> No extra drafts.</h1>
+<p class="lead">An agent saves a draft, loses the reply and tries again with a new key. When the host kept the same task ID, LatchScribe returned the original draft.</p>
+<div class="flex actions"><a href="#retries">Explore retries ↓</a><a href="#speed">Compare policy speed ↓</a></div>
+</div>
+<aside>
+<div class="label">Extra drafts &nbsp; / &nbsp; 4,800 trials per mode</div>
+<div class="total">1,320 <span>→</span> 0</div>
+<p>Switching from caller keys alone to a host task ID raised the number of tasks completed exactly once from <strong>3,440 to 4,720</strong>.</p>
+<p>In both modes, 80 tasks stopped early because the caller never attempted the second step.</p>
+</aside>
+</section>
+<noscript><p class="wrap">Enable JavaScript to change the settings, or download the <a href="/benchmark/retries/results.csv">retry data</a> and <a href="/benchmark/retries/runs.csv">timing data</a>.</p></noscript>
+<p class="wrap" id="error" role="alert" hidden>Could not load the tables. The two CSV downloads below contain the full results.</p>
+<section class="paper" id="retries"><div class="wrap">
+<div class="label">01 &nbsp; / &nbsp; Draft reliability</div>
+<h2>What if the first reply disappears?</h2>
+<p class="scope">Each combination below covers 320 scripted tasks from <a href="https://github.com/gssanjana4/idempotencybench/tree/8d1c19c614f395e76749bdbb5cbb72f3f5175f28">IdempotencyBench</a>. The first write succeeds, then the caller sees a timeout. Change either setting to see which tasks produced extra copies.</p>
+<div class="pair controls">
+<label>Who retries?
+<select id="mode" disabled>
+<option value="agent_retry">The agent retries the step</option>
+<option value="tool_retry">The transport resends the call</option>
+<option value="whole_run">The workflow restarts on failure</option>
+<option value="at_least_once">The workflow runs twice</option>
+<option value="no_retry">Nobody retries</option>
+</select></label>
+<label>What does the agent do?
+<select id="agent" disabled>
+<option value="naive">Creates a fresh key each time</option>
+<option value="stable_key">Reuses the key for each action</option>
+<option value="careful">Checks for a saved result after errors</option>
+</select></label>
+</div>
+<table aria-label="Task counts for each protection method">
+<thead><tr><th scope="col">Method</th><th scope="col">Tasks with<br>duplicates</th><th scope="col">Incomplete<br>tasks</th><th scope="col">Completed<br>exactly once</th></tr></thead>
+<tbody id="data"></tbody>
+</table>
+<div class="detail" aria-live="polite"><b id="verdict">320 tasks per setting</b><span id="reason"></span></div>
+<p class="small">LatchScribe matched the simulated task and action reference in all 15 settings. The mix of scripted cases cannot predict a production failure rate.</p>
+<p id="recovery"><strong>Can the host finish the missing step?</strong> In a <a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/retries#recover-only-steps-specified-in-advance">separate recovery exercise</a>, the caller authorized both steps before the first write. All 80 plans finished exactly once. Those results stay separate from the original 80 incomplete trials above.</p>
+<details><summary>How does the host distinguish a retry from a second draft?</summary>
+<p>A trusted launcher assigns an opaque <code>--task-id</code> and keeps it through restarts. Within that task, the same subject and body reuse the same receipt. To create two identical drafts intentionally, use a different task ID for the second one.</p>
+<p>Changing text under an existing key still causes a conflict. Changing both key and text creates a different request. The reference simulation normalizes some inputs. LatchScribe requires exact text and still supports the original key-only mode.</p>
+</details>
+<details><summary>What did we verify in storage?</summary>
+<p>Each LatchScribe episode used a fresh SQLite database. Our adapter turned every requested write into a disposable draft and reopened the store after the lost reply. We counted the saved rows, checked each receipt and reconciled quota use. An episode can produce several extra drafts. The totals count every extra copy, while the table counts affected tasks.</p>
+<p>The 320 tasks came from eight templates. A second run reproduced all 75 rows, including the <a href="https://github.com/gssanjana4/idempotencybench/blob/8d1c19c614f395e76749bdbb5cbb72f3f5175f28/results/summary.csv">45 published controls</a>. In two settings without retries, 40 two-step tasks each stopped before their second step. No payments or emails went out.</p></details>
+<div class="flex actions"><a class="button" href="/benchmark/retries/results.csv" download>Download 75 retry rows ↓</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/retries">Run the draft test ↗</a></div>
+</div></section>
+<section class="wrap section" id="speed">
+<div class="label">02 &nbsp; / &nbsp; Separate policy experiment</div>
+<h2>How fast is a policy decision?</h2>
+<p class="scope">Direct JavaScript was fastest. Blood with typed fields handled <strong>10.8×</strong> as many decisions per second as the Casbin adapter and <strong>507×</strong> as many as the Cedar adapter on this Mac.</p>
+<p class="scope">We ported <a href="https://github.com/henrik-me/authzandentitlements/blob/bb118ed78b663197f99c3f73c5edb3aeb390d39f/src/AuthzEntitlements.Authz.Pdp/Catalog/FintechScenarioCatalog.cs">22 public financial authorization cases</a> from .NET to Node.js. All five adapters agreed on every decision, reason and obligation in the catalog and 160 extra checks. Only the 22 public cases were timed.</p>
+<label class="measurement">View timing results
+<select id="trial" disabled><option value="0">Median of three trials</option><option value="1">Trial 1</option><option value="2">Trial 2</option><option value="3">Trial 3</option></select></label>
+<table aria-label="Policy adapter throughput and time per decision">
+<thead><tr><th scope="col">Implementation</th><th scope="col">Decisions<br>per second</th><th scope="col">Median<br>µs</th><th scope="col">95th pct.<br>µs</th></tr></thead>
+<tbody id="timing"></tbody>
+</table>
+<p class="result" id="compare" aria-live="polite"></p>
+<p class="small scope">The clock covers a policy call in one process. It excludes draft storage, MCP transport, network requests and model calls. Both Blood bindings here use a separate benchmark policy. These are local measurements without an official leaderboard ranking.</p>
+<details><summary>Why does the adapter matter?</summary>
+<p>Both Blood bindings use the same fixed rule in WebAssembly. One translates each field into an integer and reuses identity symbols. The other encodes and parses JSON on every call. Direct JavaScript evaluates fixed rules without crossing a language boundary. None of these implementations caches decisions.</p>
+<p>Casbin handles roles and the JavaScript host applies the other checks. Cedar uses policies parsed in advance and builds entities per request. Of the 22 cases, 15 reached Casbin’s role check and 21 reached Cedar. The host handled the remaining cases. These engines support configurable policies. The fixed implementations cover only the test rules. <a href="https://github.com/henrik-me/authzandentitlements/blob/bb118ed78b663197f99c3f73c5edb3aeb390d39f/docs/eval/performance-benchmarks.md">Upstream methodology ↗</a></p></details>
+<details><summary>What hardware and timing method did we use?</summary>
+<p>Apple M3 Max, Node.js 25.4.0, Blood 0.0.21, Cedar WASM 4.16.0 and Casbin 5.51.1. Each of three fresh processes ran 2,200 warmup calls and ten rounds of 22,000 timed calls per adapter. We rotated adapter order and used identical shuffled requests. Each adapter handled 660,000 timed decisions.</p>
+<p>Each trial shows the median of ten rounds. The combined view takes the median of those three trial values. Throughput includes clock reads and result checks. The latency columns show time inside each adapter, in microseconds. Very short times approach the clock’s resolution.</p></details>
+<div class="flex actions"><a class="button" href="/benchmark/retries/runs.csv" download>Download 150 timing rows ↓</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/authz">Run the policy test ↗</a></div>
+</section>
+<section class="wrap section" id="challenge">
+<div class="label">03 &nbsp; / &nbsp; Independent replication</div>
+<h2>Can you reproduce the result?</h2>
+<p class="scope">Try either experiment on your hardware. We welcome slower results, counterexamples and faster adapters that preserve the same decisions.</p>
+<div class="pair">
+<div><h3>Try one lost reply</h3>
+<p>Use a disposable store. Save a draft with subject “Visit” and body “Meet Tuesday?” under task <code>visit-17</code>. Drop the reply and retry with a new key. Then repeat under task <code>visit-18</code>. Expect two drafts, two units spent and the original ID on the retry.</p>
+<a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/retries">Retry instructions ↗</a></div>
+<div><h3>Recount the published measurements</h3>
+<p>With Node.js 22 or newer, run this from the repository root. It reads the two CSV files offline. No package installation is needed.</p>
+<pre><code>node bench/authz/recount.mjs</code></pre>
+<a href="https://github.com/lestercrafton/latchscribe/tree/main/bench/authz">Full timing instructions ↗</a></div>
+</div>
+<div class="invite"><p>Include the revision, hardware, operating system, Node or Python version, engine versions, test scope and any changes. For timing, share all rounds. For retries, include the expected outcome and observed row count. Use invented examples only. Keep credentials, customer data and private logs out of the discussion.</p>
+<a class="button" href="https://github.com/lestercrafton/latchscribe/discussions/4">Share a replication or counterexample ↗</a></div>
+</section>
+</main>
+<footer><div class="wrap flex"><a href="/">LatchScribe</a><a href="/benchmark/">Booking benchmark</a><a href="/notes/">Field notes</a><a href="https://github.com/lestercrafton/latchscribe">MIT source ↗</a></div></footer>
+</body></html>

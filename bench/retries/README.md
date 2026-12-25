@@ -41,3 +41,32 @@ The [75 measured rows](results.csv) cover 4,800 episodes per implementation. All
 | Host task ID and exact content | 0 | 0 | 4,720 | 80 |
 
 The task mode tied the simulated runtime receipt control on all 15 combinations. In two no-retry settings, 40 two-step tasks each stopped after the first reply disappeared. The host can recognize a repeated operation but cannot complete an unrequested second step. A control outside the grid confirmed that a separate task can intentionally create a second identical draft. The number of duplicates in this artificial mix does not estimate a real production rate.
+
+## Recover only steps specified in advance
+
+In the published grid, the no-retry caller never submitted the second step. We kept those 80 incomplete episodes in the reported results. A different experiment supplies **both authorized draft steps before the first write**. It is a local extension with a different input contract.
+
+```sh
+make build
+python3 -IB bench/retries/recover.py /path/to/idempotencybench
+```
+
+We reproduced the original stop in 40 two-step tasks under each of two caller strategies. When the host had both steps, all 80 plans completed with 160 saved drafts, no extra effects and no changes on a fresh-key replay after reopening the database. The script observes the single committed draft at the first timeout, then checks both rows, goals, IDs and quota independently. This is not a new score for the original callers.
+
+A trusted Python host can use the same helper. Assign a fresh task ID for each distinct plan. Keep the ordered steps and ID across restarts.
+
+```python
+from latch import Store
+
+store = Store("scratch.db", task_id="visit-plan-17")
+ids = store.create_plan([
+    {"key": "brief", "subject": "Visit", "body": "Meet Tuesday?"},
+    {"key": "note", "subject": "Checklist", "body": "Bring the drawing."},
+])
+```
+
+The local writer can supply 1 to 32 distinct subject/body pairs. The store binds the plan to their exact order and content. It retries a timed-out write once, checks that the saved text still exists, then advances. A changed plan, missing draft, exhausted quota or second timeout stops the run. Each step commits separately. A failure may leave a saved prefix. Reopen the original task and resubmit its unchanged plan to resume. A later external deletion can still change the saved state. The host never synthesizes an unrequested next step or sends a message.
+
+## Which check runs in Blood?
+
+The [Blood policy](../../policy/main.blood) cross-checks the host’s task index with the receipt read in the same SQLite write transaction. A bound attempt cannot receive a fresh permit just because its receipt is missing. Ambiguous receipt matches also stop the write. The host owns task identity, exact-text matching, transactions and the plan. A compromised host or total loss of the index remains outside this test. Rebuild the policy before using the new mode. The original nine-field policy contract remains available for unscoped clients and replay.
