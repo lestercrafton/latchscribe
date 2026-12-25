@@ -1,0 +1,68 @@
+namespace review
+
+priv fn example() -> Evidence {
+    Evidence {
+        site: 1, input: 1, episode: 7, finding_s: 1000, baseline_v: 400,
+        seen_site: 1, seen_input: 1, seen_episode: 7,
+        observed_s: 1100, now_s: 1200, good_light: true, measured_v: 400,
+    }
+}
+
+test "a sibling cannot clear the other string" {
+    let e = example()
+    e.seen_input = 2
+    e.measured_v = 390
+    assert review(e).reason == "other_input"
+    e.seen_input = 1
+    e.seen_site = 2
+    assert !review(e).eligible
+    e.seen_site = 1
+    e.seen_episode = 6
+    assert review(e).reason == "other_episode"
+}
+
+test "failed or missing readings and darkness provide no recovery evidence" {
+    let e = example()
+    e.measured_v = 320
+    assert review(e).reason == "outside_band"
+    e.measured_v = 0
+    assert review(e).reason == "invalid_voltage"
+    e.measured_v = std.u64.MAX
+    assert !review(e).eligible
+    e.measured_v = 400
+    e.good_light = false
+    assert review(e).reason == "poor_light"
+}
+
+test "strict ordering and inclusive age limit" {
+    let e = example()
+    e.observed_s = e.finding_s
+    assert !review(e).eligible
+    e.observed_s = 1201
+    assert !review(e).eligible
+    e.now_s = 2101
+    assert review(e).eligible
+    e.now_s = 2102
+    assert review(e).reason == "stale"
+}
+
+test "both edges of the illustrative five percent band" {
+    let e = example()
+    e.measured_v = 379
+    assert !review(e).eligible
+    e.measured_v = 380
+    assert review(e).eligible
+    e.measured_v = 420
+    assert review(e).eligible
+    e.measured_v = 421
+    assert !review(e).eligible
+}
+
+test "property: another episode never qualifies" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let e = example()
+    e.episode = 1 + t.pick(10000)
+    e.seen_episode = e.episode + 1
+    e.measured_v = 380 + t.pick(41)
+    assert !review(e).eligible
+}

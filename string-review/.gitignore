@@ -1,0 +1,9 @@
+.blood/
+/review
+/review.exe
+__pycache__/
+
+!sibling.json
+!power/results.json
+/comparison/review
+/comparison/review.exe

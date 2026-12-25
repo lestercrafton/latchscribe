@@ -1,0 +1,5 @@
+{
+  "site": 1, "input": 1, "episode": 7, "finding_s": 1000, "baseline_v": 400,
+  "seen_site": 1, "seen_input": 2, "seen_episode": 7,
+  "observed_s": 1100, "now_s": 1200, "good_light": true, "measured_v": 390
+}

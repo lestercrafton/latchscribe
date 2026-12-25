@@ -1,0 +1,7 @@
+Package {
+    name: "review"
+    version: "0.1.0"
+    entry: "review.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}

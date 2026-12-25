@@ -1,0 +1,41 @@
+namespace review
+priv fn normal() -> Row {
+    Row { same_input: true, good_light: true, operating: true, fits: true, check: "voltage",
+        decivolts: 4000, reference: 4000, modules: 0, learned: 0 }
+}
+
+test "both band edges are inclusive" {
+    let r = normal()
+    r.decivolts = 3520
+    assert assess(r).eligible
+    r.decivolts = 3519
+    assert !assess(r).eligible
+    r.decivolts = 4800
+    assert assess(r).eligible
+    r.decivolts = 4801
+    assert !assess(r).eligible
+    r.reference = std.u64.MAX
+    assert !assess(r).eligible
+}
+
+test "a matching count requires operating evidence from the affected input" {
+    let r = normal()
+    r.check = "modules"
+    assert !assess(r).eligible
+    r.modules = 10
+    r.learned = 10
+    assert assess(r).eligible
+    r.same_input = false
+    assert !assess(r).eligible
+    r.same_input = true
+    r.good_light = false
+    assert !assess(r).eligible
+    r.good_light = true
+    r.operating = false
+    assert !assess(r).eligible
+    r.operating = true
+    r.learned = 11
+    assert !assess(r).eligible
+    r.check = "unknown"
+    assert !assess(r).eligible
+}
