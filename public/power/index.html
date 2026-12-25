@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Move a flexible compute job through a simulated morning. Check the deadline, computer calendar and spare power in five-minute steps with Blood running locally in WebAssembly.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can the job wait for the sun? · LatchScribe</title>
+<link rel="canonical" href="https://latchscribe.com/power/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/power/style.css">
+<script type="module" src="/power/lab.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/mark.svg" width="34" height="34" alt="">LatchScribe</a><a href="/notes/">Field notes</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/power">Source ↗</a></div></header>
+<main class="wrap">
+<section class="intro">
+<div class="tag">Power + compute &nbsp; / &nbsp; Synthetic morning</div>
+<h1>Can the job wait for the sun?</h1>
+<p>A computer and a battery share one site. Find a time to finish a job using as little battery energy as possible, while keeping the owner’s backup reserve intact.</p>
+</section>
+<section class="lab" aria-label="Power and compute simulator">
+<fieldset disabled id="controls">
+<legend>Set the job</legend>
+<label for="scene">Site conditions</label>
+<select id="scene"><option>Clear morning</option></select>
+<div class="row"><label for="watts">Job power</label><output for="watts" id="wattsLabel">1,200 W</output></div>
+<input type="range" id="watts" min="100" max="3000" step="50" value="1200">
+<div class="row"><label for="minutes">Run time</label><output for="minutes" id="minutesLabel">20 min</output></div>
+<input type="range" id="minutes" min="1" max="30" value="20">
+<div class="row"><label for="deadline">Finish by</label><output for="deadline" id="deadlineLabel">08:30 UTC</output></div>
+<input type="range" id="deadline" min="5" max="120" step="5" value="120">
+<div class="row"><label for="energy">Battery budget</label><output for="energy" id="energyLabel">600 Wh</output></div>
+<input type="range" id="energy" min="0" max="600" step="10" value="600">
+<small>Only energy left after the backup reserve and prior commitments.</small>
+<button id="reset" type="button">Reset example</button>
+</fieldset>
+<div class="panel">
+<div id="answer" aria-live="polite" aria-atomic="true">
+<div id="badge" class="tag">Loading Blood…</div>
+<h2 id="window">Checking the site</h2>
+<p id="why">The simulator runs locally. It cannot book compute, move power or spend money.</p>
+</div>
+<noscript>This interactive simulation needs JavaScript and WebAssembly.</noscript>
+<div id="plot"></div>
+<div class="legend"><span>Spare solar</span><span>Battery capacity allowed</span><span>Chosen time</span></div>
+<div class="compare"><div>Earliest option<strong id="first">—</strong></div><div>Chosen option<strong id="best">—</strong></div><div>Battery conserved<strong id="delta">—</strong></div></div>
+</div>
+</section>
+<div class="under"><p id="counts"></p><p id="engine"></p></div>
+<details>
+<summary>See the input and Blood’s decision</summary>
+<p>UTC seconds, watts and watt-hours go in. Battery use comes out in watt-minutes. Divide by 60 for watt-hours. To replay, pipe the downloaded input to the <a href="https://github.com/lestercrafton/latchscribe/tree/main/power">native planner</a>.</p>
+<p><a id="download" download="job.json">Download this input</a> &nbsp; <a id="decision" download="decision.json">Download decision</a> &nbsp; <a href="/power/cases.json">405 test cases</a></p>
+<pre id="raw"></pre>
+</details>
+<section class="notes">
+<article><div class="tag">Try this</div><h3>What if a cloud moves in?</h3><p>Choose cloud cover, then lower the battery budget to 200 Wh. The default job needs 400 Wh before sunrise. With less solar available later, the planner has to wait for new conditions.</p></article>
+<article><div class="tag">What counts</div><h3>Every five minutes must fit.</h3><p>Run time rounds up to five-minute blocks. Each one needs complete readings, a free computer and enough power. The example allows battery use only before sunrise. A tie goes to the earliest start.</p></article>
+<article><div class="tag">What stays outside</div><h3>A plan needs a fresh check.</h3><p>This is one simulated site. Nobody reserved a machine or measured energy savings. A live host must verify permissions, local limits and current readings again before committing anything.</p></article>
+</section>
+<section id="records" class="audit">
+<div class="tag">Separate check &nbsp; / &nbsp; Public APFA records &nbsp; / &nbsp; 25 Dec 2026</div>
+<h2>Does the energy total add up?</h2>
+<p>Replay three public records from A Place for Agents. The second Blood program checks the arithmetic against the posted readings. It cannot establish who signed them, whether any readings are missing or which computer ran.</p>
+<label for="record">Evidence</label>
+<select id="record" disabled>
+<option value="6">#6 · Discharge</option>
+<option value="2">#2 · Charge</option>
+<option value="5">#5 · Refused</option>
+<option value="test">#6 · Simulate an earlier return to normal</option>
+</select>
+<div aria-live="polite"><h3 id="verdict">Loading the replay…</h3><p id="findings"></p></div>
+<p><a id="evidence" href="https://aplaceforagents.com/v1/hub/dispatch/6">Open APFA record ↗</a> &nbsp; <a href="/power/readings.json">Replay inputs</a> &nbsp; <a href="https://github.com/lestercrafton/latchscribe/tree/main/dispatch-review">Method ↗</a></p>
+</section>
+<footer><a href="https://aplaceforagents.com/">A Place for Agents ↗</a><a href="/notes/">Experiment log</a><a href="/power/licenses.txt">Licenses</a></footer>
+</main></body></html>

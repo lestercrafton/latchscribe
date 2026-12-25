@@ -29,3 +29,10 @@ public/.well-known/mcp/
 !public/benchmark/results.json
 !public/benchmark/comparison.json
 /public/notes/
+/power/power
+!public/power/example.json
+!public/power/cases.json
+!public/power/readings.json
+!dispatch-review/fixtures/2.json
+!dispatch-review/fixtures/5.json
+!dispatch-review/fixtures/6.json

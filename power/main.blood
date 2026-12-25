@@ -1,0 +1,67 @@
+namespace power
+
+priv const MAX_LINE: u64 = 65536
+
+priv fn fields(mut c: std.json.Cursor) -> u64 fails { std.json.Bad } {
+    let n: u64 = 0
+    while c.next_field()?.is_some() { n += 1 }
+    n
+}
+
+// Count members at both levels because derived decoding alone permits extras.
+// Bound the array before allocating the typed forecast.
+priv fn evaluate(line: [u8]) -> Decision fails { std.json.Bad } {
+    let root = std.json.Cursor.new(line)
+    if fields(mut root)? != 8 { return Decision { status: "invalid" } }
+    let slots = std.json.Cursor.new(line).field("slots")?
+    let n: u64 = 0
+    while slots.next_elem()? is .Some(slot) {
+        n += 1
+        let item = slot
+        if n > MAX_SLOTS || fields(mut item)? != 5 { return Decision { status: "invalid" } }
+    }
+    plan(std.json.decode_bytes<Job>(line)?)
+}
+
+priv fn emit(line: [u8], oversized: bool, mut output: std.bytes.Bytes) {
+    let d = if oversized { Decision { status: "invalid" } }
+            else { evaluate(line) ?? Decision { status: "invalid" } }
+    output.push_str(std.json.encode(d))
+    output.push_byte('\n')
+}
+
+// Keep at most MAX_LINE unfinished bytes. Drain a longer row through LF,
+// emit one invalid decision and resume with the very next row.
+priv fn scan(input: [u8], mut dropping: bool, mut output: std.bytes.Bytes) -> u64 {
+    let start: u64 = 0
+    while start < input.len() {
+        let end = input.find_byte(start, input.len(), '\n')
+        let long = dropping || end - start > MAX_LINE
+        if end == input.len() {
+            dropping = long
+            return if long { end } else { start }
+        }
+        emit(input[start..end], long, mut output)
+        dropping = false
+        start = end + 1
+    }
+    start
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.with_capacity(MAX_LINE + 1)
+    let output = std.bytes.Bytes.new()
+    let dropping = false
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        let consumed = scan(input, mut dropping, mut output)
+        input.consume(consumed)
+        if !output.is_empty() {
+            std.sys.Stdio.write_out(output)?
+            output.clear()
+        }
+    }
+    if dropping || !input.is_empty() {
+        emit(input, dropping, mut output)
+        std.sys.Stdio.write_out(output)?
+    }
+}

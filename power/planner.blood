@@ -1,0 +1,111 @@
+namespace power
+
+// Fixed site, one flexible job. Slot i covers [start_s + 300*i, start_s + 300*(i+1)).
+@derive(Copy, std.Json)
+priv struct Slot {
+    known: bool
+    free: bool
+    headroom_w: u64
+    solar_w: u64
+    battery_w: u64
+}
+
+@derive(std.Json)
+priv struct Job {
+    start_s: u64
+    as_of_s: u64
+    now_s: u64
+    deadline_s: u64
+    watts: u64
+    minutes: u64
+    battery_wh: u64
+    slots: Vec<Slot>
+}
+
+@derive(std.Json)
+priv struct Decision {
+    status: str
+    best_s: u64 = 0
+    first_s: u64 = 0
+    best_wmin: u64 = 0
+    first_wmin: u64 = 0
+    feasible: u64 = 0
+    unknown: u64 = 0
+    busy: u64 = 0
+    power: u64 = 0
+    reserve: u64 = 0
+}
+
+priv const MAX_SLOTS: u64 = 288
+priv const MAX_READING: u64 = 1000000
+priv const STEP_S: u64 = 300
+
+// All subsequent arithmetic stays bounded, even for untrusted u64 inputs.
+priv fn valid(j: Job) -> bool {
+    for time in [j.now_s, j.as_of_s, j.start_s, j.deadline_s] {
+        if time == 0 || time > 4102444800 { return false }
+    }
+    if j.as_of_s > j.now_s || j.start_s % STEP_S != 0 || j.start_s < j.now_s + 90 {
+        return false
+    }
+    if j.slots.is_empty() || j.slots.len() > MAX_SLOTS { return false }
+    if j.start_s + j.slots.len() * STEP_S > j.now_s + 604800 { return false }
+    if j.minutes == 0 || j.minutes > 30 || j.watts == 0 || j.watts > MAX_READING || j.battery_wh > MAX_READING {
+        return false
+    }
+    for s in j.slots {
+        if s.headroom_w > MAX_READING || s.solar_w > MAX_READING || s.battery_w > MAX_READING {
+            return false
+        }
+    }
+    true
+}
+
+// Each candidate contributes to just one count. An unknown later slot takes
+// precedence even if the first slot is busy or has inadequate power.
+priv fn consider(mut d: Decision, j: Job, offset: u64, blocks: u64) {
+    let busy = false
+    let shortfall = false
+    let wmin: u64 = 0
+    for i in offset..offset + blocks {
+        let s = j.slots[i]
+        if !s.known {
+            d.unknown += 1
+            return
+        }
+        if !s.free { busy = true }
+        if s.headroom_w < j.watts || s.solar_w + s.battery_w < j.watts { shortfall = true }
+        if s.solar_w < j.watts { wmin += (j.watts - s.solar_w) * 5 }
+    }
+    if busy { d.busy += 1 }
+    else if shortfall { d.power += 1 }
+    else if wmin > j.battery_wh * 60 { d.reserve += 1 }
+    else {
+        let start = j.start_s + offset * STEP_S
+        if d.feasible == 0 {
+            d.status = "plan"
+            d.first_s = start
+            d.first_wmin = wmin
+        }
+        // Candidates arrive in time order. Keep the earlier one on a tie.
+        if d.feasible == 0 || wmin < d.best_wmin {
+            d.best_s = start
+            d.best_wmin = wmin
+        }
+        d.feasible += 1
+    }
+}
+
+// Pure planning. Clock readings come from the same input as the forecast.
+priv fn plan(j: Job) -> Decision {
+    if !valid(j) { return Decision { status: "invalid" } }
+    if j.now_s - j.as_of_s > 300 { return Decision { status: "stale" } }
+    let d = Decision { status: "hold" }
+    let blocks = (j.minutes + 4) / 5
+    for offset in 0..j.slots.len() {
+        let end = offset + blocks
+        if end > j.slots.len() || j.start_s + end * STEP_S > j.deadline_s { break }
+        consider(mut d, j, offset, blocks)
+    }
+    d
+}

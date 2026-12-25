@@ -1,0 +1,46 @@
+{
+  "kind": "settlement",
+  "version": 1,
+  "mode": "ac_charge",
+  "duration_ms": 840000,
+  "reserved_w": 3000,
+  "restore_ms": null,
+  "candidate_count": 6,
+  "samples": [
+    {
+      "from_ms": -608672,
+      "to_ms": -308672,
+      "battery_w": -1897
+    },
+    {
+      "from_ms": -308479,
+      "to_ms": -8479,
+      "battery_w": -6085
+    },
+    {
+      "from_ms": -9859,
+      "to_ms": 290141,
+      "battery_w": 2931
+    },
+    {
+      "from_ms": 291017,
+      "to_ms": 591017,
+      "battery_w": 2928
+    },
+    {
+      "from_ms": 590652,
+      "to_ms": 890652,
+      "battery_w": -401
+    },
+    {
+      "from_ms": 890059,
+      "to_ms": 1190059,
+      "battery_w": -1913
+    }
+  ],
+  "reserved_ukwh": 700000,
+  "delivered_ukwh": 480223,
+  "ratio_ppm": 686033,
+  "used": 3,
+  "status": "partial"
+}

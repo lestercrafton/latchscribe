@@ -1,0 +1,172 @@
+namespace review
+
+// Relative offsets only. v1 uses the sensor's interval end; v3 uses retrieval time.
+@derive(Copy, std.Json)
+priv struct Sample { from_ms: i64, to_ms: i64, battery_w: i64 }
+
+@derive(std.Json)
+priv struct Settlement {
+    kind: str
+    version: u64
+    mode: str
+    duration_ms: i64
+    reserved_w: i64
+    restore_ms: Option<i64>
+    candidate_count: u64
+    samples: Vec<Sample>
+    reserved_ukwh: i64
+    delivered_ukwh: i64
+    ratio_ppm: i64
+    used: u64
+    status: str
+}
+
+@derive(std.Json)
+priv struct Refusal {
+    kind: str
+    mode: str
+    status: str
+    soc_pct: u64
+    min_soc_pct: u64
+}
+
+@derive(std.Json)
+priv struct Totals {
+    reserved_ukwh: i64
+    delivered_ukwh: i64
+    ratio_ppm: i64
+    used: u64
+    status: str
+}
+
+@derive(std.Json)
+priv struct Report {
+    verdict: str
+    reason: str
+    signatures: str
+    replay: Option<Totals>
+}
+
+priv fn unknown(reason: str) -> Report {
+    Report { verdict: "indeterminate", reason: reason.clone(), signatures: "unverified", replay: .None }
+}
+
+priv fn gate(r: Refusal) -> Report {
+    if r.kind != "refusal" || r.mode != "discharge" || r.status != "refused"
+        || r.soc_pct > 100 || r.min_soc_pct != 30 {
+        return unknown("unsupported_gate")
+    }
+    // A different gate may still prevent startup even at or above 30%.
+    if r.soc_pct >= r.min_soc_pct { return unknown("other_gates_not_checked") }
+    Report { verdict: "consistent", reason: "below_start_soc", signatures: "unverified", replay: .None }
+}
+
+// Positive energy only. 3,600 W·ms = 1 micro-kWh. Round each interval
+// independently, then sum the integers as in recipe v1's running r6.
+priv fn energy(watts: i64, ms: i64) -> i64 {
+    (watts * ms + 1800) / 3600
+}
+
+priv fn classify(ppm: i64) -> str {
+    if ppm >= 700000 { "met" } else if ppm >= 200000 { "partial" } else { "not_delivered" }
+}
+
+priv fn verify(s: Settlement) -> Report {
+    let discharge = s.version == 3 && s.mode == "discharge"
+    let charge = s.version == 1 && s.mode == "ac_charge"
+    if s.kind != "settlement" || !(discharge || charge) { return unknown("unsupported_rule") }
+
+    // Bounds are implementation limits for this focused replay. They also
+    // keep every intermediate in i64 even for 128 overlapping v1 intervals.
+    let end = s.duration_ms
+    if end < 600000 || end > 1800000 || s.reserved_w < 500 || s.reserved_w > 12000 {
+        return unknown("unsupported_window")
+    }
+    if s.samples.is_empty() || s.samples.len() > 128 || s.candidate_count != s.samples.len() {
+        return unknown("missing_or_unsupported_candidates")
+    }
+    let restore = match s.restore_ms {
+        .Some(ms) => ms,
+        .None => 0,
+    }
+    if discharge && restore < end { return unknown("restore_time_required") }
+
+    let seen = Vec.new<i64>()
+    let ptr: i64 = 0
+    let previous: i64 = -600000
+    let delivered: i64 = 0
+    let used: u64 = 0
+    for row in s.samples {
+        if row.from_ms < -1800000 || row.to_ms > end + 600000 || row.from_ms >= row.to_ms
+           || row.battery_w < -100000 || row.battery_w > 100000 {
+            return unknown("unsupported_sample")
+        }
+        if discharge && row.to_ms < previous { return unknown("out_of_order") }
+        previous = row.to_ms
+        let key = if charge { row.from_ms } else { row.to_ms }
+        if seen.contains(key) { continue }
+        seen.push(key)
+
+        if discharge && row.to_ms > end + 15000
+            && (row.to_ms > end + 70000 || row.to_ms >= restore) { continue }
+        let start = if row.from_ms > ptr { row.from_ms } else { ptr }
+        let stop = if row.to_ms < end { row.to_ms } else { end }
+        if stop <= start { continue }
+        // v1 allows overlapping intervals. Only v3 moves the coverage cursor.
+        if discharge { ptr = stop }
+        let watts = if discharge { -row.battery_w } else { row.battery_w }
+        if watts > 0 { delivered += energy(watts, stop - start) }
+        used += 1
+    }
+    if used == 0 { return unknown("no_usable_samples") }
+    let reserved = energy(s.reserved_w, end)
+    let ppm = (delivered * 1000000 + reserved / 2) / reserved
+    let status = classify(ppm)
+    let same = delivered == s.delivered_ukwh && reserved == s.reserved_ukwh
+        && ppm == s.ratio_ppm && used == s.used && status == s.status
+    let totals = Totals { reserved_ukwh: reserved, delivered_ukwh: delivered, ratio_ppm: ppm, used, status }
+    Report {
+        verdict: if same { "consistent" } else { "inconsistent" },
+        reason: "settlement_arithmetic", signatures: "unverified", replay: .Some(move totals),
+    }
+}
+
+priv fn review_input(bytes: [u8]) -> Report fails { std.json.Bad } {
+    let root = std.json.Cursor.new(bytes)
+    let kind = root.field("kind")?.as_str()?
+    let count: u64 = 0
+    while root.next_field()?.is_some() { count += 1 }
+    if kind == "refusal" && count == 5 {
+        return gate(std.json.decode_bytes<Refusal>(bytes)?)
+    }
+    if kind == "settlement" && count == 13 {
+        let cursor = std.json.Cursor.new(bytes)
+        let rows = cursor.field("samples")?
+        loop {
+            let .Some(row) = rows.next_elem()? else { break }
+            let n: u64 = 0
+            while row.next_field()?.is_some() { n += 1 }
+            if n != 3 { return unknown("unsupported_sample_shape") }
+        }
+        return verify(std.json.decode_bytes<Settlement>(bytes)?)
+    }
+    unknown("unsupported_shape")
+}
+
+priv const MAX_INPUT: u64 = 32768
+
+priv fn respond(bytes: [u8]) -> str {
+    let result = if bytes.len() > MAX_INPUT { unknown("oversize") }
+        else { review_input(bytes) ?? unknown("invalid_input") }
+    let out = std.json.encode(result)
+    out.push("\n")
+    out
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

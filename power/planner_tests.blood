@@ -1,0 +1,144 @@
+namespace power
+
+priv fn slice(solar: u64) -> Slot {
+    Slot { known: true, free: true, headroom_w: 120, solar_w: solar, battery_w: 120 }
+}
+
+priv fn job() -> Job {
+    Job {
+        start_s: 3000, as_of_s: 2610, now_s: 2910, deadline_s: 5400,
+        watts: 120, minutes: 6, battery_wh: 20,
+        slots: [slice(0), slice(0), slice(120), slice(120), slice(120)]
+    }
+}
+
+test "earliest baseline, minimum battery use and earliest tie" {
+    let d = plan(job())
+    assert d.status == "plan"
+    assert d.feasible == 4
+    assert d.first_s == 3000 && d.first_wmin == 1200
+    assert d.best_s == 3600 && d.best_wmin == 0
+}
+
+test "six minutes reserves two whole blocks even at the deadline" {
+    let j = job()
+    j.deadline_s = 3599
+    assert std.json.encode(plan(j)) == std.json.encode(Decision { status: "hold" })
+    j.deadline_s = 3600
+    let d = plan(j)
+    assert d.feasible == 1 && d.first_wmin == 1200 && d.best_wmin == 1200
+    j.battery_wh = 19
+    assert plan(j).reserve == 1
+    j.battery_wh = 20
+    j.slots[1].free = false
+    assert plan(j).busy == 1
+    j.minutes = 5
+    assert plan(j).feasible == 1
+}
+
+test "classify each two-slot window once by whole-window precedence" {
+    let j = job()
+    j.battery_wh = 0
+    j.slots = [slice(0), slice(0), slice(0), slice(0), slice(120), slice(0), slice(0), slice(0)]
+    j.slots[0].battery_w = 119
+    j.slots[1].free = false
+    j.slots[2].known = false
+    j.slots[3].free = false
+    j.slots[4].headroom_w = 119
+    j.slots[5].battery_w = 119
+    let d = plan(j)
+    assert d.status == "hold" && d.feasible == 0
+    assert d.unknown == 2 && d.busy == 2 && d.power == 2 && d.reserve == 1
+    j.minutes = 5
+    assert plan(j).power == 3
+}
+
+test "surplus in one block cannot erase a deficit in another" {
+    let j = job()
+    j.slots = [slice(240), slice(119)]
+    j.battery_wh = 0
+    assert plan(j).reserve == 1
+    j.battery_wh = 1
+    assert plan(j).best_wmin == 5
+}
+
+test "invalid beats stale and the time bounds are inclusive" {
+    let j = job()
+    assert plan(j).status == "plan"
+    j.as_of_s -= 1
+    assert std.json.encode(plan(j)) == std.json.encode(Decision { status: "stale" })
+    j.slots[4].headroom_w = std.u64.MAX
+    assert plan(j).status == "invalid"
+    j = job()
+    j.as_of_s = j.now_s + 1
+    assert plan(j).status == "invalid"
+    j.as_of_s = j.now_s
+    j.now_s += 1
+    assert plan(j).status == "invalid"
+    j.now_s = std.u64.MAX
+    assert plan(j).status == "invalid"
+    j = job()
+    j.start_s += 1
+    assert plan(j).status == "invalid"
+    j = job()
+    j.now_s = 3000
+    j.as_of_s = 3000
+    j.start_s = 3000 + 604800 - 1500
+    j.deadline_s = 3000 + 604800
+    assert plan(j).status == "plan"
+    j.start_s += 300
+    assert plan(j).status == "invalid"
+}
+
+test "one day of slots, six-block jobs and maximum readings" {
+    let j = job()
+    j.slots.clear()
+    assert plan(j).status == "invalid"
+    j.watts = MAX_READING
+    j.minutes = 30
+    j.deadline_s = j.start_s + 86400
+    j.battery_wh = 500000
+    for _ in 0..MAX_SLOTS {
+        j.slots.push(Slot { known: true, free: true, headroom_w: MAX_READING, solar_w: 0, battery_w: MAX_READING })
+    }
+    let d = plan(j)
+    assert d.feasible == 283 && d.best_wmin == 30000000
+    j.slots.push(slice(0))
+    assert plan(j).status == "invalid"
+}
+
+test "malformed fields at either level fail closed" {
+    let row = std.json.encode(job())
+    for bad in [
+        row.replace("true", "1"),
+        row.replace("watts", "minutes"),
+        row.replace("headroom_w", "battery_w"),
+        row.replace("\"known\":true", "\"known\":true,\"extra\":0"),
+        row.replace("\"watts\":120", "\"watts\":120,\"watts\":120"),
+        "$row$row"
+    ] {
+        let d = evaluate(bad) ?? Decision { status: "invalid" }
+        assert d.status == "invalid"
+    }
+}
+
+test "discard one oversize record and process the next, including EOF without LF" {
+    let dropping = false
+    let output = std.bytes.Bytes.new()
+    let chunk = std.bytes.Bytes.zeroed(MAX_LINE + 1)
+    assert scan(chunk, mut dropping, mut output) == chunk.len()
+    assert dropping && output.is_empty()
+    let row = std.json.encode(job())
+    let valid = std.json.encode(plan(job()))
+    let invalid = std.json.encode(Decision { status: "invalid" })
+    let tail = "tail\n$row\n"
+    assert scan(tail, mut dropping, mut output) == tail.len()
+    assert !dropping
+    assert output.to_str()? == "$invalid\n$valid\n"
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.CaptureControl.feed_text("$row\r\n{}\n$row")
+        main()?
+        assert std.sys.Stdio.CaptureControl.stdout_text()? == "$valid\n$invalid\n$valid\n"
+        assert std.sys.Stdio.CaptureControl.stderr_text()? == ""
+    }
+}

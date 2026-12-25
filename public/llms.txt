@@ -2,6 +2,11 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Power and compute
+
+- [Run the Blood planner](https://latchscribe.com/power/), [native example input](https://latchscribe.com/power/example.json), [405 synthetic replays](https://latchscribe.com/power/cases.json) and [input contract](https://github.com/lestercrafton/latchscribe/tree/main/power).
+- [Check APFA dispatch arithmetic](https://latchscribe.com/power/#records) with [normalized public evidence](https://latchscribe.com/power/readings.json). These checks do not authenticate telemetry, promise capacity or grant authority to act.
+
 ## Test evidence
 
 - [Experiment log](https://latchscribe.com/notes/) and [measured results](https://latchscribe.com/benchmark/results.json)

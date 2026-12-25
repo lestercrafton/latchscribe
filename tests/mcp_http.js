@@ -76,7 +76,7 @@ async function smoke() {
   const intro = await tool("get_started", {}, MODERN);
   assert.equal(intro.links.demo, ORIGIN + "/demo/");
   assert.equal(intro.links.booking, ORIGIN + "/booking/");
-  for (const [field, page] of Object.entries({benchmark:"benchmark/",results:"benchmark/results.json",notes:"notes/",pilots:"pilot/"}))
+  for (const [field, page] of Object.entries({power:"power/",powerExamples:"power/cases.json",dispatchReview:"power/#records",benchmark:"benchmark/",results:"benchmark/results.json",notes:"notes/",pilots:"pilot/"}))
     assert.equal(intro.links[field], ORIGIN + "/" + page);
   assert.equal(intro.links.source, "https://github.com/lestercrafton/latchscribe");
   const normal = await tool("inspect_trace");

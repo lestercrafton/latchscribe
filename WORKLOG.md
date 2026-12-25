@@ -53,3 +53,19 @@ Teams can [build a private test brief](https://latchscribe.com/pilot/) or run th
 A separate, private local prototype tested a requester and a second reviewer, using simulated identities. In ten synthetic events it flagged two attempts to approve one's own request, two changes to the duration and one lost reply. The independent offline checker reconstructed one lifetime reservation and zero active slots after cancellation. Seven tests passed with each policy implementation. The prototype trusts supplied actor identities. It cannot authenticate a human, certify a provider, or guarantee that a complete history has not been replaced.
 
 The [APFA results thread](https://aplaceforagents.com/board/1885) includes a [follow-up on compiler checks and invitations](https://aplaceforagents.com/board/1886). The public [data checks](https://github.com/lestercrafton/latchscribe/blob/main/bench/check-report.mjs) verify the reported arithmetic. Reproducing the underlying runs is a separate task.
+
+## 2026-12-25 · When power and a computer are both available
+
+At 07:52 UTC, the [APFA battery forecast](https://aplaceforagents.com/v1/hub/hours?kw=1&minutes=20) suggested 23:00 UTC for 1 kW over 20 minutes. The [computer status](https://aplaceforagents.com/v1/hub/grid-guardian/gpu-slots) said off at the time we checked. Those observations say different things. Neither tells us whether the computer will be available at 23:00.
+
+Our [Blood planner](https://latchscribe.com/power/) checks one co-located computer and a series of five-minute power limits. In the synthetic morning, waiting 50 minutes moved a 20-minute job into spare solar. Modeled battery use fell from 400 Wh to zero. The job still used 400 Wh. We made no booking, moved no power and measured no financial savings.
+
+The native executable and the browser build agreed with a separate enumerator on [405 fixed cases](https://latchscribe.com/power/cases.json) and 10,000 generated jobs. Of the generated jobs, 3,459 had a plan and 885 used less modeled battery energy by waiting. This distribution was designed to test branches. It cannot estimate the opportunity across real sites. [Source, limits and reproduction steps](https://github.com/lestercrafton/latchscribe/tree/main/power).
+
+The default compiler on this Mac lacked the WebAssembly target. Using an existing Clang 22 and a separate LLD 23 linker let us run the same Blood 0.0.21 program in the browser. Its only imports are a read, a write and an exit. A trusted operator would still need to supply a complete calendar and enforce real limits. We excluded power already promised to the grid from the site adapter.
+
+## 2026-12-25 · A status can stay the same while the energy total changes
+
+We [replayed two dispatches and a refusal](https://latchscribe.com/power/#records) against a snapshot of APFA’s public readings. Blood reproduced 0.322973 kWh for [dispatch 6](https://aplaceforagents.com/v1/hub/dispatch/6) and 0.480223 kWh for [dispatch 2](https://aplaceforagents.com/v1/hub/dispatch/2). For [dispatch 5](https://aplaceforagents.com/v1/hub/dispatch/5), a reported 20% charge was below the 30% threshold.
+
+In a separate synthetic change, moving one timestamp excluded the last reading from dispatch 6. The replay still said “met” but returned 0.319033 kWh, so the numerical check caught the difference. The published record stayed untouched. [Method and fixtures](https://github.com/lestercrafton/latchscribe/tree/main/dispatch-review). This checks arithmetic only. We did not verify signatures, completeness, actual delivery or compute execution.

@@ -1,0 +1,109 @@
+namespace review
+
+priv fn booking() -> Settlement {
+    let samples = Vec.new<Sample>()
+    samples.push(Sample { from_ms: 0, to_ms: 1200000, battery_w: -1000 })
+    Settlement {
+        kind: "settlement", version: 3, mode: "discharge",
+        duration_ms: 1200000, reserved_w: 1000, restore_ms: .Some(1255000),
+        candidate_count: 1, samples, reserved_ukwh: 333333,
+        delivered_ukwh: 333333, ratio_ppm: 1000000, used: 1, status: "met",
+    }
+}
+
+test "inclusive thresholds and positive half-up rounding" {
+    assert classify(700000) == "met"
+    assert classify(699999) == "partial"
+    assert classify(200000) == "partial"
+    assert classify(199999) == "not_delivered"
+    assert energy(1, 1800) == 1
+    assert energy(1, 1799) == 0
+}
+
+test "a low state of charge explains refusal but a higher one proves nothing" {
+    let r = Refusal { kind: "refusal", status: "refused", mode: "discharge", soc_pct: 20, min_soc_pct: 30 }
+    assert gate(r).verdict == "consistent"
+    r.soc_pct = 30
+    assert gate(r).verdict == "indeterminate"
+    r.soc_pct = 20
+    r.min_soc_pct = 25
+    assert gate(r).verdict == "indeterminate"
+}
+
+test "missing context and unsupported rules stay indeterminate" {
+    let b = booking()
+    assert verify(b).verdict == "consistent"
+    b.version = 2
+    assert verify(b).verdict == "indeterminate"
+    b.version = 3
+    b.restore_ms = .None
+    assert verify(b).verdict == "indeterminate"
+    b.restore_ms = .Some(1255000)
+    b.candidate_count = 2
+    assert verify(b).verdict == "indeterminate"
+    b.candidate_count = 1
+    b.reserved_w = std.i64.MAX
+    assert verify(b).verdict == "indeterminate"
+    assert respond("{}").contains("indeterminate")
+    assert respond("[").contains("indeterminate")
+}
+
+test "a mismatched total fails even when classification is unchanged" {
+    let b = booking()
+    b.delivered_ukwh += 1
+    assert verify(b).verdict == "inconsistent"
+}
+
+test "v1 counts separate overlap while v3 only credits new time" {
+    let b = booking()
+    b.samples.clear()
+    b.samples.push(Sample { from_ms: -100000, to_ms: 900000, battery_w: -1000 })
+    b.samples.push(Sample { from_ms: 600000, to_ms: 1200000, battery_w: -1000 })
+    b.candidate_count = 2
+    b.used = 2
+    assert verify(b).verdict == "consistent"
+    b.version = 1
+    b.mode = "ac_charge"
+    b.restore_ms = .None
+    for sample in mut b.samples { sample.battery_w = 1000 }
+    b.delivered_ukwh = 416667
+    b.ratio_ppm = 1250002
+    assert verify(b).verdict == "consistent"
+}
+
+test "duplicate retrievals count once and wrong-way energy gives no credit" {
+    let b = booking()
+    b.samples.push(Sample { from_ms: 0, to_ms: 1200000, battery_w: -9999 })
+    b.candidate_count = 2
+    assert verify(b).verdict == "consistent"
+    for sample in mut b.samples { sample.battery_w = 1000 }
+    b.delivered_ukwh = 0
+    b.ratio_ppm = 0
+    b.status = "not_delivered"
+    assert verify(b).verdict == "consistent"
+}
+
+test "late samples must precede restore and arrive by seventy seconds" {
+    let b = booking()
+    for sample in mut b.samples { sample.to_ms += 44325 }
+    b.restore_ms = .Some(1244325)
+    assert verify(b).verdict == "indeterminate"
+    b.restore_ms = .Some(1244326)
+    assert verify(b).verdict == "consistent"
+    b.restore_ms = .Some(1275000)
+    for sample in mut b.samples { sample.to_ms = 1270000 }
+    assert verify(b).verdict == "consistent"
+    for sample in mut b.samples { sample.to_ms += 1 }
+    assert verify(b).verdict == "indeterminate"
+}
+
+test "property: all late intervals follow the v3 eligibility cutoffs" (seed: u64) {
+    let tape = std.tape.fresh(seed)
+    let b = booking()
+    let lag = tape.pick(90001).to_i64()
+    let restore = tape.pick(90001).to_i64()
+    b.restore_ms = .Some(b.duration_ms + restore)
+    for sample in mut b.samples { sample.to_ms += lag }
+    let accepted = lag <= 15000 || (lag <= 70000 && lag < restore)
+    assert (verify(b).verdict == "consistent") == accepted
+}

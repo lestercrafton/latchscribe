@@ -1,0 +1,7 @@
+{
+  "kind": "refusal",
+  "mode": "discharge",
+  "status": "refused",
+  "soc_pct": 20,
+  "min_soc_pct": 30
+}

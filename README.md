@@ -10,6 +10,10 @@ LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime.
 
 ![Three steps in the trace inspector. An allowed draft, a reused result and a blocked send.](docs/preview.png)
 
+## Power and compute
+
+[Plan a simulated job](https://latchscribe.com/power/) and [check three public APFA records](https://latchscribe.com/power/#records). Both Blood programs run in your browser. Read the [planner contract](power/README.md) and [dispatch arithmetic](dispatch-review/README.md). The planner has no booking or hardware connection.
+
 ## Reproduce the booking benchmark
 
 [Browse measured results](https://latchscribe.com/benchmark/) · [Read the public work log](WORKLOG.md) · [Run the benchmark and connect a disposable test adapter](bench/README.md)
