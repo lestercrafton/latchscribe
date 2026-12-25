@@ -1,0 +1,132 @@
+namespace gate
+
+// Screen a single supplied snapshot. A candidate is not a reservation.
+@derive(std.Json)
+priv struct Node {
+    id: str
+    start: u64
+    end: u64
+    busy: bool
+}
+
+@derive(std.Json)
+priv struct Offer {
+    us_required: bool
+    need_start: u64
+    need_end: u64
+    now: u64
+    observed: u64
+    expires: u64
+    direct: bool
+    dedicated: bool
+    r#region: str
+    infiniband: bool
+    gpu: str
+    gpus_per_node: u64
+    power_w: u64
+    load_w: u64
+    price_mills: u64
+    approved_mills: u64
+    nodes: Vec<Node>
+}
+
+@derive(std.Json)
+priv struct ResultRow {
+    verdict: str
+    reason: str
+    available: u64
+    region_warning: bool
+    fabric_warning: bool
+}
+
+priv const MAX_NODES: u64 = 32
+priv const MAX_INPUT: u64 = 65536
+
+priv fn invalid() -> ResultRow {
+    ResultRow {
+        verdict: "hold", reason: "invalid", available: 0,
+        region_warning: false, fabric_warning: false,
+    }
+}
+
+priv fn valid_id(id: str) -> bool {
+    if id.is_empty() || id.len() > 64 { return false }
+    for i in 0..id.len() {
+        let b = id.byte(i)
+        let ok = (b >= 65 && b <= 90) || (b >= 97 && b <= 122)
+            || (b >= 48 && b <= 57) || b == 45 || b == 95
+        if !ok { return false }
+    }
+    true
+}
+
+priv fn screen(o: Offer) -> ResultRow {
+    let result = invalid()
+    result.region_warning = !o.us_required && o.r#region == "OTHER"
+    result.fabric_warning = !o.infiniband
+    if o.now == 0 || o.need_start == 0 || o.need_end <= o.need_start || o.need_start <= o.now
+        || o.expires == 0 || o.observed == 0 || o.observed > o.now
+        || (o.r#region != "US" && o.r#region != "OTHER") || o.nodes.len() > MAX_NODES {
+        return result
+    }
+
+    // A free row has to cover the entire requested interval on its own.
+    // Count an ID at most once, even if a duplicate forces a hold.
+    let seen = Vec.new<str>()
+    let free = Vec.new<str>()
+    let duplicate = false
+    for node in o.nodes {
+        if !valid_id(node.id) || node.start == 0 || node.end <= node.start { return result }
+        if seen.contains(node.id) { duplicate = true } else { seen.push(node.id.clone()) }
+        if !node.busy && node.start <= o.need_start && node.end >= o.need_end
+            && !free.contains(node.id) {
+            free.push(node.id.clone())
+        }
+    }
+    result.available = free.len()
+    result.reason = if o.expires <= o.now { "expired" }
+        else if o.now - o.observed > 300 { "stale" }
+        else if !o.direct { "operator" }
+        else if o.gpu != "B300" || o.gpus_per_node != 8 || !o.dedicated { "hardware" }
+        else if o.us_required && o.r#region != "US" { "region" }
+        else if o.price_mills == 0 || o.price_mills != o.approved_mills { "price" }
+        else if duplicate { "duplicate" }
+        else if result.available < 3 { "inventory" }
+        else if o.load_w == 0 || o.power_w < o.load_w { "power" }
+        else { "fits" }
+    if result.reason == "fits" { result.verdict = "candidate" }
+    result
+}
+
+// Typed decoding checks missing fields and types. Counting also rejects
+// additional or repeated fields at both levels of the JSON document.
+priv fn evaluate(bytes: [u8]) -> ResultRow fails { std.json.Bad } {
+    let root = std.json.Cursor.new(bytes)
+    let rows = root.field("nodes")?
+    let fields: u64 = 0
+    while root.next_field()?.is_some() { fields += 1 }
+    if fields != 17 { return invalid() }
+    loop {
+        let .Some(row) = rows.next_elem()? else { break }
+        let n: u64 = 0
+        while row.next_field()?.is_some() { n += 1 }
+        if n != 4 { return invalid() }
+    }
+    let offer = std.json.decode_bytes<Offer>(bytes)?
+    screen(offer)
+}
+
+priv fn respond(bytes: [u8]) -> str {
+    let result = if bytes.len() > MAX_INPUT { invalid() } else { evaluate(bytes) ?? invalid() }
+    let line = std.json.encode(result)
+    line.push("\n")
+    line
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

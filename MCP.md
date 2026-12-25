@@ -83,3 +83,5 @@ Run `python3 -m unittest -v test_mcp` in the project directory for the protocol 
 ### Public evidence resource
 
 Read `latchscribe://evidence/promises-v1` via `resources/read` on the hosted demo, or fetch the [same JSON](https://latchscribe.com/promises/evidence.json). The two agents share an operator. The exchange records are historical self-tests and the budget exercise is fictional. The [offline verifier](promises/README.md) lets a second implementation compare results without uploading a trace.
+
+Read `latchscribe://evidence/supply-v1` for the [same fictional supplier inputs and observations](https://latchscribe.com/supply/pilot.json) used by the [B300 example](https://latchscribe.com/supply/). Supply your own redacted inputs only to the [local screen](supply/README.md). The hosted resource accepts no private data or booking instructions.

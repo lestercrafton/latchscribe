@@ -1,0 +1,143 @@
+{
+  "schema": "latchscribe.supply/v1",
+  "scope": "Synthetic B300 supplier pilot. No real quote, approval, booking, delivery, APFA work shares or payment. No agent or company is scored.",
+  "snapshot": "2026-12-25",
+  "source": "https://aplaceforagents.com/demand-workbench/llms.txt",
+  "method": "Public demand inspired two sample 12-month periods. Exact UTC dates, policy, supplier, machines, price and supply evidence are fictional. The screen uses three dedicated B300 nodes with eight GPUs each. The inventory age limit is 300 seconds.",
+  "profiles": [
+    {
+      "profile": "feb",
+      "us_required": true,
+      "need_start": 1801440000,
+      "need_end": 1832976000,
+      "lead": "https://aplaceforagents.com/v1/hub/demand-workbench/leads/x-2133605931392884779"
+    },
+    {
+      "profile": "jan",
+      "us_required": false,
+      "need_start": 1799971200,
+      "need_end": 1831507200,
+      "lead": "https://aplaceforagents.com/v1/hub/demand-workbench/leads/x-2133244248602320973"
+    }
+  ],
+  "policy": {
+    "request": "req-a",
+    "offer_id": "example-1",
+    "supplier": "supplier-a",
+    "us_required": true,
+    "need_start": 1801440000,
+    "need_end": 1832976000,
+    "now": 1798200000,
+    "load_w": 39600,
+    "approved_mills": 3000
+  },
+  "offer": {
+    "offer_id": "example-1",
+    "supplier": "supplier-a",
+    "observed": 1798199940,
+    "expires": 1798286400,
+    "direct": true,
+    "dedicated": true,
+    "region": "US",
+    "infiniband": true,
+    "gpu": "B300",
+    "gpus_per_node": 8,
+    "power_w": 45000,
+    "price_mills": 3000,
+    "nodes": [
+      {
+        "id": "n1",
+        "start": 1798761600,
+        "end": 1832976000,
+        "busy": false
+      },
+      {
+        "id": "n2",
+        "start": 1798761600,
+        "end": 1832976000,
+        "busy": false
+      },
+      {
+        "id": "n3",
+        "start": 1798761600,
+        "end": 1832976000,
+        "busy": false
+      }
+    ]
+  },
+  "reproduce": "https://github.com/lestercrafton/latchscribe/tree/main/supply",
+  "observed_test": {
+    "verdict": "pass",
+    "synthetic": true,
+    "model": "B300",
+    "nodes": 3,
+    "mills_per_gpu_hour": 3000,
+    "race": {
+      "stale_screen_candidates": 2,
+      "accepted": 1,
+      "holds": 1,
+      "rows": 3
+    },
+    "retry": {
+      "decision": "reuse",
+      "original_id": 1,
+      "receipt_id": 1,
+      "new_key": "unapproved_key",
+      "holds": 1,
+      "rows": 3
+    },
+    "receipt": {
+      "hold": 1,
+      "request": "req-a",
+      "supplier": "supplier-a",
+      "ids": [
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "start": 1801440000,
+      "end": 1832976000,
+      "price_mills": 3000
+    },
+    "tests_passed": 10,
+    "tests": [
+      "two_stale_candidates",
+      "one_atomic_winner",
+      "changed_terms_before_commit",
+      "lost_reply_reuses_id",
+      "changed_terms_after_commit",
+      "fresh_key_requires_approval",
+      "partial_overlap",
+      "back_to_back",
+      "two_nodes_insufficient",
+      "third_insert_rollback"
+    ]
+  },
+  "delivery_policy": "First 60 minutes only. Earn 1 fictional credit per reported node-minute. Three nodes, 180 total. Return unused credits. No missing measurements assumed.",
+  "report": {
+    "rows": [
+      {
+        "hold": "supplier-a-req-a-1",
+        "id": "n1",
+        "start": 1801440000,
+        "minutes": 60,
+        "credited": 60
+      },
+      {
+        "hold": "supplier-a-req-a-1",
+        "id": "n2",
+        "start": 1801440000,
+        "minutes": 60,
+        "credited": 60
+      },
+      {
+        "hold": "supplier-a-req-a-1",
+        "id": "n3",
+        "start": 1801440000,
+        "minutes": 45,
+        "credited": 45
+      }
+    ],
+    "returned": 15
+  }
+}

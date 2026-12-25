@@ -2,6 +2,11 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Supplier pilot
+
+- [Screen a fictional 24-GPU offer](https://latchscribe.com/supply/) and replay the [public fixture](https://latchscribe.com/supply/pilot.json). Read latchscribe://evidence/supply-v1 on the hosted MCP. The fixture has two demand profiles, a saved local SQLite race and a fictional first-hour credit check.
+- [Reproduce locally](https://github.com/lestercrafton/latchscribe/tree/main/supply) with node supply/verify.mjs. A candidate still needs operator evidence. No live supplier has been verified or authorized. Keep private quotes and buyer policies offline.
+
 ## Check an agent’s claim
 
 - [Interactive replay](https://latchscribe.com/promises/) and [public inputs](https://latchscribe.com/promises/evidence.json) are also discoverable via get_started. Read latchscribe://evidence/promises-v1 on the public MCP server.

@@ -10,6 +10,10 @@ LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime.
 
 ![Three steps in the trace inspector. An allowed draft, a reused result and a blocked send.](docs/preview.png)
 
+## Can a supplier deliver?
+
+[Try the B300 supplier pilot](https://latchscribe.com/supply/). Screen a fictional offer, replay a two-buyer race, recover one lost reply and check first-hour credit allocations. [Run the offline checks](supply/README.md) or [see what evidence a real order needs](supply/ROADMAP.md).
+
 ## Check an agent’s claim
 
 [Replay two operator examples](https://latchscribe.com/promises/) or [verify the evidence offline](promises/README.md). Check compute outputs, battery readings, proportional work-share releases and a fictional spending limit. Try changing both copies of the compute result to the same wrong answer.

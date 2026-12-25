@@ -1,0 +1,188 @@
+namespace gate
+
+priv fn node(id: str) -> Node {
+    Node { id: id.clone(), start: 500, end: 700, busy: false }
+}
+
+priv fn sample() -> Offer {
+    let nodes = Vec.new<Node>()
+    nodes.push(node("A"))
+    nodes.push(node("B"))
+    nodes.push(node("C"))
+    Offer {
+        us_required: true, need_start: 500, need_end: 700, now: 400, observed: 100, expires: 401,
+        direct: true, dedicated: true, r#region: "US", infiniband: true, gpu: "B300",
+        gpus_per_node: 8, power_w: 42000, load_w: 42000, price_mills: 2500,
+        approved_mills: 2500, nodes,
+    }
+}
+
+test "inclusive full coverage and exact power, price and age cutoffs fit" {
+    let candidate = sample()
+    let expected = r#"{"verdict":"candidate","reason":"fits","available":3,"region_warning":false,"fabric_warning":false}"#
+    expected.push("\n")
+    assert respond(std.json.encode(candidate)) == expected
+}
+
+test "optional region and fabric constraints warn without changing inventory" {
+    let o = sample()
+    o.r#region = "OTHER"
+    o.infiniband = false
+    let h = screen(o)
+    assert h.verdict == "hold" && h.reason == "region"
+    assert !h.region_warning && h.fabric_warning && h.available == 3
+    o.us_required = false
+    let c = screen(o)
+    assert c.verdict == "candidate" && c.region_warning && c.fabric_warning
+    o.r#region = "unknown"
+    assert screen(o).reason == "invalid"
+}
+
+test "hold priority follows validation through power" {
+    let o = sample()
+    o.now = 0
+    o.observed = 99
+    o.expires = 400
+    o.direct = false
+    o.dedicated = false
+    o.r#region = "OTHER"
+    o.price_mills = 0
+    o.nodes.push(node("A"))
+    for row in mut o.nodes { if row.id == "C" { row.busy = true } }
+    o.power_w = 1
+    assert screen(o).reason == "invalid"
+    o.now = 400
+    assert screen(o).reason == "expired"
+    o.expires = 401
+    assert screen(o).reason == "stale"
+    o.observed = 400
+    assert screen(o).reason == "operator"
+    o.direct = true
+    assert screen(o).reason == "hardware"
+    o.dedicated = true
+    assert screen(o).reason == "region"
+    o.r#region = "US"
+    assert screen(o).reason == "price"
+    o.price_mills = o.approved_mills
+    let d = screen(o)
+    assert d.reason == "duplicate" && d.available == 2
+    o.nodes.clear()
+    assert screen(o).reason == "inventory"
+    o.nodes = sample().nodes
+    assert screen(o).reason == "power"
+}
+
+test "frozen quote requires exact hardware dedication price and positive load" {
+    let o = sample()
+    o.gpu = "B200"
+    assert screen(o).reason == "hardware"
+    o.gpu = "B300"
+    o.gpus_per_node = 16
+    assert screen(o).reason == "hardware"
+    o.gpus_per_node = 8
+    o.price_mills -= 1
+    assert screen(o).reason == "price"
+    o.price_mills = 0
+    o.approved_mills = 0
+    assert screen(o).reason == "price"
+    o.price_mills = std.u64.MAX
+    o.approved_mills = std.u64.MAX
+    o.load_w = 0
+    assert screen(o).reason == "power"
+    o.load_w = std.u64.MAX
+    o.power_w = std.u64.MAX
+    assert screen(o).verdict == "candidate"
+}
+
+test "a busy node or partial fragments cannot count as a complete free node" {
+    let o = sample()
+    for row in mut o.nodes {
+        if row.id == "A" { row.start += 1 }
+        if row.id == "B" { row.end -= 1 }
+        if row.id == "C" { row.busy = true }
+    }
+    assert screen(o).available == 0 && screen(o).reason == "inventory"
+    o.nodes.push(Node { start: 499, end: 701, ..node("D") })
+    assert screen(o).available == 1
+    o.nodes.push(node("A"))
+    assert screen(o).available == 2 && screen(o).reason == "duplicate"
+}
+
+test "clock checks reject untrusted future timestamps and degenerate windows" {
+    let o = sample()
+    o.observed = 401
+    assert screen(o).reason == "invalid"
+    o.observed = 0
+    assert screen(o).reason == "invalid"
+    o.observed = 400
+    o.expires = 0
+    assert screen(o).reason == "invalid"
+    o.expires = 401
+    o.need_start = 400
+    assert screen(o).reason == "invalid"
+    o.need_start = 700
+    assert screen(o).reason == "invalid"
+    o.need_start = 0
+    assert screen(o).reason == "invalid"
+    o.need_start = 500
+    o.observed = std.u64.MAX
+    assert screen(o).reason == "invalid"
+}
+
+test "node ID and interval validation dominate every other reason" {
+    let o = sample()
+    o.expires = o.now
+    o.nodes.push(node(""))
+    assert screen(o).reason == "invalid" && screen(o).available == 0
+    assert valid_id("r1_A-9")
+    assert !valid_id("a b") && !valid_id("a/b") && !valid_id("🖥")
+    assert !valid_id("12345678901234567890123456789012345678901234567890123456789012345")
+    o.nodes.clear()
+    o.nodes.push(Node { start: 0, ..node("one") })
+    assert screen(o).reason == "invalid"
+    o.nodes.clear()
+    o.nodes.push(Node { end: 500, ..node("two") })
+    assert screen(o).reason == "invalid"
+}
+
+test "thirty-two distinct rows fit and thirty-three invalidate the offer" {
+    let o = sample()
+    o.nodes.clear()
+    for i in 0..MAX_NODES { o.nodes.push(node("n-$i")) }
+    assert screen(o).available == 32
+    assert respond(std.json.encode(o)).contains("candidate")
+    o.nodes.push(node("extra"))
+    o.infiniband = false
+    let r = screen(o)
+    assert r.available == 0 && r.reason == "invalid" && r.fabric_warning
+    assert respond(std.json.encode(o)).contains("invalid")
+}
+
+test "bad wire input has a predictable hold response" {
+    let expected = r#"{"verdict":"hold","reason":"invalid","available":0,"region_warning":false,"fabric_warning":false}"#
+    expected.push("\n")
+    assert respond("{}") == expected && respond("[") == expected
+    assert respond(r#"{"nodes":null}"#) == expected
+    assert respond(r#"{"nodes":[],"nodes":[]}"#) == expected
+}
+
+test "property: count only nonbusy nodes individually covering the whole job" (seed: u64) {
+    let tape = std.tape.fresh(seed)
+    let o = sample()
+    o.nodes.clear()
+    let expected: u64 = 0
+    let count = tape.pick(33)
+    for i in 0..count {
+        let early = tape.bool()
+        let late = tape.bool()
+        let busy = tape.bool()
+        if early && late && !busy { expected += 1 }
+        o.nodes.push(Node {
+            id: "node-$i", start: if early { 499 } else { 501 },
+            end: if late { 701 } else { 699 }, busy,
+        })
+    }
+    let r = screen(o)
+    assert r.available == expected
+    assert (r.verdict == "candidate") == (expected >= 3)
+}

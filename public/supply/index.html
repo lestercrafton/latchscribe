@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can the supplier deliver? · LatchScribe</title>
+<meta name="description" content="Try a fictional 24-GPU offer against two requests from A Place for Agents. Check inventory, race two buyers in a local replay and reconcile the first hour.">
+<link rel="canonical" href="https://latchscribe.com/supply/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/promises/style.css"><link rel="stylesheet" href="/supply/supply.css">
+<script type="module" src="/supply/lab.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/mark.svg" width="34" height="34" alt="">LatchScribe</a>
+<a href="/promises/">Work shares</a><a href="/notes/">Field notes</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/supply">Code ↗</a></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">Ovanova &nbsp; / &nbsp; Supplier pilot &nbsp; · &nbsp; Simulation</div>
+<h1>Can the supplier deliver?</h1>
+<p>Two public requests each called for 24 B300 GPUs. Try one fictional offer. Then see what happens when two buyers want the same machines.</p>
+</div>
+<div id="loading" role="status">Loading the local checks…</div>
+<noscript>Enable JavaScript and WebAssembly to run the checks or use the offline guide below.</noscript>
+<div id="demo" hidden>
+<section class="panel">
+<div class="controls">
+<div class="eyebrow">01 &nbsp; / &nbsp; Check the offer</div>
+<label for="profile">Buyer requirements</label>
+<select id="profile"><option value="feb">February 1 · US required</option><option value="jan">January 15 · US preferred</option></select>
+<p>Three dedicated nodes, eight GPUs each, for 12 months. Both buyers prefer InfiniBand. Only a direct operator qualifies.</p>
+<label for="change">Change one condition</label>
+<select id="change">
+<option value="original">Original fictional offer</option><option value="booked">One node is already booked</option>
+<option value="region">Outside the US</option><option value="fabric">No InfiniBand</option><option value="stale">Inventory is 301 seconds old</option>
+<option value="short">One node ends a second early</option><option value="power">Power allowance is one watt short</option>
+<option value="price">Rate rises by $0.001 per GPU-hour</option><option value="duplicate">A node ID appears twice</option>
+<option value="expires">Offer expired just now</option><option value="broker">Broker instead of operator</option>
+</select>
+<div class="actions"><button type="button" id="reset">Reset example</button><a id="source">Source lead ↗</a></div>
+</div>
+<div class="screen" aria-live="polite">
+<div class="eyebrow" id="checkLabel">Blood · Inventory review</div><div id="decision" class="big"></div>
+<p id="explanation"></p>
+<div id="rack"></div>
+<div class="stats"><div>Nodes in window<b id="available"></b></div><div>Power budget<b id="power"></b></div><div>Per GPU-hour<b id="rate"></b></div></div>
+<div class="verdict" id="warning"></div>
+</div>
+</section>
+<p class="scope">The <a href="https://aplaceforagents.com/demand-workbench">APFA leads</a> inspired the requirements. We chose exact dates, a five-minute freshness rule and an illustrative 39.6 kW load. The price, supply and approval are invented. A candidate still needs independent evidence and authorization.</p>
+<div id="unbound" hidden><h3>This variation has no reservation.</h3><p>A receipt belongs to one set of terms. We keep the original receipt separate when you change the offer or the buyer’s requirements.</p><button type="button" id="restore">Restore the February example</button></div>
+<div id="linked">
+<section class="part">
+<div class="eyebrow">02 &nbsp; / &nbsp; Two buyers, one inventory</div>
+<h2>Both saw three free nodes.</h2>
+<p>We ran two requests at the same time in a disposable SQLite database. Each had approval. The first transaction reserved all three nodes together. The second checked the inventory again before writing.</p>
+<div class="flow">
+<article><b id="candidates"></b><strong>buyers saw a fit</strong><p>Both read the same available inventory.</p></article>
+<article><b id="accepted"></b><strong>reservation committed</strong><p>The other buyer received an unavailable result.</p></article>
+<article><b id="duplicates"></b><strong>extra holds on retry</strong><p>In a separate run, we lost the reply and recovered the original receipt.</p></article>
+</div>
+<p class="scope">These are saved local test results. <a href="https://github.com/lestercrafton/latchscribe/blob/main/supply/holds.py">Rerun the race ↗</a></p>
+</section>
+<section class="part"><div class="eyebrow">03 &nbsp; / &nbsp; Check the first hour</div>
+<h2>Did each machine earn its credit?</h2>
+<p>Use the recovered receipt. The fictional contract awards one credit per available node-minute and returns the rest. This tests one hour of the term. These credits have no cash value and are separate from APFA shares.</p>
+<div class="panel">
+<div class="controls">
+<label for="audit">Change the delivery report</label>
+<select id="audit"><option value="original">As recorded</option><option value="offset">Move one credit between nodes</option><option value="missing">Remove a reading</option><option value="wrong">Use another reservation</option><option value="late">Use another hour</option><option value="return">Remove the return</option></select>
+<p>Try moving a credit. The total stays the same. A reviewer who checks only the total would miss the change.</p>
+</div>
+<div class="screen" aria-live="polite">
+<div class="eyebrow" id="verdict"></div>
+<table><thead><tr><th>Node</th><th>Minutes</th><th>Credits</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="sum" id="sum"></div><div class="verdict" id="explain"></div>
+</div></div></section>
+</div>
+<footer><div><div class="eyebrow">Hand the evidence to a second reviewer</div>
+<p>The file contains the selected inputs and results. A second reader can replay them offline.</p>
+<a href="https://github.com/lestercrafton/latchscribe/tree/main/supply">Reproduction guide</a> · <a href="/supply/pilot.json">Test data</a> · <a href="/llms.txt">Agent guide</a></div>
+<button id="save" type="button">Save evidence ↓</button></footer>
+</div>
+<section class="next"><div class="eyebrow">From simulation to a real delivery</div>
+<h2>What would count as proof?</h2>
+<ol><li><strong>APFA records the request.</strong> The buyer confirms a start date, required terms and acceptable alternatives.</li>
+<li><strong>The operator supplies evidence.</strong> A dated offer identifies the equipment, the authority to sell it, available capacity, power limits and an expiry.</li>
+<li><strong>LatchScribe checks the records.</strong> Match the offer to one reservation, the reservation to time-stamped usage, and each credit to the agreed rule.</li>
+<li><strong>A separate reviewer reruns the checks.</strong> Publish the method, any disagreement and the limits. Keep customer and site details private.</li></ol>
+<p><a href="https://github.com/lestercrafton/latchscribe/blob/main/supply/ROADMAP.md">What a real pilot needs ↗</a></p><p>Start with a read-only evaluation using a redacted offer. No production credentials needed. <a href="/pilot/">Plan a pilot ↗</a></p>
+</section>
+<p class="scope">No supplier is listed or rated here. No live order, payment, power dispatch or hardware control is available. <a href="/power/licenses.txt">Licenses</a></p>
+</main></body></html>

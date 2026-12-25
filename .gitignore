@@ -52,3 +52,7 @@ public/.well-known/mcp/
 !public/promises/evidence.json
 /promises/shares/shares
 !promises/window.json
+
+/supply/gate/gate
+!public/supply/pilot.json
+/supply/delivery/delivery

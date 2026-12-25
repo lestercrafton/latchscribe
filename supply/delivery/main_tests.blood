@@ -1,0 +1,93 @@
+namespace delivery
+
+priv fn reading(id: str, minutes: u64) -> Row {
+    Row { hold: "h-1", id: id.clone(), start: 500, minutes, credited: minutes }
+}
+
+priv fn example() -> Record {
+    let ids = Vec.new<str>()
+    ids.push("A")
+    ids.push("B")
+    ids.push("C")
+    let rows = Vec.new<Row>()
+    rows.push(reading("C", 0))
+    rows.push(reading("B", 45))
+    rows.push(reading("A", 60))
+    Record { hold: "h-1", start: 500, ids, rows, returned: 75 }
+}
+
+test "three rows in any order use only reported minutes" {
+    let r = example()
+    let expected = r#"{"verdict":"matches","reason":"balanced","earned":105,"remaining":75}"#
+    expected.push("\n")
+    assert respond(std.json.encode(r)) == expected
+    r.returned = std.u64.MAX
+    let result = reconcile(r)
+    assert result.verdict == "conflict" && result.reason == "return"
+    assert result.earned == 105 && result.remaining == 75
+}
+
+test "offsetting credits do not cancel" {
+    let r = example()
+    for row in mut r.rows {
+        if row.id == "C" { row.credited += 1 }
+        if row.id == "A" { row.credited -= 1 }
+    }
+    let result = reconcile(r)
+    assert result.reason == "credit" && result.verdict == "conflict"
+    assert result.earned == 105 && result.remaining == 75
+}
+
+test "evidence must bind to one reservation and one hour" {
+    let r = example()
+    r.hold = "h-2"
+    let bad = reconcile(r)
+    assert bad.reason == "hold" && bad.earned == 0 && bad.remaining == 0
+    r.hold = "h-1"
+    r.start += 1
+    assert reconcile(r).reason == "time"
+    r.start -= 1
+    for row in mut r.rows { if row.id == "C" { row.id = "D" } }
+    assert reconcile(r).reason == "node"
+    for row in mut r.rows { if row.id == "D" { row.id = "A" } }
+    assert reconcile(r).reason == "duplicate"
+}
+
+test "missing evidence is distinct from zero minutes" {
+    let r = example()
+    r.rows.clear()
+    r.rows.push(reading("B", 45))
+    r.rows.push(reading("A", 60))
+    let missing = reconcile(r)
+    assert missing.verdict == "unknown" && missing.reason == "missing"
+    assert missing.earned == 0 && missing.remaining == 0
+    r.rows.push(reading("C", 0))
+    assert reconcile(r).verdict == "matches"
+    r.rows.push(reading("D", 0))
+    assert reconcile(r).reason == "extra"
+}
+
+test "invalid duration, duplicate reservation IDs and malformed input stay unknown" {
+    let r = example()
+    for row in mut r.rows { row.minutes = 61 }
+    assert reconcile(r).reason == "invalid"
+    r.rows.clear()
+    r.ids.clear()
+    for i in 0..3 { r.ids.push("duplicate") }
+    assert reconcile(r).reason == "invalid"
+    assert respond("{}").contains("unknown")
+}
+
+test "property: balanced credits always conserve the 180 committed units" (seed: u64) {
+    let tape = std.tape.fresh(seed)
+    let r = example()
+    r.returned = 180
+    for row in mut r.rows {
+        row.minutes = tape.pick(61)
+        row.credited = row.minutes
+        r.returned -= row.minutes
+    }
+    let out = reconcile(r)
+    assert out.verdict == "matches"
+    assert out.earned + out.remaining == 180 && out.remaining == r.returned
+}

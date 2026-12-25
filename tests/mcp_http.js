@@ -76,7 +76,7 @@ async function smoke() {
   const intro = await tool("get_started", {}, MODERN);
   assert.equal(intro.links.demo, ORIGIN + "/demo/");
   assert.equal(intro.links.booking, ORIGIN + "/booking/");
-  for (const [field, page] of Object.entries({promises:"promises/",evidence:"promises/evidence.json",power:"power/",powerExamples:"power/cases.json",dispatchReview:"power/#records",benchmark:"benchmark/",results:"benchmark/results.json",notes:"notes/",pilots:"pilot/"}))
+  for (const [field, page] of Object.entries({supply:"supply/",supplyData:"supply/pilot.json",promises:"promises/",evidence:"promises/evidence.json",power:"power/",powerExamples:"power/cases.json",dispatchReview:"power/#records",benchmark:"benchmark/",results:"benchmark/results.json",notes:"notes/",pilots:"pilot/"}))
     assert.equal(intro.links[field], ORIGIN + "/" + page);
   assert.equal(intro.links.source, "https://github.com/lestercrafton/latchscribe");
   const plan = await tool("plan_compute_demo", {}, MODERN);
@@ -144,7 +144,10 @@ async function smoke() {
   const evidenceURI = "latchscribe://evidence/promises-v1";
   const packet = await rpc("resources/read", {uri:evidenceURI}, MODERN);
   assert.deepEqual(JSON.parse(packet.contents[0].text), require("../public/promises/evidence.json"));
-  assert.deepEqual(resources.map(r => r.uri), ["latchscribe://guide/start", evidenceURI,
+  const supplyURI = "latchscribe://evidence/supply-v1";
+  const supply = await rpc("resources/read", {uri:supplyURI}, MODERN);
+  assert.deepEqual(JSON.parse(supply.contents[0].text), require("../public/supply/pilot.json"));
+  assert.deepEqual(resources.map(r => r.uri), ["latchscribe://guide/start", evidenceURI, supplyURI,
     ...names.map(name => "latchscribe://examples/" + name)]);
   for (const sample of samples) {
     const uri = "latchscribe://examples/" + sample.scenario;

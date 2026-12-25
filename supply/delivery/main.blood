@@ -1,0 +1,121 @@
+namespace delivery
+
+// Fictional first-hour rule for a three-node reservation. Reconcile reported
+// uptime against credits. This does not measure uptime or move any funds.
+@derive(std.Json)
+priv struct Row {
+    hold: str
+    id: str
+    start: u64
+    minutes: u64
+    credited: u64
+}
+
+@derive(std.Json)
+priv struct Record {
+    hold: str
+    start: u64
+    ids: Vec<str>
+    rows: Vec<Row>
+    returned: u64
+}
+
+@derive(std.Json)
+priv struct Report {
+    verdict: str
+    reason: str
+    earned: u64 = 0
+    remaining: u64 = 0
+}
+
+priv const MAX_INPUT: u64 = 65536
+
+priv fn unknown(reason: str) -> Report {
+    Report { verdict: "unknown", reason: reason.clone() }
+}
+
+priv fn conflict(reason: str) -> Report {
+    Report { verdict: "conflict", reason: reason.clone() }
+}
+
+priv fn valid_id(id: str) -> bool {
+    if id.is_empty() || id.len() > 64 { return false }
+    for i in 0..id.len() {
+        let b = id.byte(i)
+        let ok = (b >= 65 && b <= 90) || (b >= 97 && b <= 122)
+            || (b >= 48 && b <= 57) || b == 45 || b == 95
+        if !ok { return false }
+    }
+    true
+}
+
+priv fn reconcile(r: Record) -> Report {
+    if r.start == 0 || !valid_id(r.hold) || r.ids.len() != 3 { return unknown("invalid") }
+    let expected = Vec.new<str>()
+    for id in r.ids {
+        if !valid_id(id) || expected.contains(id) { return unknown("invalid") }
+        expected.push(id.clone())
+    }
+    for row in r.rows {
+        if !valid_id(row.id) || !valid_id(row.hold) || row.minutes > 60 {
+            return unknown("invalid")
+        }
+    }
+    if r.rows.len() > 3 { return conflict("extra") }
+    // Check identity before computing any amounts. Priority is independent
+    // of the order in which the three pieces of evidence arrived.
+    for row in r.rows { if row.hold != r.hold { return conflict("hold") } }
+    for row in r.rows { if row.start != r.start { return conflict("time") } }
+    for row in r.rows { if !expected.contains(row.id) { return conflict("node") } }
+    let seen = Vec.new<str>()
+    for row in r.rows {
+        if seen.contains(row.id) { return conflict("duplicate") }
+        seen.push(row.id.clone())
+    }
+    if seen.len() < 3 { return unknown("missing") }
+
+    // Exactly three rows, with at most sixty minutes each. Independently
+    // compare every credit, even if their aggregate looks correct.
+    let earned: u64 = 0
+    let wrong = false
+    for row in r.rows {
+        earned += row.minutes
+        if row.credited != row.minutes { wrong = true }
+    }
+    let remaining: u64 = 180 - earned
+    let reason = if wrong { "credit" } else if r.returned != remaining { "return" } else { "balanced" }
+    let verdict = if reason == "balanced" { "matches" } else { "conflict" }
+    Report { verdict, reason, earned, remaining }
+}
+
+priv fn evaluate(bytes: [u8]) -> Report fails { std.json.Bad } {
+    let root = std.json.Cursor.new(bytes)
+    let rows = root.field("rows")?
+    let fields: u64 = 0
+    while root.next_field()?.is_some() { fields += 1 }
+    if fields != 5 { return unknown("invalid") }
+    loop {
+        let .Some(row) = rows.next_elem()? else { break }
+        let n: u64 = 0
+        while row.next_field()?.is_some() { n += 1 }
+        if n != 5 { return unknown("invalid") }
+    }
+    let record = std.json.decode_bytes<Record>(bytes)?
+    reconcile(record)
+}
+
+priv fn respond(bytes: [u8]) -> str {
+    let result = if bytes.len() > MAX_INPUT { unknown("invalid") }
+        else { evaluate(bytes) ?? unknown("invalid") }
+    let line = std.json.encode(result)
+    line.push("\n")
+    line
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}
