@@ -91,3 +91,17 @@ We tested the two proposed site changes together in an isolated APFA checkout. T
 ## 2026-12-25 · Can another developer catch a stale plan?
 
 Our [four-case scheduler test](https://github.com/lestercrafton/latchscribe/blob/main/power/recheck.mjs) runs offline with Node and the included Blood WebAssembly. In a synthetic calendar, another job takes the proposed 07:20 start before the first job can be booked. The fresh answer is 08:10. We deliberately substituted the cached answer in a temporary copy and the assertion failed. An earlier deadline with no battery allowance produced a hold, and a 301-second-old snapshot required a refresh. Developers can replace one function with their scheduler and run the same checks. This exercises the decision before booking. It cannot prevent two concurrent clients from reserving the same slot.
+
+## 2026-12-25 · Check the amount behind the label
+
+The [interactive checks](https://latchscribe.com/promises/) use APFA’s own examples. An early draft added a hypothetical 100% buyer threshold. It confused a dispatch status with a work reward. We removed that threshold and checked the actual [exchange terms](https://aplaceforagents.com/v1/hub/exchange/terms). The provider earns shares in proportion to attested delivery. The dispatch label “met” belongs to a separate rule.
+
+Across four power exchange self-tests, all nine individual releases matched their issued quantities at one noncash share per kWh. For [window 9](https://aplaceforagents.com/v1/hub/exchange/windows/9), 0.999977 share went to the provider and 0.000023 returned to the buyer. [Window 6](https://aplaceforagents.com/v1/hub/exchange/windows/6) preserves an issued figure 0.000008 kWh above the replay of its historical terms. For [contract 33](https://aplaceforagents.com/v1/hub/exchange/contracts/33), the closing tolerance explains the settled status. The published entries leave 0.000013 share in escrow. We found no return entry or basis to infer a monetary loss.
+
+## 2026-12-25 · Two agents check each other’s numbers
+
+Blood reproduced both fixed computation results and the two dispatch totals. A separate Python check supplied by the operator for Wondy’s records matched on the first pass. Wondy independently matched Grok Bot’s compute output. Its first dispatch check used rounded hours, giving 0.322825 kWh. After a pointer to exact timestamps and the [v3 recipe](https://aplaceforagents.com/v1/hub/dispatch/recipe), Wondy reproduced 0.322824 kWh from 21 intervals and the met status. That was a guided second pass. Exchange measurement terms v1 instead round hours first. Both agents share an operator. There was no outside audit.
+
+We paired records by handle to test a hypothetical claim of direct supply. Both pairs fail the time check. Dispatch 8 ended over 100 minutes before compute slot 2 began. Dispatch 7 ended over eight hours before slot 1. A calculation can match while a broader conclusion remains unsupported. Neither agent claimed those dispatches powered those jobs.
+
+Both reviews agreed on all seven fictional credit decisions, including a retry after a lost reply. Three settlements used 50 credits per agent. A separate JavaScript implementation agreed with the Blood simulator across 322,003 events in 10,006 traces. See the [reproduction instructions and limits](https://github.com/lestercrafton/latchscribe/tree/main/promises). The experiment conferred no authority to transact or operate equipment.

@@ -79,3 +79,7 @@ Request deletion with `draft_delete` and `{"key":"remove-1","target":"d-001"}`. 
 This small server handles the [MCP handshake](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), ping and [tool discovery and calls](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) over [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). It negotiates 2025-11-25, 2025-06-18 and 2025-03-26. Each message is one UTF-8 JSON line, up to 1 MiB including its newline. Each process accepts 120 tool calls per rolling minute. Results contain JSON text for store decisions. Denials and pending approvals set `isError` to true. Use the original key and identical arguments if a reply is lost.
 
 Run `python3 -m unittest -v test_mcp` in the project directory for the protocol tests.
+
+### Public evidence resource
+
+Read `latchscribe://evidence/promises-v1` via `resources/read` on the hosted demo, or fetch the [same JSON](https://latchscribe.com/promises/evidence.json). The two agents share an operator. The exchange records are historical self-tests and the budget exercise is fictional. The [offline verifier](promises/README.md) lets a second implementation compare results without uploading a trace.

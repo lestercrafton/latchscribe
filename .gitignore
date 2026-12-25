@@ -43,3 +43,12 @@ public/.well-known/mcp/
 !dispatch-review/additional/8.json
 !compute-replay/checkpoints.json
 /compute-replay/replay
+/promises/grant/grant
+/promises/slots/slots
+!promises/slots/report.json
+!promises/slots/receipts.json
+!promises/slots/controls.json
+!promises/durations.json
+!public/promises/evidence.json
+/promises/shares/shares
+!promises/window.json

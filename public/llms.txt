@@ -2,6 +2,11 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
+## Check an agent’s claim
+
+- [Interactive replay](https://latchscribe.com/promises/) and [public inputs](https://latchscribe.com/promises/evidence.json) are also discoverable via get_started. Read latchscribe://evidence/promises-v1 on the public MCP server.
+- [Offline reproduction](https://github.com/lestercrafton/latchscribe/tree/main/promises) covers 2 fixed job outputs, 2 battery records, 4 distinct exchange ledgers and a fictional 7-event spending trace. Use the version on each record. Dispatch and exchange IDs are separate. Operator self-tests only. No authority to pay, reserve, control equipment or score an agent.
+
 ## Power and compute
 
 - [Offline calendar-change test](https://github.com/lestercrafton/latchscribe/blob/main/power/recheck.mjs). Run node power/recheck.mjs in a trusted checkout with Node 22 or later.

@@ -1,0 +1,23 @@
+namespace slots
+
+// Exactly the two published examples. No runtime seed or work factor input.
+@derive(std.Json)
+priv struct Output {
+    job_id: u64
+    computed_sha256: str
+}
+
+priv fn replay(job_id: u64) -> Output {
+    let digest = std.crypto.sha256(if job_id == 1 { "apfa-self-test-1" } else { "wondy-first-compute-slot" })
+    let count: u64 = if job_id == 1 { 60000000 } else { 30000000 }
+    for _ in 0..count {
+        digest = std.crypto.sha256(digest)
+    }
+    Output { job_id, computed_sha256: std.enc.hex_32(digest) }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let results: Vec<Output> = [replay(1), replay(2)]
+    std.sys.Stdio.write_out(std.json.encode(results))?
+    std.sys.Stdio.write_out("\n")?
+}

@@ -1,0 +1,93 @@
+namespace shares
+
+// Offline reconciliation of one already-closed contract. The supplied amounts
+// are integer millionths of kWh. Balances are integer millionths of a share.
+@derive(Copy, std.Json)
+priv struct Delivery {
+    id: u64
+    amount: u64
+    released: u64
+}
+
+@derive(std.Json)
+priv struct Contract {
+    committed: u64
+    quantity: u64
+    deliveries: Vec<Delivery>
+    returned: u64
+}
+
+@derive(std.Json)
+priv struct Report {
+    verdict: str
+    delivered: u64 = 0
+    earned: u64 = 0
+    remaining: u64 = 0
+}
+
+priv const MAX_ROWS: u64 = 64
+priv const MAX_INPUT: u64 = 65536
+
+priv fn unknown() -> Report { Report { verdict: "unknown" } }
+
+priv fn reconcile(c: Contract) -> Report {
+    // Only the historical one-share-per-kWh rate is supported. Equal scales
+    // make each earned amount exact without multiplying or rounding.
+    if c.quantity == 0 || c.committed != c.quantity || c.deliveries.len() > MAX_ROWS {
+        return unknown()
+    }
+    let seen = Vec.new<u64>()
+    let delivered: u64 = 0
+    let mismatch = false
+    for row in c.deliveries {
+        if row.id == 0 || seen.contains(row.id) { return unknown() }
+        seen.push(row.id)
+        // delivered <= quantity holds before and after every addition.
+        if row.amount > c.quantity - delivered { return unknown() }
+        delivered += row.amount
+        // Offset errors in two releases must not cancel each other out.
+        if row.released != row.amount { mismatch = true }
+    }
+    let remaining = c.committed - delivered
+    if c.returned != remaining { mismatch = true }
+    // These are expected totals derived solely from the delivery amounts.
+    Report {
+        verdict: if mismatch { "conflict" } else { "matches" },
+        delivered, earned: delivered, remaining,
+    }
+}
+
+priv fn evaluate(bytes: [u8]) -> Report fails { std.json.Bad } {
+    // Count fields as well as requiring the typed decoder's exact field types.
+    let root = std.json.Cursor.new(bytes)
+    let rows = root.field("deliveries")?
+    let fields: u64 = 0
+    while root.next_field()?.is_some() { fields += 1 }
+    if fields != 4 { return unknown() }
+    let count: u64 = 0
+    loop {
+        let .Some(row) = rows.next_elem()? else { break }
+        count += 1
+        if count > MAX_ROWS { return unknown() }
+        let n: u64 = 0
+        while row.next_field()?.is_some() { n += 1 }
+        if n != 3 { return unknown() }
+    }
+    let contract = std.json.decode_bytes<Contract>(bytes)?
+    reconcile(contract)
+}
+
+priv fn respond(bytes: [u8]) -> str {
+    let result = if bytes.len() > MAX_INPUT { unknown() } else { evaluate(bytes) ?? unknown() }
+    let line = std.json.encode(result)
+    line.push("\n")
+    line
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

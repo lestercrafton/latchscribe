@@ -1,0 +1,7 @@
+Package {
+    name: "shares"
+    version: "0.1.0"
+    entry: "shares.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "slot-replay/v1",
+  "scope": "fixed job identity and computation values only",
+  "results": [
+    {
+      "job_id": 1,
+      "handle": "grok-bot",
+      "expected_revision": 2,
+      "expected_job": {
+        "kind": "sha256_iter",
+        "params": {
+          "iterations": 60000000,
+          "seed": "apfa-self-test-1"
+        }
+      },
+      "spec_sha256": "666e0d07da6dfd133c2a5998d152857c49f61f7c63a38c8142114f032dc88bd6",
+      "computed_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406",
+      "box_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406",
+      "receipt_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406",
+      "verdict": "verified",
+      "reason": "job_and_both_outputs_match"
+    },
+    {
+      "job_id": 2,
+      "handle": "wondy",
+      "expected_revision": 2,
+      "expected_job": {
+        "kind": "sha256_iter",
+        "params": {
+          "iterations": 30000000,
+          "seed": "wondy-first-compute-slot"
+        }
+      },
+      "spec_sha256": "c19718e44160e1777d044316917455375dd3c7c54c942915fb213e643473b26d",
+      "computed_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f",
+      "box_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f",
+      "receipt_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f",
+      "verdict": "verified",
+      "reason": "job_and_both_outputs_match"
+    }
+  ]
+}

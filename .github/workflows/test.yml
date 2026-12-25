@@ -28,6 +28,10 @@ jobs:
           node bench/check-report.mjs
           node power/check.mjs fixtures
           node power/recheck.mjs
+          node promises/tests.mjs
+          node promises/test-grant.mjs
+          python3 -IB promises/precision.py
+          python3 -IB promises/window.py
           node site-build.js
       - name: Check the HTTP demo with local fixtures
         run: node tests/mcp_http.js

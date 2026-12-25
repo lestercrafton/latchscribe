@@ -1,0 +1,7 @@
+Package {
+    name: "grant"
+    version: "0.1.0"
+    entry: "grant.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}

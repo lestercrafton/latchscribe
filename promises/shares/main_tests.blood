@@ -1,0 +1,131 @@
+namespace shares
+
+priv fn example() -> Contract {
+    let rows = Vec.new<Delivery>()
+    rows.push(Delivery { id: 101, amount: 123456, released: 123456 })
+    rows.push(Delivery { id: 99, amount: 500000, released: 500000 })
+    Contract { committed: 1000000, quantity: 1000000, deliveries: rows, returned: 376544 }
+}
+
+priv fn is_unknown(r: Report) -> bool {
+    r.verdict == "unknown" && r.delivered == 0 && r.earned == 0 && r.remaining == 0
+}
+
+test "uneven deliveries earn exactly one share per kWh across six decimal places" {
+    let c = example()
+    let expected = r#"{"verdict":"matches","delivered":623456,"earned":623456,"remaining":376544}"#
+    expected.push("\n")
+    assert respond(std.json.encode(c)) == expected
+}
+
+test "empty and zero deliveries return the complete commitment" {
+    let c = example()
+    c.deliveries.clear()
+    c.returned = c.committed
+    let empty = reconcile(c)
+    assert empty.verdict == "matches" && empty.earned == 0 && empty.remaining == 1000000
+    c.deliveries.push(Delivery { id: 1, amount: 0, released: 0 })
+    assert reconcile(c).verdict == "matches"
+}
+
+test "a full delivery leaves nothing to return" {
+    let c = example()
+    c.deliveries.push(Delivery { id: 1, amount: c.returned, released: c.returned })
+    c.returned = 0
+    let r = reconcile(c)
+    assert r.verdict == "matches" && r.delivered == 1000000 && r.remaining == 0
+}
+
+test "offsetting release errors still conflict at the delivery level" {
+    let c = example()
+    for d in mut c.deliveries {
+        if d.id == 101 { d.released += 1 } else { d.released -= 1 }
+    }
+    let r = reconcile(c)
+    assert r.verdict == "conflict"
+    assert r.delivered == 623456 && r.earned == 623456 && r.remaining == 376544
+}
+
+test "a wrong return preserves the expected return and earnings" {
+    let c = example()
+    c.returned = std.u64.MAX
+    let r = reconcile(c)
+    assert r.verdict == "conflict" && r.remaining == 376544 && r.earned == 623456
+}
+
+test "unsupported rates and zero quantities have no inferred totals" {
+    let c = example()
+    c.committed = 2000000
+    assert is_unknown(reconcile(c))
+    c.quantity = 0
+    c.committed = 0
+    c.deliveries.clear()
+    c.returned = 0
+    assert is_unknown(reconcile(c))
+}
+
+test "zero or duplicate IDs invalidate even otherwise balanced rows" {
+    let c = example()
+    c.deliveries.push(Delivery { id: 101, amount: 0, released: 0 })
+    assert is_unknown(reconcile(c))
+    c.deliveries.clear()
+    c.deliveries.push(Delivery { id: 0, amount: 1000000, released: 1000000 })
+    c.returned = 0
+    assert is_unknown(reconcile(c))
+}
+
+test "overflow and overdelivery discard partial totals" {
+    let c = example()
+    c.deliveries.push(Delivery { id: 1, amount: 376545, released: 0 })
+    assert is_unknown(reconcile(c))
+    c.quantity = std.u64.MAX
+    c.committed = c.quantity
+    c.returned = 0
+    c.deliveries.clear()
+    c.deliveries.push(Delivery { id: std.u64.MAX, amount: std.u64.MAX, released: std.u64.MAX })
+    let r = reconcile(c)
+    assert r.verdict == "matches" && r.earned == std.u64.MAX
+    c.deliveries.push(Delivery { id: 1, amount: 1, released: 1 })
+    assert is_unknown(reconcile(c))
+}
+
+test "sixty-four entries fit and the sixty-fifth invalidates the whole run" {
+    let c = example()
+    c.deliveries.clear()
+    c.returned = c.committed - MAX_ROWS
+    for i in 1..=MAX_ROWS { c.deliveries.push(Delivery { id: i, amount: 1, released: 1 }) }
+    assert respond(std.json.encode(c)).contains("matches")
+    c.deliveries.push(Delivery { id: 65, amount: 0, released: 0 })
+    assert is_unknown(reconcile(c))
+    assert respond(std.json.encode(c)).contains("unknown")
+}
+
+test "malformed, repeated and missing fields never produce an inferred match" {
+    let expected = r#"{"verdict":"unknown","delivered":0,"earned":0,"remaining":0}"#
+    expected.push("\n")
+    assert respond("{") == expected
+    assert respond("{}") == expected
+    assert respond(r#"{"committed":1,"quantity":1,"deliveries":[],"returned":1,"returned":1}"#) == expected
+    assert respond(r#"{"committed":1,"quantity":1,"deliveries":[{"id":1,"id":1,"amount":1,"released":1}],"returned":0}"#) == expected
+    assert respond(r#"{"committed":1,"quantity":1,"deliveries":[{"id":1,"amount":1}],"returned":0}"#) == expected
+    assert respond(r#"{"committed":1,"quantity":1,"deliveries":[],"returned":-1}"#) == expected
+    assert respond(r#"{"committed":1,"quantity":1,"deliveries":[],"returned":true}"#) == expected
+}
+
+test "property: arbitrary split plus return conserves every micro-share" (seed: u64) {
+    let tape = std.tape.fresh(seed)
+    let n = tape.draw<u64>()
+    let q = if n == 0 { 1 } else { n }
+    let first = tape.pick(q)
+    let second = if tape.bool() { q - first } else { tape.pick(q - first) }
+    let back = q - first - second
+    let rows = Vec.new<Delivery>()
+    rows.push(Delivery { id: 1, amount: first, released: first })
+    rows.push(Delivery { id: 2, amount: second, released: second })
+    let c = Contract { committed: q, quantity: q, deliveries: rows, returned: back }
+    let r = reconcile(c)
+    assert r.verdict == "matches" && r.delivered == first + second
+    assert r.earned == r.delivered && r.earned + r.remaining == q
+    if back == 0 { c.returned = 1 } else { c.returned -= 1 }
+    assert reconcile(c).verdict == "conflict"
+}

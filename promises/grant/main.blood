@@ -1,0 +1,140 @@
+namespace grant
+
+// A closed simulation. Input supplies the entire run, including identity and
+// limits. No accounts, persistent state, authentication or external actions.
+@derive(std.Json)
+priv struct Event {
+    agent: str
+    key: str
+    cost: u64
+    lost: bool
+}
+
+@derive(std.Json)
+priv struct Run {
+    shared: u64
+    wondy_cap: u64
+    grok_cap: u64
+    per_action: u64
+    events: Vec<Event>
+}
+
+@derive(std.Json)
+priv struct Report {
+    decisions: Vec<str>
+    wondy: u64 = 0
+    grok: u64 = 0
+    total: u64 = 0
+    settlements: u64 = 0
+}
+
+priv const MAX_EVENTS: u64 = 64
+priv const MAX_INPUT: u64 = 65536
+
+priv struct Receipt { wondy: bool, key: str, cost: u64 }
+priv linear struct Permit { receipt: Receipt }
+
+@derive(Copy)
+priv enum Stop { Invalid, Conflict, Reuse, ActionLimit, AgentLimit, SharedLimit }
+
+priv fn valid_key(k: str) -> bool {
+    if k.is_empty() || k.len() > 64 { return false }
+    for i in 0..k.len() {
+        let b = k.byte(i)
+        let ok = (b >= 65 && b <= 90) || (b >= 97 && b <= 122)
+            || (b >= 48 && b <= 57) || b == 45 || b == 95
+        if !ok { return false }
+    }
+    true
+}
+
+// Guard subtraction. An allowed debit can then be added without wrapping.
+priv fn fits(spent: u64, limit: u64, cost: u64) -> bool {
+    spent <= limit && cost <= limit - spent
+}
+
+priv fn authorize(run: Run, e: Event, receipts: Vec<Receipt>, r: Report) -> Permit fails { Stop } {
+    let wondy = e.agent == "wondy"
+    if (!wondy && e.agent != "grok-bot") || e.cost == 0 || !valid_key(e.key) {
+        fail .Invalid
+    }
+    // Only a settlement binds the key. A lost reply never changes the terms.
+    for prior in receipts {
+        if prior.wondy == wondy && prior.key == e.key {
+            if prior.cost != e.cost { fail .Conflict }
+            fail .Reuse
+        }
+    }
+    if e.cost > run.per_action { fail .ActionLimit }
+    let cap = if wondy { run.wondy_cap } else { run.grok_cap }
+    let spent = if wondy { r.wondy } else { r.grok }
+    if !fits(spent, cap, e.cost) { fail .AgentLimit }
+    if !fits(r.total, run.shared, e.cost) { fail .SharedLimit }
+    Permit { receipt: Receipt { wondy, key: e.key.clone(), cost: e.cost } }
+}
+
+priv fn settle(move permit: Permit, mut receipts: Vec<Receipt>, mut r: Report) {
+    let Permit { receipt } = move permit
+    if receipt.wondy { r.wondy += receipt.cost } else { r.grok += receipt.cost }
+    r.total += receipt.cost
+    r.settlements += 1
+    receipts.push(move receipt)
+}
+
+priv fn replay(run: Run) -> Report {
+    let receipts = Vec.new<Receipt>()
+    let r = Report { decisions: Vec.new<str>() }
+    for e in run.events {
+        let decision = try {
+            let permit = authorize(run, e, receipts, r)?
+            settle(move permit, mut receipts, mut r)
+            if e.lost { "settled_lost_reply" } else { "settled" }
+        } catch {
+            Stop.Invalid => "invalid",
+            Stop.Conflict => "conflict",
+            Stop.Reuse => "reuse",
+            Stop.ActionLimit => "action_limit",
+            Stop.AgentLimit => "agent_limit",
+            Stop.SharedLimit => "shared_limit",
+        }
+        r.decisions.push(move decision)
+    }
+    r
+}
+
+// Count object fields in addition to typed decoding, which checks required
+// fields and their types. Reject unexpected and duplicate keys at both levels.
+priv fn evaluate(bytes: [u8]) -> str fails { std.json.Bad } {
+    let root = std.json.Cursor.new(bytes)
+    let events = root.field("events")?
+    let fields: u64 = 0
+    while root.next_field()?.is_some() { fields += 1 }
+    if fields != 5 { return invalid() }
+    let count: u64 = 0
+    loop {
+        let .Some(row) = events.next_elem()? else { break }
+        count += 1
+        if count > MAX_EVENTS { return invalid() }
+        let n: u64 = 0
+        while row.next_field()?.is_some() { n += 1 }
+        if n != 4 { return invalid() }
+    }
+    let run = std.json.decode_bytes<Run>(bytes)?
+    std.json.encode(replay(run))
+}
+
+priv fn invalid() -> str { r#"{"error":"invalid_input"}"# }
+
+priv fn respond(bytes: [u8]) -> str {
+    let out = if bytes.len() > MAX_INPUT { invalid() } else { evaluate(bytes) ?? invalid() }
+    out.push("\n")
+    out
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {
+        if input.len() > MAX_INPUT { break }
+    }
+    std.sys.Stdio.write_out(respond(input))?
+}

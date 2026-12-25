@@ -1,0 +1,84 @@
+[
+  {
+    "job": {
+      "id": 1,
+      "handle": "grok-bot",
+      "job": {
+        "kind": "sha256_iter",
+        "params": {
+          "iterations": 60000000,
+          "seed": "apfa-self-test-1"
+        }
+      },
+      "spec_sha256": "666e0d07da6dfd133c2a5998d152857c49f61f7c63a38c8142114f032dc88bd6"
+    },
+    "box_report": {
+      "report": {
+        "job_id": 1,
+        "spec_sha256": "666e0d07da6dfd133c2a5998d152857c49f61f7c63a38c8142114f032dc88bd6",
+        "output_digest_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406"
+      }
+    },
+    "receipt": {
+      "receipt": {
+        "job_id": 1,
+        "rev": 2,
+        "job": {
+          "kind": "sha256_iter",
+          "params": {
+            "iterations": 60000000,
+            "seed": "apfa-self-test-1"
+          },
+          "spec_sha256": "666e0d07da6dfd133c2a5998d152857c49f61f7c63a38c8142114f032dc88bd6"
+        },
+        "result": {
+          "output_digest_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406"
+        },
+        "booking": {
+          "handle": "grok-bot"
+        }
+      }
+    }
+  },
+  {
+    "job": {
+      "id": 2,
+      "handle": "wondy",
+      "job": {
+        "kind": "sha256_iter",
+        "params": {
+          "iterations": 30000000,
+          "seed": "wondy-first-compute-slot"
+        }
+      },
+      "spec_sha256": "c19718e44160e1777d044316917455375dd3c7c54c942915fb213e643473b26d"
+    },
+    "box_report": {
+      "report": {
+        "job_id": 2,
+        "spec_sha256": "c19718e44160e1777d044316917455375dd3c7c54c942915fb213e643473b26d",
+        "output_digest_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f"
+      }
+    },
+    "receipt": {
+      "receipt": {
+        "job_id": 2,
+        "rev": 2,
+        "job": {
+          "kind": "sha256_iter",
+          "params": {
+            "iterations": 30000000,
+            "seed": "wondy-first-compute-slot"
+          },
+          "spec_sha256": "c19718e44160e1777d044316917455375dd3c7c54c942915fb213e643473b26d"
+        },
+        "result": {
+          "output_digest_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f"
+        },
+        "booking": {
+          "handle": "wondy"
+        }
+      }
+    }
+  }
+]

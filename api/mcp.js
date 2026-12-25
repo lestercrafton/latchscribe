@@ -20,9 +20,10 @@ const INTRO = {
     "Choose changed-key to see why a different key breaks replay at event 2.",
     "Compare a writer requesting deletion with and without hypothetical operator approval.",
     "Try plan_compute_demo on a clear or cloudy morning and replay_dispatch_demo with record 6 or 6-altered.",
+    "Read latchscribe://evidence/promises-v1 for operator examples of work shares, compute, battery delivery and a fictional budget.",
     "For real local policy checks, follow the repository prerequisites and run make demo in a trusted checkout.",
   ],
-  links: { home: SITE + "/", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
+  links: { home: SITE + "/", promises: SITE + "/promises/", evidence: SITE + "/promises/evidence.json", power: SITE + "/power/", powerExamples: SITE + "/power/cases.json", dispatchReview: SITE + "/power/#records", pilots: SITE + "/pilot/", benchmark: SITE + "/benchmark/", notes: SITE + "/notes/", results: SITE + "/benchmark/results.json", demo: SITE + "/demo/", booking: SITE + "/booking/", source: REPO, localMcp: REPO + "/blob/main/MCP.md",
            feedback: REPO + "/issues" },
 };
 
@@ -174,6 +175,7 @@ function simulate({ role, action, remaining = 3, retry = false, approved = false
 
 const RESOURCES = [
   { name: "Quick start", uri: "latchscribe://guide/start", data: INTRO },
+  { name: "APFA operator examples and fictional spending test", uri: "latchscribe://evidence/promises-v1", data: require("../public/promises/evidence.json") },
   ...SCENARIOS.map(name => ({ name: "Example · " + name, uri: "latchscribe://examples/" + name, data: scenario(name) })),
 ].map(({ name, uri, data }) => ({ name, uri, mimeType: "application/json", text: JSON.stringify(data, null, 2) }));
 

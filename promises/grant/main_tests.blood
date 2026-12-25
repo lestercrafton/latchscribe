@@ -1,0 +1,143 @@
+namespace grant
+
+priv fn example() -> Run {
+    Run { shared: 100, wondy_cap: 60, grok_cap: 70, per_action: 50, events: Vec.new<Event>() }
+}
+
+priv fn add(mut trace: Run, agent: str, key: str, cost: u64, lost: bool) {
+    trace.events.push(Event { agent: agent.clone(), key: key.clone(), cost, lost })
+}
+
+test "seven events settle three times and exhaust the shared budget" {
+    let trace = example()
+    add(mut trace, "wondy", "A", 40, true)
+    add(mut trace, "wondy", "A", 40, false)
+    add(mut trace, "wondy", "A", 45, false)
+    add(mut trace, "wondy", "B", 25, false)
+    add(mut trace, "grok-bot", "C", 50, false)
+    add(mut trace, "grok-bot", "D", 15, false)
+    add(mut trace, "wondy", "E", 10, false)
+    let result = respond(std.json.encode(trace))
+    let expected = r#"{"decisions":["settled_lost_reply","reuse","conflict","agent_limit","settled","shared_limit","settled"],"wondy":50,"grok":50,"total":100,"settlements":3}"#
+    expected.push("\n")
+    assert result == expected
+}
+
+test "a key belongs to one agent and only a settlement binds it" {
+    let trace = example()
+    add(mut trace, "wondy", "sale_1-a", 51, false)
+    add(mut trace, "wondy", "sale_1-a", 50, false)
+    add(mut trace, "grok-bot", "sale_1-a", 50, false)
+    add(mut trace, "wondy", "sale_1-a", 50, true)
+    add(mut trace, "grok-bot", "sale_1-a", 51, false)
+    let r = replay(trace)
+    assert r.decisions[0] == "action_limit"
+    assert r.decisions[1] == "settled"
+    assert r.decisions[2] == "settled"
+    assert r.decisions[3] == "reuse"
+    assert r.decisions[4] == "conflict"
+    assert r.wondy == 50 && r.grok == 50 && r.total == 100 && r.settlements == 2
+}
+
+test "denial leaves the next smaller request eligible" {
+    let trace = example()
+    add(mut trace, "wondy", "A", 50, false)
+    add(mut trace, "wondy", "B", 11, false)
+    add(mut trace, "wondy", "B", 10, false)
+    add(mut trace, "grok-bot", "A", 41, false)
+    add(mut trace, "grok-bot", "A", 40, false)
+    let r = replay(trace)
+    assert r.decisions[1] == "agent_limit" && r.decisions[2] == "settled"
+    assert r.decisions[3] == "shared_limit" && r.decisions[4] == "settled"
+    assert r.wondy == 60 && r.grok == 40 && r.total == 100 && r.settlements == 3
+}
+
+test "no authority follows from a lookalike actor or a bad operation key" {
+    let trace = example()
+    add(mut trace, "grok", "A", 1, false)
+    add(mut trace, "Wondy", "A", 1, false)
+    add(mut trace, "owner", "A", 1, false)
+    add(mut trace, "wondy", "", 1, false)
+    add(mut trace, "wondy", "a b", 1, true)
+    add(mut trace, "wondy", "a/b", 1, false)
+    add(mut trace, "wondy", "é", 1, false)
+    add(mut trace, "wondy", "A", 0, true)
+    add(mut trace, "wondy", "12345678901234567890123456789012345678901234567890123456789012345", 1, true)
+    let r = replay(trace)
+    for decision in r.decisions { assert decision == "invalid" }
+    assert r.total == 0 && r.settlements == 0
+    assert valid_key("1234567890123456789012345678901234567890123456789012345678901234")
+}
+
+test "zero caps deny in action then agent then shared order" {
+    let trace = example()
+    trace.shared = 0
+    trace.wondy_cap = 0
+    trace.per_action = 0
+    add(mut trace, "wondy", "A", 1, false)
+    add(mut trace, "grok-bot", "A", 1, false)
+    let zero = replay(trace)
+    assert zero.decisions[0] == "action_limit" && zero.total == 0
+    trace.per_action = 1
+    let r = replay(trace)
+    assert r.decisions[0] == "agent_limit" && r.decisions[1] == "shared_limit"
+    assert r.total == 0 && r.settlements == 0
+}
+
+test "the largest u64 settlement cannot wrap either ledger" {
+    let trace = Run {
+        shared: std.u64.MAX, per_action: std.u64.MAX,
+        wondy_cap: std.u64.MAX, grok_cap: std.u64.MAX, events: Vec.new<Event>(),
+    }
+    add(mut trace, "wondy", "A", std.u64.MAX, true)
+    add(mut trace, "wondy", "A", std.u64.MAX, false)
+    add(mut trace, "wondy", "B", 1, false)
+    add(mut trace, "grok-bot", "A", 1, false)
+    let r = replay(trace)
+    assert r.wondy == std.u64.MAX && r.grok == 0 && r.total == std.u64.MAX
+    assert r.decisions[1] == "reuse" && r.decisions[2] == "agent_limit"
+    assert r.decisions[3] == "shared_limit" && r.settlements == 1
+}
+
+test "typed boundary rejects malformed, extra, duplicate and missing fields" {
+    assert respond("{}").contains("invalid_input")
+    assert respond("[]").contains("invalid_input")
+    assert respond(r#"{"shared":5,"wondy_cap":5,"grok_cap":5,"per_action":5,"events":[],"owner":true}"#).contains("invalid_input")
+    assert respond(r#"{"shared":5,"wondy_cap":5,"grok_cap":5,"per_action":5,"events":[{"agent":"wondy","key":"A","cost":1,"lost":false,"lost":false}]}"#).contains("invalid_input")
+    assert respond(r#"{"shared":5,"wondy_cap":5,"grok_cap":5,"per_action":5,"events":[{"agent":"wondy","key":"A","lost":false}]}"#).contains("invalid_input")
+    assert respond(r#"{"shared":5,"wondy_cap":5,"grok_cap":5,"per_action":5,"events":[{"agent":"wondy","key":"A","cost":-1,"lost":false}]}"#).contains("invalid_input")
+    assert respond(r#"{"shared":5,"wondy_cap":5,"grok_cap":5,"per_action":5,"events":[{"agent":"wondy","key":"A","cost":true,"lost":false}]}"#).contains("invalid_input")
+}
+
+test "a trace can have zero through 64 events" {
+    let trace = example()
+    assert respond(std.json.encode(trace)).contains(r#""decisions":[]"#)
+    for i in 0..MAX_EVENTS { add(mut trace, "wondy", "$i", 1, true) }
+    let output = respond(std.json.encode(trace))
+    assert !output.contains("invalid_input") && output.len() < 2048
+    add(mut trace, "wondy", "overflow", 1, false)
+    assert respond(std.json.encode(trace)).contains("invalid_input")
+}
+
+test "property: one retry cannot debit a second time" (seed: u64) {
+    let tape = std.tape.fresh(seed)
+    let trace = example()
+    trace.shared = tape.pick(81)
+    trace.wondy_cap = tape.pick(81)
+    trace.grok_cap = tape.pick(81)
+    trace.per_action = tape.pick(81)
+    let wondy = tape.bool()
+    let who = if wondy { "wondy" } else { "grok-bot" }
+    let cap = if wondy { trace.wondy_cap } else { trace.grok_cap }
+    let cost = tape.pick(41)
+    add(mut trace, who, "x", cost, tape.bool())
+    add(mut trace, who, "x", cost, tape.bool())
+    let r = replay(trace)
+    let allowed = cost > 0 && cost <= cap && cost <= trace.shared && cost <= trace.per_action
+    if allowed {
+        assert r.settlements == 1 && r.total == cost && r.decisions[1] == "reuse"
+    } else {
+        assert r.settlements == 0 && r.total == 0 && r.decisions[1] == r.decisions[0]
+    }
+    assert r.wondy + r.grok == r.total
+}

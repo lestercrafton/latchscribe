@@ -1,0 +1,101 @@
+{
+  "passed": 16,
+  "cases": [
+    {
+      "job_id": 1,
+      "case": "published",
+      "verdict": "verified",
+      "reason": "job_and_both_outputs_match"
+    },
+    {
+      "job_id": 1,
+      "case": "receipt_only",
+      "verdict": "contradicted",
+      "reason": "reports_disagree"
+    },
+    {
+      "job_id": 1,
+      "case": "same_wrong_output_twice",
+      "verdict": "contradicted",
+      "reason": "both_reports_disagree_with_replay"
+    },
+    {
+      "job_id": 1,
+      "case": "result_missing",
+      "verdict": "insufficient_evidence",
+      "reason": "missing_fields"
+    },
+    {
+      "job_id": 1,
+      "case": "changed_job",
+      "verdict": "contradicted",
+      "reason": "wrong_spec"
+    },
+    {
+      "job_id": 1,
+      "case": "new_revision",
+      "verdict": "insufficient_evidence",
+      "reason": "unreviewed_revision"
+    },
+    {
+      "job_id": 1,
+      "case": "other_slot",
+      "verdict": "contradicted",
+      "reason": "wrong_job_id"
+    },
+    {
+      "job_id": 1,
+      "case": "wrong_spec_digest",
+      "verdict": "contradicted",
+      "reason": "spec_digest_differs"
+    },
+    {
+      "job_id": 2,
+      "case": "published",
+      "verdict": "verified",
+      "reason": "job_and_both_outputs_match"
+    },
+    {
+      "job_id": 2,
+      "case": "receipt_only",
+      "verdict": "contradicted",
+      "reason": "reports_disagree"
+    },
+    {
+      "job_id": 2,
+      "case": "same_wrong_output_twice",
+      "verdict": "contradicted",
+      "reason": "both_reports_disagree_with_replay"
+    },
+    {
+      "job_id": 2,
+      "case": "result_missing",
+      "verdict": "insufficient_evidence",
+      "reason": "missing_fields"
+    },
+    {
+      "job_id": 2,
+      "case": "changed_job",
+      "verdict": "contradicted",
+      "reason": "wrong_spec"
+    },
+    {
+      "job_id": 2,
+      "case": "new_revision",
+      "verdict": "insufficient_evidence",
+      "reason": "unreviewed_revision"
+    },
+    {
+      "job_id": 2,
+      "case": "other_slot",
+      "verdict": "contradicted",
+      "reason": "wrong_job_id"
+    },
+    {
+      "job_id": 2,
+      "case": "wrong_spec_digest",
+      "verdict": "contradicted",
+      "reason": "spec_digest_differs"
+    }
+  ]
+}

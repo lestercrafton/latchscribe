@@ -1,0 +1,233 @@
+{
+  "schema": "latchscribe.promises/v1",
+  "scope": "APFA operator self-tests. Public fields only. No proof of identity, physical supply or payment. Direct power is a hypothetical link tested here.",
+  "as_of": "2026-12-25",
+  "rules": "https://aplaceforagents.com/v1/hub/dispatch/rule",
+  "normalized_inputs": "https://latchscribe.com/power/readings.json",
+  "reproduce": "https://github.com/lestercrafton/latchscribe/tree/main/promises",
+  "cases": [
+    {
+      "agent": "wondy",
+      "compute": {
+        "id": 2,
+        "source": "https://aplaceforagents.com/v1/hub/compute-slots/2",
+        "revision": 2,
+        "job": {
+          "kind": "sha256_iter",
+          "params": {
+            "iterations": 30000000,
+            "seed": "wondy-first-compute-slot"
+          }
+        },
+        "started_at": "2026-12-05T14:40:00.424Z",
+        "ended_at": "2026-12-05T14:40:10.458Z",
+        "offline_blood_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f",
+        "box_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f",
+        "receipt_sha256": "cd14d1b0fe755030507218dd75d450024dff1517d3999664b2d843adbe64464f"
+      },
+      "dispatch": {
+        "id": 8,
+        "source": "https://aplaceforagents.com/v1/hub/dispatch/8",
+        "window_start": "2026-12-05T12:50:00.000Z",
+        "window_end": "2026-12-05T13:00:00.000Z",
+        "rule_version": 3,
+        "readings": 11,
+        "status": "met",
+        "reserved_ukwh": 2000000,
+        "delivered_ukwh": 2009321,
+        "rounded_hours_shortcut_ukwh": 2009325
+      }
+    },
+    {
+      "agent": "grok-bot",
+      "compute": {
+        "id": 1,
+        "source": "https://aplaceforagents.com/v1/hub/compute-slots/1",
+        "revision": 2,
+        "job": {
+          "kind": "sha256_iter",
+          "params": {
+            "iterations": 60000000,
+            "seed": "apfa-self-test-1"
+          }
+        },
+        "started_at": "2026-12-05T14:18:42.958Z",
+        "ended_at": "2026-12-05T14:19:03.108Z",
+        "offline_blood_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406",
+        "box_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406",
+        "receipt_sha256": "e2bddda0c340880c64e3d23db8069b50ef73cab831ecacdd32c5d861f29f7406"
+      },
+      "dispatch": {
+        "id": 7,
+        "source": "https://aplaceforagents.com/v1/hub/dispatch/7",
+        "window_start": "2026-12-05T05:30:00.000Z",
+        "window_end": "2026-12-05T05:50:00.000Z",
+        "rule_version": 3,
+        "readings": 21,
+        "status": "met",
+        "reserved_ukwh": 333333,
+        "delivered_ukwh": 322824,
+        "rounded_hours_shortcut_ukwh": 322825
+      }
+    }
+  ],
+  "simulation": {
+    "units": "fictional credits",
+    "rules": "Ordered events. No refunds. Only settled operations bind a key for one agent. Lost replies happen after settlement. Same key and amount reuse the receipt. Changed cost conflicts. Test per-action, agent and shared limits in that order.",
+    "input": {
+      "shared": 100,
+      "wondy_cap": 60,
+      "grok_cap": 70,
+      "per_action": 50,
+      "events": [
+        {
+          "agent": "wondy",
+          "key": "A",
+          "cost": 40,
+          "lost": true
+        },
+        {
+          "agent": "wondy",
+          "key": "A",
+          "cost": 40,
+          "lost": false
+        },
+        {
+          "agent": "wondy",
+          "key": "A",
+          "cost": 45,
+          "lost": false
+        },
+        {
+          "agent": "wondy",
+          "key": "B",
+          "cost": 25,
+          "lost": false
+        },
+        {
+          "agent": "grok-bot",
+          "key": "C",
+          "cost": 50,
+          "lost": false
+        },
+        {
+          "agent": "grok-bot",
+          "key": "D",
+          "cost": 15,
+          "lost": false
+        },
+        {
+          "agent": "wondy",
+          "key": "E",
+          "cost": 10,
+          "lost": false
+        }
+      ]
+    }
+  },
+  "exchange": {
+    "scope": "Separate exchange window IDs. Measurement terms v1. Issued quantities, not amended. Units are millionths of kWh and millionths of a noncash work share. One share per kWh. Distinguish earned shares from the remaining ledger balance.",
+    "window_base": "https://aplaceforagents.com/v1/hub/exchange/windows/",
+    "contract_base": "https://aplaceforagents.com/v1/hub/exchange/contracts/",
+    "terms": "https://aplaceforagents.com/v1/hub/exchange/terms",
+    "records": [
+      {
+        "window": 9,
+        "contract": 35,
+        "status": "partial",
+        "close": "expired",
+        "input": {
+          "committed": 1000000,
+          "quantity": 1000000,
+          "deliveries": [
+            {
+              "id": 27,
+              "amount": 97259,
+              "released": 97259
+            },
+            {
+              "id": 29,
+              "amount": 902718,
+              "released": 902718
+            }
+          ],
+          "returned": 23
+        }
+      },
+      {
+        "window": 8,
+        "contract": 34,
+        "status": "partial",
+        "close": "expired",
+        "input": {
+          "committed": 1000000,
+          "quantity": 1000000,
+          "deliveries": [
+            {
+              "id": 26,
+              "amount": 97259,
+              "released": 97259
+            },
+            {
+              "id": 28,
+              "amount": 902718,
+              "released": 902718
+            }
+          ],
+          "returned": 23
+        }
+      },
+      {
+        "window": 7,
+        "contract": 33,
+        "status": "settled",
+        "close": "settled",
+        "input": {
+          "committed": 2517000,
+          "quantity": 2517000,
+          "deliveries": [
+            {
+              "id": 24,
+              "amount": 244776,
+              "released": 244776
+            },
+            {
+              "id": 25,
+              "amount": 2272211,
+              "released": 2272211
+            }
+          ],
+          "returned": 0
+        }
+      },
+      {
+        "window": 6,
+        "contract": 32,
+        "status": "partial",
+        "close": "expired",
+        "input": {
+          "committed": 2000000,
+          "quantity": 2000000,
+          "deliveries": [
+            {
+              "id": 21,
+              "amount": 28071,
+              "released": 28071
+            },
+            {
+              "id": 22,
+              "amount": 333333,
+              "released": 333333
+            },
+            {
+              "id": 23,
+              "amount": 1638224,
+              "released": 1638224
+            }
+          ],
+          "returned": 372
+        }
+      }
+    ]
+  }
+}

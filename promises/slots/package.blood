@@ -1,0 +1,7 @@
+Package {
+    name: "slots"
+    version: "0.1.0"
+    entry: "slots.main"
+    caps: [.Stdio]
+    toolchain: "0.0.21"
+}
