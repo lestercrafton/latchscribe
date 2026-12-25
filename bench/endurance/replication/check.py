@@ -19,6 +19,10 @@ def rows(path):
 
 def paired(table):
     require(len(table)==48)
+    for a,b in zip(table[::2],table[1::2]):
+        require(all(a[k]==b[k] for k in ('trial','workload','concurrency')))
+        order = ('session','connected')
+        require((a['policy'],b['policy'])==(order if int(a['trial'])%2 else order[::-1]))
     report = []
     for kind in ('distinct', 'retry'):
         for n in ('1','16'):
@@ -42,7 +46,34 @@ def paired(table):
     return report
 
 
+HERE = Path(__file__).resolve().parent
+
+
+def match_million(path):
+    data=rows(path)
+    baseline=rows(HERE.parent/'million.csv')
+    fields=['batch','shard','created','reused','blocked','read','awaiting_approval','replayed']
+    require(len(data)==100 and [[r[k] for k in fields] for r in data]==
+            [[r[k] for k in fields] for r in baseline])
+    return sum(int(r['replayed']) for r in data)
+
+
+def saved():
+    stops = rows(HERE/'mac-restart.csv')
+    require(len(stops)==10000)
+    for i,r in enumerate(stops):
+        require((int(r['shard']),int(r['trial']))==(i//1250,1+i%1250))
+        expected = ('after','reused') if i%2 else ('before','created')
+        require((r['kill_relative_to_commit'],r['recovery'])==expected and int(r['restart_us'])>0)
+    return dict(mac_restarts=len(stops),
+                replayed={k:match_million(HERE/(k+'-million.csv')) for k in ('linux','mac','mac-control','mac-metered')},
+                paired={k:paired(rows(HERE/(k+'.csv'))) for k in ('mac-pilot','mac','linux','mac-final')})
+
+
 if __name__=='__main__':
+    if sys.argv[1:]==['saved']:
+        print(json.dumps(saved(),indent=2))
+        sys.exit(0)
     action,folder=sys.argv[1:]
     root=Path(folder)
     if action=='load':
@@ -55,11 +86,7 @@ if __name__=='__main__':
         require(counts=={('before','created'):500,('after','reused'):500})
         print('Race verified with one winner and 999 denials. Recovery counts',counts)
     elif action=='million':
-        data=rows(root/'million.csv')
-        baseline=rows(Path(__file__).resolve().parents[1]/'million.csv')
-        fields=['batch','shard','created','reused','blocked','read','awaiting_approval','replayed']
-        require(len(data)==100 and [[r[k] for k in fields] for r in data]==
-                [[r[k] for k in fields] for r in baseline])
+        require(match_million(root/'million.csv')==1000000)
         require(sorted(rows(root/'approvals.csv'),key=lambda r:(r['shard'],r['batch']))==
                 sorted(rows(Path(__file__).resolve().parents[1]/'approvals.csv'),key=lambda r:(r['shard'],r['batch'])))
         print('All 100 database counts matched the Mac, including every approval check and replay total.')

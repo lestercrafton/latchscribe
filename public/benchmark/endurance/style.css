@@ -15,7 +15,7 @@ h1{font-size:clamp(44px,5.8vw,74px);text-wrap:balance}
 .mix li::before{content:"";width:10px;height:10px;border-radius:3px}
 .mix b{font-variant-numeric:tabular-nums;margin-left:auto}
 aside p{margin-top:14px}
-.controls{display:flex;align-items:center;gap:18px;margin-block:26px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-block:26px}
 label{display:grid;font-weight:620;font-size:14px;gap:6px}
 select{color:var(--ink);background:white;font:400 16px/1.5 system-ui;padding:11px 30px 11px 12px;border:1px solid #6c9188;border-radius:8px;min-width:0;width:100%;cursor:pointer}
 select:focus-visible{outline:3px solid #ad6105;outline-offset:3px}
@@ -34,6 +34,10 @@ td,th{font-variant-numeric:tabular-nums}
 #rates meter::-webkit-meter-bar{background:#c4d7cc}
 #rates meter::-webkit-meter-optimum-value{background:var(--green)}
 #rates meter::-moz-meter-bar{background:var(--green)}
+.repeat{margin-top:38px;padding-top:30px;border-top:1px solid var(--line)}
+.repeat h3{font:normal 32px/1.2 Georgia,serif;letter-spacing:-.025em}
+#replication{scroll-margin-top:30px}
+#machines td{white-space:nowrap}
 .tests{display:grid;grid-template-columns:1fr 1fr;column-gap:5%;margin-top:30px}
 article{border-top:1px solid var(--line);padding:24px 0}
 article h3{font-size:15px;color:var(--green)}
