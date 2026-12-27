@@ -48,6 +48,8 @@ Use a trusted operator to configure one process per role. In a client that suppo
 
 The first launch initializes a new database with a three-draft limit. For a different limit, initialize it once before starting the bridge.
 
+See [DESK.md](DESK.md#unit-budgets-desk-25-vs-stdio-3) for a worked example comparing the 25-unit desk default with the 3-unit stdio default.
+
 ```sh
 python3 latch.py --db /private/directory/drafts.sqlite3 init --limit 20
 ```

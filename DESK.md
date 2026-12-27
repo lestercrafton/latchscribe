@@ -15,6 +15,30 @@ New desk databases start with 25 units. Existing databases keep their original l
 
 To review drafts created through [MCP](MCP.md) or the CLI, open their exact database from the LatchScribe directory. Use an absolute path.
 
+## Unit budgets: desk (25) vs. stdio (3)
+
+A desk database starts with 25 creation units; a CLI or stdio database starts with 3. The limit is set once at init and never changes for an existing database.
+
+**Worked example** (same temporary database, both tools):
+
+```sh
+# 1. Create a temporary database with the desk default (25 units).
+python3 -I -B latch.py --db /tmp/scratchpad/demo.sqlite3 init --limit 25
+
+# 2. Save one draft through the desk (costs 1 unit, 24 remain).
+python3 -I -B desk.py --db /tmp/scratchpad/demo.sqlite3
+#   -> Compose -> Save draft.  Budget: 24.
+
+# 3. Open the same database via stdio bridge (same 25-unit budget).
+python3 -I -B mcp_stdio.py --db /tmp/scratchpad/demo.sqlite3 --agent writer
+#   -> save_draft subject="hello" body="world"  (costs 1 unit, 23 remain)
+
+# 4. Retry the identical save (same request key) -- spends 0 extra units.
+#   -> save_draft subject="hello" body="world"  (budget stays 23)
+```
+
+An identical retry never spends a second unit, so a lost acknowledgement does not cost extra. See [MCP.md](MCP.md) for the bridge setup.
+
 ```sh
 python3 -I -B desk.py --db "/private/directory/drafts.sqlite3"
 ```
