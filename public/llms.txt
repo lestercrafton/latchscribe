@@ -2,7 +2,12 @@
 
 > An open-source local agent tool runtime with a Blood policy, SQLite receipts, operator approvals and offline decision replay. The hosted MCP server is a read-only simulation.
 
-## Contribute
+## Try a recorded retry
+
+- [Retry after deletion](https://latchscribe.com/demo/late-retry/) or [change the text](https://latchscribe.com/demo/changed-content/). These browser challenges use the same synthetic events as the public `inspect_trace` tool.
+- [Hosted MCP status](https://glama.ai/mcp/connectors/com.latchscribe/latchscribe) · [Server listing](https://glama.ai/mcp/servers/lestercrafton/latchscribe) · [GitHub](https://github.com/lestercrafton/latchscribe)
+
+## Getting involved
 
 [Find an open first issue](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22), [ask for a task](https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml) or read the [contributor guide](https://github.com/lestercrafton/latchscribe/blob/main/CONTRIBUTING.md). Check existing work before starting. Small draft pull requests are welcome. Use synthetic data and keep security reports private.
 

@@ -166,7 +166,7 @@ input {padding:11px 13px; width:100%; border:1px solid #adc3b9; border-radius:8p
 }
 @media (max-width:610px) {
   .track {padding:16px 16px 11px}
-  #rail {display:block; overflow-y:auto; max-height:255px; padding:5px 0; scroll-snap-type:y proximity}
+  #rail {display:block; overflow-y:auto; max-height:238px; padding:5px 0; scroll-snap-type:y proximity}
   .trackHead .eyebrow {font-size:10px; letter-spacing:1.1px; gap:6px}
   #progress {font-size:11px}
   .node {text-align:left; display:grid; grid-template-columns:42px minmax(0,1fr); grid-template-rows:auto auto; gap:0 18px; width:100%; padding:12px 10px; height:76px; scroll-snap-align:start}
@@ -201,6 +201,48 @@ input {padding:11px 13px; width:100%; border:1px solid #adc3b9; border-radius:8p
   h1 {font-size:34px}
 }
 @media (prefers-reduced-motion:reduce) {* {transition:none!important; scroll-behavior:auto!important}}
+#headline:focus {outline:none}
+/* A challenge is just a question before a public trace. */
+#puzzle {padding-top:clamp(26px,5vw,64px)}
+#question {margin:10px 0 30px;font-size:clamp(35px,4.8vw,60px);text-wrap:balance}
+.testcase {display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:20px;box-shadow:0 8px 24px #132d2910,0 0 0 1px var(--line)}
+.storyboard,.answers {padding:clamp(25px,3.5vw,48px)}
+.storyboard {border-radius:20px 0 0 20px;background:radial-gradient(#a3efcc1b .9px,transparent 1px) 0 0/16px 16px,var(--night)}
+.storyboard .eyebrow {color:var(--glow)}
+.storyboard ol {list-style:none;padding:0;margin:24px 0 0}
+.storyboard li {position:relative;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.storyboard li+li {margin-top:28px}
+.storyboard li:not(:last-child)::after {content:"";border-left:1px dashed #77a89a;position:absolute;left:23px;top:48px;bottom:-27px}
+.storyboard li span {width:47px;height:47px;border:1px solid #518877;background:#19433e;color:var(--glow);display:grid;place-items:center;border-radius:50%}
+.storyboard li:last-child span {color:var(--warn);border-color:#b59365}
+.storyboard svg {width:23px;height:23px}
+.storyboard strong {font-size:18px;letter-spacing:-.3px}
+.storyboard p {margin-top:3px;color:#d7e8e3}
+.answers p {color:var(--muted);margin:6px 0 20px}
+.answers [data-choice] {display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border:1px solid #bdcec7;border-radius:10px;margin-top:10px}
+.answers [data-choice] span {font:600 13px var(--mono);background:#e7f2ea;color:#105a49;min-width:28px;line-height:28px;border-radius:6px;text-align:center}
+.answers [data-choice]:hover,.answers [data-choice]:focus-visible {background:#f0faf4;border-color:var(--teal)}
+#skipQuestion,.next a,.next button {font-size:14px;font-weight:600;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+#skipQuestion {margin-top:22px}
+.next {margin-top:25px;flex-wrap:wrap;gap:13px 24px}
+.next .btn {margin-left:auto;text-decoration:none;padding:8px 14px;color:var(--ink)}
+.next a:focus-visible {outline:3px solid var(--teal);outline-offset:4px}
+#linkText {max-width:100%;margin-top:12px}
+@media(max-width:760px){
+  .testcase {grid-template-columns:1fr}
+  .storyboard {border-radius:20px 20px 0 0}
+  .storyboard,.answers {padding:21px}
+  .storyboard li {gap:12px}
+  .storyboard li+li,.storyboard ol {margin-top:14px}
+  .storyboard li:not(:last-child)::after {bottom:-13px;left:18px;top:37px}
+  .storyboard li span {width:37px;height:37px}
+  .storyboard svg {width:19px;height:19px}
+  .storyboard strong {font-size:16px}
+  .storyboard p,.answers p,.answers [data-choice] {font-size:14px}
+  #question {margin-bottom:19px}
+  .answers [data-choice] {padding:10px}
+  .next .btn {margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -244,15 +286,17 @@ input {padding:11px 13px; width:100%; border:1px solid #adc3b9; border-radius:8p
 </header>
 <main class="wrap">
   <p id="fileError" role="alert" hidden></p>
+  <!-- challenge -->
+  <div id="review">
   <section class="hero row between" aria-labelledby="headline">
     <div>
-      <div class="eyebrow">Interactive illustration</div>
-      <h1 id="headline">The draft survived a lost reply.</h1>
+      <div class="eyebrow" id="verdict">Interactive illustration</div>
+      <h1 id="headline" tabindex="-1" aria-describedby="verdict intro">The draft survived a lost reply.</h1>
       <p id="intro" class="lead">The agent retries a save, then tries to send the draft. Follow each decision or replay the trace.</p>
     </div>
     <div class="row metrics" aria-label="Recorded totals">
       <div class="metric"><b id="saves">1</b><span id="saveLabel">Draft created</span></div>
-      <div class="metric"><b id="sends">0</b><span>Emails sent</span></div>
+      <div class="metric"><b id="sends">0</b><span id="secondLabel">Emails sent</span></div>
     </div>
   </section>
   <section class="inspector" aria-label="Trace walkthrough">
@@ -301,10 +345,20 @@ input {padding:11px 13px; width:100%; border:1px solid #adc3b9; border-radius:8p
       </section>
     </div>
   </section>
+  </div>
+  <div class="next row">
+    <a id="lateLink" href="https://latchscribe.com/demo/late-retry/">Try a retry after deletion</a>
+    <a id="changedLink" href="https://latchscribe.com/demo/changed-content/">Try changing the text</a>
+    <button id="copyLink" hidden>Copy challenge link</button>
+    <a href="https://github.com/lestercrafton/latchscribe#community-replay-cases">Replay with Blood</a>
+    <a href="https://github.com/lestercrafton/latchscribe/discussions/4">Discuss the result</a>
+    <a class="btn outline" href="https://github.com/lestercrafton/latchscribe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.7 15 9l6.8.8-5 4.8 1.3 6.7-6.1-3.2-6.1 3.2 1.3-6.7-5-4.8L9 9z"/></svg>Star on GitHub</a>
+  </div>
+  <input id="linkText" aria-label="Public challenge link to copy" readonly hidden>
   <div id="announce" role="status" aria-atomic="true" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div>
 </main>
 <footer class="wrap row between">
-  <span class="row"><svg aria-hidden="true"><use href="#lock"/></svg>Files stay in this tab. The JavaScript illustration checks the trace locally. Only the CLI runs the Blood policy.</span>
+  <span class="row"><svg aria-hidden="true"><use href="#lock"/></svg>Files stay in this tab. The JavaScript illustration checks the trace locally. Use the local CLI to replay with Blood.</span>
   <a href="https://github.com/lestercrafton/latchscribe" target="_blank" rel="noopener noreferrer">Source on GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
 </footer>
 <dialog id="editDialog" aria-labelledby="editHeading" aria-describedby="editHelp">
@@ -355,6 +409,7 @@ const pretty = value => value.replaceAll("_", " ");
 const number = value => String(value).padStart(2,"0");
 const rail = byId("rail");
 let events, index, timer, replay, check, mismatch, entries, offset;
+const deletedAt = new Map();
 function describe(e) {
   const operation = actions.get(e.action) || e.action;
   if (e.decision === "deny") {
@@ -375,10 +430,14 @@ function describe(e) {
   }
   if (e.decision === "deduplicate") {
     const create = e.action === "draft.create";
+    if (create && deletedAt.get(e.target) < e.seq) {
+      return ["retry","Retry save","Receipt reused","","The ID came back. The draft stayed deleted.",
+        "The first save recorded “" + e.target + "”. The retry returns that ID. It costs nothing and leaves the draft deleted."];
+    }
     return ["retry",create ? "Retry save" : "Retry request","Original result reused","",
-      create ? "One retry, still one draft." : "The earlier result was reused.",
+      create ? "The original save receipt came back." : "The earlier result was reused.",
       "The operation key “" + e.key + "” and request details matched a completed request. LatchScribe returned " +
-      (create ? "the existing draft ID without saving a second copy." : "its original result without repeating the operation.")];
+      (create ? "the original draft ID without saving a second copy." : "its original result without repeating the operation.")];
   }
   if (e.outcome === "response_lost" && e.action === "draft.create") {
     return ["save","Save draft","Saved · Reply lost","warn","The save worked. The reply didn’t.",
@@ -447,7 +506,7 @@ function showEvent(e) {
   put("title",title);
   put("story",story);
   const used = e.spent + (e.decision === "allow" ? e.units : 0);
-  put("used",used + " of " + e.limit + " units");
+  put("used",used + " of " + e.limit + (e.limit === 1 ? " unit" : " units"));
   byId("meter").max = Math.max(1, e.limit);
   byId("meter").value = used;
   byId("meter").setAttribute("aria-valuetext", byId("used").textContent);
@@ -653,7 +712,20 @@ function reset() {
 function load(records, name = "") {
   pause();
   events = records;
+  deletedAt.clear();
+  for (const e of records) {
+    if (e.action === "draft.delete" && e.decision === "allow" && e.outcome === "deleted" && !deletedAt.has(e.target))
+      deletedAt.set(e.target,e.seq);
+  }
+  if (puzzle) puzzle.hidden = true;
+  byId("review").hidden = false;
+  byId("copyLink").hidden = true;
+  byId("linkText").hidden = true;
+  byId("lateLink").hidden = byId("changedLink").hidden = false;
+  put("secondLabel","Emails sent");
+  put("verdict","Interactive illustration");
   byId("fileError").hidden = true;
+  put("restore","Use sample");
   byId("restore").hidden = !name;
   put("fileName",name || "Built-in sample");
   put("headline", name ? "Trace inspector" : "The draft survived a lost reply.");
@@ -736,7 +808,7 @@ byId("play").addEventListener("click",() => timer ? select(index) : start());
 byId("prevStep").addEventListener("click",() => select(index-1));
 byId("nextStep").addEventListener("click",() => select(index+1));
 byId("replay").addEventListener("click",() => replay ? reset() : beginReplay());
-byId("restore").addEventListener("click",() => load(sample));
+byId("restore").addEventListener("click",showSample);
 byId("asFields").addEventListener("click",() => setFormat(false));
 byId("asJSON").addEventListener("click",() => setFormat(true));
 byId("open").addEventListener("click",() => {select(index); byId("file").click();});
@@ -752,8 +824,68 @@ byId("file").addEventListener("change", async event => {
     byId("fileError").hidden = false;
   }
 });
+// A challenge URL only ever identifies a fixed, synthetic example. Never
+// put a local filename, operation key, answer or trace in a URL or clipboard.
+const puzzle = byId("puzzle");
+const challenge = puzzle ? JSON.parse(byId("caseData").textContent) : null;
+const copyLink = byId("copyLink");
+function showChallengeLinks() {
+  copyLink.hidden = false;
+  put("copyLink","Copy challenge link");
+  for (const id of ["lateLink","changedLink"]) byId(id).hidden = byId(id).href === challenge.url;
+}
+function showSample() {
+  load(sample);
+  if (!puzzle) return;
+  puzzle.hidden = false;
+  byId("review").hidden = true;
+  put("fileName","Synthetic example");
+  showChallengeLinks();
+}
+function reveal(answer) {
+  const records = parseTrace(JSON.stringify(challenge.trace));
+  const totals = checkTrace(records);
+  if (totals.index !== -1 || totals.drafts !== challenge.remaining || totals.spent !== 1) {
+    put("fileError","The example is inconsistent. Use the original JSON to check this trace.");
+    byId("fileError").hidden = false;
+    return;
+  }
+  load(records);
+  put("fileName","Synthetic example");
+  put("verdict",answer === null ? "Recorded outcome" :
+    answer === challenge.correct ? "Correct prediction" : "Here’s what happened");
+  put("headline",challenge.result);
+  put("intro",challenge.why);
+  put("saves",totals.drafts);
+  put("saveLabel",totals.drafts === 1 ? "Draft left" : "Drafts left");
+  put("sends",totals.spent);
+  put("secondLabel","Unit spent");
+  showChallengeLinks();
+  put("restore","Try again");
+  byId("restore").hidden = false;
+  select(challenge.event-1);
+  byId("headline").focus();
+}
+if (puzzle) {
+  for (const choice of puzzle.querySelectorAll("[data-choice]")) {
+    choice.addEventListener("click",() => reveal(Number(choice.dataset.choice)));
+  }
+  byId("skipQuestion").addEventListener("click",() => reveal(null));
+  copyLink.addEventListener("click",async () => {
+    try {
+      await navigator.clipboard.writeText(challenge.url);
+      put("copyLink","Link copied");
+    } catch {
+      if (copyLink.hidden) return;
+      const field = byId("linkText");
+      field.value = challenge.url;
+      field.hidden = false;
+      field.select();
+    }
+  });
+}
 window.addEventListener("resize", centerCurrent);
-load(sample);
+showSample();
 </script>
 </body>
 </html>

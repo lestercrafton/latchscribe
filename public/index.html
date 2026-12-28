@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LatchScribe · Give agents permission to draft</title>
+<title>LatchScribe · Safe retries for AI agent drafts with MCP</title>
 <meta name="description" content="Let an AI agent draft without giving it a send button. Try a lost-reply simulation, connect a read-only MCP server, or run the open-source Blood policy locally.">
 <link rel="canonical" href="https://latchscribe.com/">
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
@@ -20,6 +20,7 @@
 </head>
 <body>
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2.7 15 9l6.8.8-5 4.8 1.3 6.7-6.1-3.2-6.1 3.2 1.3-6.7-5-4.8L9 9z"/></symbol>
 <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="ext" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
@@ -32,16 +33,17 @@
 <header><div class="wrap nav">
 <a href="/" class="brand"><img src="/mark.svg" width="37" height="37" alt="">LatchScribe</a>
 <nav id="nav"><a href="/benchmark/">Benchmark</a><a href="/notes/">Field notes</a><a href="#uses">Who it helps</a><a href="#connect">For agents</a><a href="#contribute">Contribute</a><a href="/pilot/">For teams</a></nav>
-<a class="gh" href="https://github.com/lestercrafton/latchscribe">GitHub <svg><use href="#ext"/></svg></a>
+<a class="gh" href="https://github.com/lestercrafton/latchscribe" aria-label="Star LatchScribe on GitHub"><svg aria-hidden="true"><use href="#star"/></svg> <span>Star on </span>GitHub</a>
 <button class="mobile" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 <main id="main">
 <section class="wrap hero">
 <div>
-<div class="eyebrow"><i></i> Open source · Agent tools</div>
+<div class="eyebrow"><i></i> Open source · MIT · MCP server</div>
 <h1>Let agents draft.<br><em>You decide</em><br>what goes out.</h1>
-<p class="lead">LatchScribe lets AI agents save local drafts, retry a failed request without creating a duplicate, and leave a record you can replay. Only you can take the message from draft to sent.</p>
-<div class="actions"><a class="btn" href="/demo/"><svg><use href="#play"/></svg> Try the demo</a><a href="#connect" class="textlink">Connect via MCP <svg><use href="#arr"/></svg></a></div>
+<p class="lead">LatchScribe lets an AI agent save local drafts without sending mail. If a reply gets lost, the agent can retry the same request without creating a duplicate.</p>
+<div class="actions"><a class="btn" href="/demo/late-retry/"><svg aria-hidden="true"><use href="#play"/></svg> Take the retry challenge</a><a href="#connect" class="textlink">Connect via MCP <svg><use href="#arr"/></svg></a></div>
+<p class="teaser">What if you delete the draft before the retry? Take a guess in your browser. No sign-in or setup.</p>
 </div>
 <aside class="ticket" aria-label="Interactive example of a lost reply">
 <div class="head strip"><span class="tag"><span class="pulse"></span> Example run</span><span class="mono">LS / 001</span></div>
@@ -103,6 +105,7 @@
 <p>Add this URL to a client that supports remote Model Context Protocol tools over Streamable HTTP. No account or API key is required.</p>
 <div class="address"><code id="endpoint">https://latchscribe.com/mcp</code><button class="copy" data-copy="endpoint" aria-label="Copy MCP URL"><svg><use href="#copy"/></svg> Copy</button></div>
 <p>Ask your agent to call <code>get_started</code>, compare two examples with <code>inspect_trace</code>, or check a role with <code>simulate_decision</code>. To test the power examples, try <code>plan_compute_demo</code> and <code>replay_dispatch_demo</code>.</p>
+<div class="links"><a href="https://glama.ai/mcp/connectors/com.latchscribe/latchscribe">Check MCP status on Glama ↗</a><a href="https://glama.ai/mcp/servers/lestercrafton/latchscribe">Server listing ↗</a></div>
 <div class="links"><a href="/llms.txt">Agent guide ↗</a><a href="/server.json">Manifest ↗</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/MCP.md">Setup ↗</a><a href="https://github.com/lestercrafton/latchscribe/tree/main/antigravity/latchscribe">Antigravity ↗</a><a href="https://github.com/lestercrafton/latchscribe/blob/main/GEMINI-EXTENSION.md">Gemini CLI ↗</a></div>
 </div>
 <form id="simulate">
@@ -124,7 +127,16 @@
 <p><a href="/pilot/">Plan a private evaluation for your team ↗</a></p><div class="actions"><a class="btn" href="https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">Find a first issue <svg><use href="#ext"/></svg></a><a class="textlink" href="https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml">Ask for a task ↗</a><a class="textlink" href="https://github.com/lestercrafton/latchscribe/blob/main/CONTRIBUTING.md">Contribution guide ↗</a><a class="textlink" href="https://github.com/lestercrafton/latchscribe/discussions">Join the discussion ↗</a></div>
 <details><summary>Can I help without writing code?</summary><p>Yes. Try one example in the <a href="/demo/">trace inspector</a>. <a href="https://github.com/lestercrafton/latchscribe/discussions/4">Tell us what you expected</a> and where the explanation became unclear. Use fictional data. If another contributor has started a fix, an independent test on their thread helps too.</p></details>
 <details><summary>Can I test a compute booking?</summary><p>Open the <a href="/booking/">compute retry lab</a> or try the <a href="https://github.com/lestercrafton/latchscribe/tree/main/examples">offline Python example</a>. Two simulated services return the same receipt. A separate check catches one bringing a cancelled booking back to life. No live marketplace is connected.</p></details>
-<details><summary>Can I test the two community retry cases?</summary><p>Ask an agent to call <code>inspect_trace</code> with <code>changed-content</code> or <code>late-retry</code> as the scenario. Download the <a href="/examples/changed-content.json" download>changed-content trace</a> and the <a href="/examples/late-retry.json" download>retry after deletion</a>. Select <strong>Open trace</strong> in the <a href="/demo/">trace inspector</a>. In the first example, the same key carries different text and the request is denied. In the second, the receipt points to an earlier creation, but the final read shows the draft is gone. Both traces contain only synthetic events.</p></details>
+<details><summary>Can I test the two community retry cases?</summary><p>Try a <a href="/demo/late-retry/">retry after deletion</a> or <a href="/demo/changed-content/">a retry with changed text</a> in your browser. In an MCP client, call <code>inspect_trace</code> with <code>late-retry</code> or <code>changed-content</code> as the scenario. For an offline check, download the synthetic <a href="/examples/late-retry.json" download>deletion trace</a> or <a href="/examples/changed-content.json" download>changed-text trace</a> and select <strong>Open trace</strong> in the <a href="/demo/">trace inspector</a>.</p></details>
+<details id="blood-tools"><summary>Building your own agent tools in Blood?</summary>
+<p>These five independent experiments each have a local quick start. LatchScribe runs without them.</p>
+<ul>
+<li><a href="https://github.com/lestercrafton/blood-cassette#quickstart">blood-cassette</a> · Replay a tool call with injected faults</li>
+<li><a href="https://github.com/lestercrafton/blood-meter#quickstart--verification">blood-meter</a> · Set a token budget and test retry limits</li>
+<li><a href="https://github.com/lestercrafton/blood-mcp-http#quickstart">blood-mcp-http</a> · Test MCP over Streamable HTTP on loopback</li>
+<li><a href="https://github.com/lestercrafton/blood-scrub#quickstart">blood-scrub</a> · Try redacting secrets from synthetic tool inputs</li>
+<li><a href="https://github.com/lestercrafton/blood-preflight#quickstart">blood-preflight</a> · Check source compatibility before upgrading Blood</li>
+</ul></details>
 <details><summary>What are the limits of this release?</summary><p>This experimental runtime governs the tools you route through it. It cannot restrict a model’s other connections or isolate hostile code. The host, the operator and their files must be trusted. Offline replay checks decision consistency against a recorded sequence. It cannot reconstruct a conversation, verify who approved a change, or guarantee that a remote service succeeded. A seed only reproduces the simulated ordering in the local drill.</p></details>
 <details><summary>What stays private?</summary><p>The local desk stores drafts in your database. A connected MCP client and its model provider may see tool inputs and results. Exported traces omit draft text and substitute labels for keys, but still reveal activity patterns. The browser inspector reads files locally. The hosted MCP accepts predefined choices only. Hosting providers may process request metadata. Use <a href="https://github.com/lestercrafton/latchscribe/security/advisories/new">private reporting</a> for security concerns.</p></details>
 </section></main>
