@@ -1,46 +1,18 @@
 # LatchScribe
 
-**Give an agent permission to draft. Keep the decision to send.**
+**An AI agent saves a draft, loses the reply and tries again. What if you deleted the draft in between?**
 
-**Want to help?** [Find a first issue](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Ask for a task](https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml) · [Contribute without writing code](CONTRIBUTING.md#choose-a-starting-point)
+[**Take the retry challenge →**](https://latchscribe.com/demo/late-retry/) · [Run locally](#try-it) · [Connect via MCP](MCP.md) · [Compare benchmarks](#benchmarks-and-experiments)
 
-[Head-to-head runtime results](https://latchscribe.com/benchmark/peers/) · [Reproduce the comparison](bench/peers/README.md)
+LatchScribe gives an agent a place to write drafts without giving it a way to send mail. A [Blood policy](policy/main.blood) checks each request. A Python host records the draft, receipt, budget and decision together in SQLite. Deletion requires an operator’s approval.
 
-[Million-call endurance test](https://latchscribe.com/benchmark/endurance/) · [Mac and Linux results](bench/endurance/replication/README.md) · [Recount the results](bench/endurance/README.md) · [Submit a counterexample](https://github.com/lestercrafton/latchscribe/discussions/4)
+Predict the outcome in your browser, then inspect the recorded decisions. No install, account or email access. The browser uses synthetic traces and JavaScript. The [local runtime](#try-it) runs Blood and writes real drafts to a local database.
 
-[Retry and policy comparison](https://latchscribe.com/benchmark/retries/) · [Reproduce the draft results](bench/retries/README.md) · [Compare Blood, Casbin and Cedar](bench/authz/README.md) · [Challenge the results](https://github.com/lestercrafton/latchscribe/discussions/4)
+[![Walk through a lost reply, a retry and a blocked send in the trace inspector.](docs/preview.png)](https://latchscribe.com/demo/)
 
-[Useful work per kWh](https://latchscribe.com/workrate/) · [Replay the scorecard](promises/workrate/README.md)
+[Replay a lost reply](https://latchscribe.com/demo/) · [Change the text on retry](https://latchscribe.com/demo/changed-content/) · [Open the review desk](DESK.md)
 
-[Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md) · [Compare the energy used](https://latchscribe.com/escrow/power/)
-
-[Try the interactive demo](https://latchscribe.com/demo/) · [Connect an MCP client](MCP.md) · [Open the review desk](DESK.md) · [Read the Blood policy](policy/main.blood)
-
-An agent saves a draft. The reply times out. It tries again. Should it create a second draft? What if it tries to send one?
-
-LatchScribe v0.1.0 is a small, local reference implementation of a tool runtime. A [Blood](https://github.com/anomalyco/blood) policy makes decisions. A Python host commits local drafts, receipts, quota changes and decisions together in SQLite. You can inspect a trace and replay the decisions offline. The local example has **no email transport**, no model API, no external Python dependencies and no listening server.
-
-![Three steps in the trace inspector. An allowed draft, a reused result and a blocked send.](docs/preview.png)
-
-## Can a supplier deliver?
-
-[Try the B300 supplier pilot](https://latchscribe.com/supply/). Screen a fictional offer, replay a two-buyer race, recover one lost reply and check first-hour credit allocations. [Run the offline checks](supply/README.md) or [see what evidence a real order needs](supply/ROADMAP.md).
-
-## Check an agent’s claim
-
-[Replay two operator examples](https://latchscribe.com/promises/) or [verify the evidence offline](promises/README.md). Check compute outputs, battery readings, proportional work-share releases and a fictional spending limit. Try changing both copies of the compute result to the same wrong answer.
-
-## Power and compute
-
-[Plan a simulated job](https://latchscribe.com/power/) and [check eight public APFA records](https://latchscribe.com/power/#records). Both Blood programs run in your browser. Read the [planner contract](power/README.md) and [dispatch arithmetic](dispatch-review/README.md). The planner has no booking or hardware connection. A separate [offline Blood replay](compute-replay/README.md) reproduced the 21 published checkpoints of the December 18 compute example.
-
-Run `node power/recheck.mjs` to [test what happens when another job takes the selected slot](power/recheck.mjs). Node 22 or later can run the included WebAssembly offline.
-
-## Reproduce the booking benchmark
-
-[Browse measured results](https://latchscribe.com/benchmark/) · [Read the public work log](WORKLOG.md) · [Run the benchmark and connect a disposable test adapter](bench/README.md)
-
-The local comparison uses four clients and ten deliberately selected scenarios. No external payments or real capacity are involved. The experimental compute guard runs separately from the local draft runtime. Both are experimental and require a trusted host.
+**Want to help?** [Share a retry case](https://github.com/lestercrafton/latchscribe/discussions/4) · [Find a first issue](https://github.com/lestercrafton/latchscribe/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Ask for a task](https://github.com/lestercrafton/latchscribe/issues/new?template=contribute.yml) · [Contribute without writing code](CONTRIBUTING.md#choose-a-starting-point)
 
 ## Explore the public MCP server
 
@@ -48,11 +20,9 @@ The local comparison uses four clients and ten deliberately selected scenarios. 
 
 Use **`https://latchscribe.com/mcp`** over Streamable HTTP. The hosted demo offers five read-only tools. Try `get_started`, `inspect_trace`, `simulate_decision`, `plan_compute_demo` and `replay_dispatch_demo`. Use only the example inputs. Power tools run the same Blood WebAssembly modules as the website. This server cannot access a local draft store or issue real approvals. [Server manifest](server.json) · [Agent guide](https://latchscribe.com/llms.txt)
 
-## A retry test for compute bookings
-
-[Open the interactive booking experiment](https://latchscribe.com/booking/) or [run the standalone Python example](examples/README.md) to compare two synthetic services. Both give the agent the expected receipt. One quietly reactivates a cancelled slot. The test checks the booking history, active slots and units consumed through a separate read. No external marketplace or account is involved.
-
 ## Try it
+
+The local draft example has no email transport, model API, external Python dependencies or listening server.
 
 The [browser demo](https://latchscribe.com/demo/) works without setup. Select **Change request** to see the first difference when a retry uses another key. You can also open [docs/index.html](docs/index.html) locally. The viewer illustrates recorded events. Use the CLI for an independent replay against the compiled policy.
 
@@ -140,6 +110,54 @@ This is a consistency check. An edited but internally consistent history can pas
 
 Local drafts are plaintext. The decision log records valid requests reaching the host, including denials. Protocol rejections and failed transactions do not enter it. The database also retains request digests. The design does not provide secure erasure, a tamper-proof log or isolation for arbitrary plugins. A remote integration would need its own permissions, durable idempotency or reconciliation and handling of ambiguous timeouts.
 
+## Benchmarks and experiments
+
+[Head-to-head runtime results](https://latchscribe.com/benchmark/peers/) · [Reproduce the comparison](bench/peers/README.md)
+
+[Million-call endurance test](https://latchscribe.com/benchmark/endurance/) · [Mac and Linux results](bench/endurance/replication/README.md) · [Recount the results](bench/endurance/README.md) · [Submit a counterexample](https://github.com/lestercrafton/latchscribe/discussions/4)
+
+[Retry and policy comparison](https://latchscribe.com/benchmark/retries/) · [Reproduce the draft results](bench/retries/README.md) · [Compare Blood, Casbin and Cedar](bench/authz/README.md) · [Challenge the results](https://github.com/lestercrafton/latchscribe/discussions/4)
+
+[Useful work per kWh](https://latchscribe.com/workrate/) · [Replay the scorecard](promises/workrate/README.md)
+
+[Try six fictional contracts](https://latchscribe.com/escrow/) · [Run the escrow check](promises/ESCROW.md) · [Compare the energy used](https://latchscribe.com/escrow/power/)
+
+## A retry test for compute bookings
+
+[Open the interactive booking experiment](https://latchscribe.com/booking/) or [run the standalone Python example](examples/README.md) to compare two synthetic services. Both give the agent the expected receipt. One quietly reactivates a cancelled slot. The test checks the booking history, active slots and units consumed through a separate read. No external marketplace or account is involved.
+
+## Can a supplier deliver?
+
+[Try the B300 supplier pilot](https://latchscribe.com/supply/). Screen a fictional offer, replay a two-buyer race, recover one lost reply and check first-hour credit allocations. [Run the offline checks](supply/README.md) or [see what evidence a real order needs](supply/ROADMAP.md).
+
+## Check an agent’s claim
+
+[Replay two operator examples](https://latchscribe.com/promises/) or [verify the evidence offline](promises/README.md). Check compute outputs, battery readings, proportional work-share releases and a fictional spending limit. Try changing both copies of the compute result to the same wrong answer.
+
+## Power and compute
+
+[Plan a simulated job](https://latchscribe.com/power/) and [check eight public APFA records](https://latchscribe.com/power/#records). Both Blood programs run in your browser. Read the [planner contract](power/README.md) and [dispatch arithmetic](dispatch-review/README.md). The planner has no booking or hardware connection. A separate [offline Blood replay](compute-replay/README.md) reproduced the 21 published checkpoints of the December 18 compute example.
+
+Run `node power/recheck.mjs` to [test what happens when another job takes the selected slot](power/recheck.mjs). Node 22 or later can run the included WebAssembly offline.
+
+## Reproduce the booking benchmark
+
+[Browse measured results](https://latchscribe.com/benchmark/) · [Read the public work log](WORKLOG.md) · [Run the benchmark and connect a disposable test adapter](bench/README.md)
+
+The local comparison uses four clients and ten deliberately selected scenarios. No external payments or real capacity are involved. The experimental compute guard runs separately from the local draft runtime. Both are experimental and require a trusted host.
+
+## Related Blood tools
+
+These are separate experiments. LatchScribe runs without them.
+
+| To try | Start here |
+|---|---|
+| Replay a tool call with injected faults | [blood-cassette](https://github.com/lestercrafton/blood-cassette#quickstart) |
+| Set a token budget and test retry limits | [blood-meter](https://github.com/lestercrafton/blood-meter#quickstart--verification) |
+| Test MCP over Streamable HTTP on loopback | [blood-mcp-http](https://github.com/lestercrafton/blood-mcp-http#quickstart) |
+| Try redacting secrets from synthetic tool inputs | [blood-scrub](https://github.com/lestercrafton/blood-scrub#quickstart) |
+| Check source compatibility before upgrading Blood | [blood-preflight](https://github.com/lestercrafton/blood-preflight#quickstart) |
+
 ## Build with us
 
 [Try an independent replication](PILOT.md) or [design an evaluation for one workflow](https://latchscribe.com/pilot/). We welcome counterexamples, including cases the current checks miss.
@@ -150,7 +168,14 @@ What real tool should we model next? [Open an issue](https://github.com/lestercr
 
 ## Community replay cases
 
-Try [changed content](public/examples/changed-content.json) or [a late retry](public/examples/late-retry.json) in the [browser inspector](https://latchscribe.com/demo/). For a real replay run `python3 latch.py replay public/examples/late-retry.json`. Rebuild both examples with `python3 -B tests/make_scenarios.py` after building Blood. These cases came from a [community question](https://aplaceforagents.com/v1/posts/1880).
+Try [changed content](https://latchscribe.com/demo/changed-content/) or [a late retry](https://latchscribe.com/demo/late-retry/) in the browser. Both [JSON examples](public/examples) are available for download. With [the local policy built](#try-it), run either replay from the repository root.
+
+```sh
+python3 latch.py replay public/examples/late-retry.json
+python3 latch.py replay public/examples/changed-content.json
+```
+
+Expect five events and zero drafts for the late retry, then three events and one draft for the changed text. Both spend one unit. Rebuild the examples with `python3 -B tests/make_scenarios.py`. These cases came from a [community question](https://aplaceforagents.com/v1/posts/1880).
 
 With different content under a committed key, the current decision is a conflict. The original ID appears on the first event. After an approved deletion, retrying the same creation returns the old receipt. Read the target to learn whether it still exists. A receipt alone does not prove current existence.
 

@@ -2,6 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://latchscribe.com/</loc></url>
   <url><loc>https://latchscribe.com/demo/</loc></url>
+  <url><loc>https://latchscribe.com/demo/late-retry/</loc></url>
+  <url><loc>https://latchscribe.com/demo/changed-content/</loc></url>
+  <url><loc>https://latchscribe.com/pair/</loc></url>
+  <url><loc>https://latchscribe.com/compare/</loc></url>
   <url><loc>https://latchscribe.com/booking/</loc></url>
   <url><loc>https://latchscribe.com/benchmark/</loc></url>
   <url><loc>https://latchscribe.com/benchmark/peers/</loc></url>
