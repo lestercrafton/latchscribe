@@ -180,3 +180,18 @@ Expect five events and zero drafts for the late retry, then three events and one
 With different content under a committed key, the current decision is a conflict. The original ID appears on the first event. After an approved deletion, retrying the same creation returns the old receipt. Read the target to learn whether it still exists. A receipt alone does not prove current existence.
 
 [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/com.latchscribe%2Flatchscribe/versions/latest) · [First issues](https://github.com/lestercrafton/latchscribe/labels/good%20first%20issue)
+
+## Part of the Blood Agent Guardrail Suite
+
+Use this repository standalone, or run all 8 engines together through **[`blood-gateway`](https://github.com/lestercrafton/blood-gateway)** — a single zero-dependency stdio & Streamable HTTP MCP proxy, CLI, and MCP server (`brew tap lestercrafton/tap && brew install blood-gateway`):
+
+| Stage | Repository | Role |
+|---|---|---|
+| Unified Gateway | [`blood-gateway`](https://github.com/lestercrafton/blood-gateway) | Drop-in MCP proxy, RBAC/SSRF/path gate, SQL/shell guard & FIPS 180-4 ledger |
+| 0. Pre-deploy | [`blood-preflight`](https://github.com/lestercrafton/blood-preflight) | Static traps, capability audit, SARIF & diagnostic compression |
+| 1. Ingress | [`blood-mcp-http`](https://github.com/lestercrafton/blood-mcp-http) | Streamable HTTP MCP transport & strict JSON-RPC validation |
+| 2. Triage | [`blood-route`](https://github.com/lestercrafton/blood-route) | Offline deterministic intent routing (zero model calls) |
+| 3. Payload Guard | [`blood-scrub`](https://github.com/lestercrafton/blood-scrub) | Secrets/PII redaction, Trojan-Source Unicode & OWASP LLM01 firewall |
+| 4. Budget & Loops | [`blood-meter`](https://github.com/lestercrafton/blood-meter) | Micro-USD/token budget ledger & step-cap enforcement |
+| 5. Action & HITL | [`latchscribe`](https://github.com/lestercrafton/latchscribe) | Draft-only staging, human approvals & durable retry/conflict policy |
+| 6. Eval & Replay | [`blood-cassette`](https://github.com/lestercrafton/blood-cassette) | Deterministic cassette replay & 5-class fault injection |
