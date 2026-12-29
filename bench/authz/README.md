@@ -6,6 +6,8 @@ This speed experiment is separate from [testing LatchScribe draft retries](../re
 
 ## Reproduce
 
+> **Note:** The `@export` attributes and `ffi` manifest block were removed from `bench/authz/blood` on the default branch so the repository stays zero-FFI. All Blood unit tests (`blood test`), the historical December 25 measurements in `runs.csv`, and `node bench/authz/recount.mjs` remain intact; restore `ffi: Ffi { symbols: ["evaluate", "evaluate_typed"] }` and `@export` locally if rebuilding the standalone `policy.wasm` benchmark artifact.
+
 Use Blood 0.0.21, Node.js 22 or newer, Clang with wasm32 support and a wasm-ld linker. The measured build used Clang 22 and LLD 23. If they are outside the search path, set BLOOD_CC and BLOOD_WASM_LD to their paths. From this directory, build and verify the two Blood bindings with existing tools.
 
 ```sh

@@ -81,7 +81,6 @@ priv fn rule(action: u32, role: u32, scope: u32, same: bool, maker: bool,
 
 // Equal identities share one symbol. Zero means missing.
 // The catalog fits unsigned 32-bit cents. The host rejects larger values.
-@export("evaluate_typed")
 pub fn evaluate_typed(subject: u32, role: u32, tenant: u32, resource: u32,
                       action: u32, scope: u32, maker: u32, status: u32, amount: u32) -> u32 {
     rule(action, role, scope, tenant != 0 && tenant == resource,
@@ -118,7 +117,6 @@ priv fn decide(r: Request) -> Verdict {
 }
 
 // A single request per call. Zero signals an invalid input or short output buffer.
-@export("evaluate")
 pub fn evaluate(data: [u8], mut dst: [u8]) -> u32 {
     if data.len() > 4096 { return 0 }
     let r = std.json.decode_bytes<Request>(data) ?? return 0

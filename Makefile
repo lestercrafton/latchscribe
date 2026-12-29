@@ -1,4 +1,4 @@
-# Requires an existing Blood 0.0.21 toolchain. These targets never install it.
+# Requires an existing Blood 0.0.25 toolchain. These targets never install it.
 export BLOOD_TOOLCHAIN_AUTO := 0
 export BLOOD_OFFLINE := 1
 export PYTHONDONTWRITEBYTECODE := 1
