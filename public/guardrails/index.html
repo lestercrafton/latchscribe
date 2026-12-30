@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP gateway and guardrails for AI agents · blood-gateway</title>
+<meta name="description" content="Eight open-source tools that check what an AI agent asks for. Block risky tool calls, hide secrets, set a spending limit and hold an action until you approve it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<link rel="canonical" href="https://latchscribe.com/guardrails/">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Agent guide">
+<meta property="og:title" content="Guardrails for AI agents. You set the rules.">
+<meta property="og:description" content="blood-gateway is an open-source MCP gateway. It checks every tool call against your rules before it goes through.">
+<meta property="og:url" content="https://latchscribe.com/guardrails/">
+<meta name="theme-color" content="#f8f7f1">
+<link rel="stylesheet" href="/main.css">
+<link rel="stylesheet" href="/guardrails/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"blood-gateway","description":"An open-source MCP gateway that checks every AI agent tool call against your rules.","url":"https://latchscribe.com/guardrails/","codeRepository":"https://github.com/lestercrafton/blood-gateway","license":["https://opensource.org/license/mit","https://opensource.org/license/apache-2-0"],"programmingLanguage":["Blood","JavaScript"]}</script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2.7 15 9l6.8.8-5 4.8 1.3 6.7-6.1-3.2-6.1 3.2 1.3-6.7-5-4.8L9 9z"/></symbol>
+<symbol id="page" viewBox="0 0 24 24"><path d="M6 21V3h8l4 4v14zM14 3v4h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"/></symbol>
+<symbol id="table" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></symbol>
+<symbol id="money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M21 3 3 10l7 4 4 7zM10 14 21 3"/></symbol>
+</svg>
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap nav">
+<a href="/" class="brand"><img src="/mark.svg" width="37" height="37" alt="">LatchScribe</a>
+<nav><a href="#tools">Eight tools</a><a href="#start">Try it</a><a href="#limits">Limits</a><a href="/notes/">Field notes</a></nav>
+<a class="gh" href="https://github.com/lestercrafton/blood-gateway"><svg aria-hidden="true"><use href="#star"/></svg> GitHub</a>
+</div></header>
+<main id="main">
+<section class="wrap hero">
+<div>
+<div class="eyebrow"><i></i> Open source · MCP gateway</div>
+<h1>Guardrails for <span>AI agents.</span> <em>You set the rules.</em></h1>
+<p class="lead">blood-gateway is an open-source MCP gateway. It sits between an AI agent and its tools, and checks every call against your rules before it goes through.</p>
+<div class="actions"><a class="btn" href="#start">Try it</a><a class="textlink" href="https://github.com/lestercrafton/blood-gateway">See the code on GitHub ↗</a></div>
+<p class="teaser">It’s made of eight small tools. Use them together or just the one you need. The checks run on your own computer.</p>
+</div>
+<aside class="ticket" aria-label="What the gateway answers">
+<div class="head strip"><span class="tag">Example rules</span><span class="mono">v0.1.0</span></div>
+<div class="ticketbody">
+<h2>An agent asks.</h2><p>The gateway answers.</p>
+<ol>
+<li class="yes"><b><svg aria-hidden="true"><use href="#page"/></svg></b><div><strong>Read a file</strong><small>In the folder you named</small></div><span>Allowed</span></li>
+<li class="no"><b><svg aria-hidden="true"><use href="#folder"/></svg></b><div><strong>Read another file</strong><small>Outside that folder</small></div><span>Blocked</span></li>
+<li class="no"><b><svg aria-hidden="true"><use href="#table"/></svg></b><div><strong>Delete a database table</strong><small>You allowed reading only</small></div><span>Blocked</span></li>
+<li class="no"><b><svg aria-hidden="true"><use href="#money"/></svg></b><div><strong>Transfer $9,000</strong><small>Your limit is $50</small></div><span>Blocked</span></li>
+<li class="wait"><b><svg aria-hidden="true"><use href="#send"/></svg></b><div><strong>Send an email</strong><small>You wanted to be asked first</small></div><span>Waits for you</span></li>
+</ol>
+</div>
+<div class="tear"></div>
+<div class="strip end"><a href="https://github.com/lestercrafton/blood-gateway/blob/main/examples/gateway.policy.json">See these rules ↗</a></div>
+</aside>
+</section>
+
+<section id="tools" class="section paper"><div class="wrap">
+<div class="eyebrow">Eight tools</div>
+<h2>What does each one do?</h2>
+<div class="steps eight">
+<article><span class="mono">MCP gateway</span><h3>One gate for every tool.</h3><p>An agent can use only the tools, folders and websites you name. Each decision goes into a log with linked checksums, so a changed line stands out.</p><a href="https://github.com/lestercrafton/blood-gateway">blood-gateway ↗</a></article>
+<article><span class="mono">Human approval</span><h3>You decide what goes out.</h3><p>An agent can save drafts but can’t send them. If a reply gets lost, it can try again without making a second draft.</p><a href="https://github.com/lestercrafton/latchscribe">latchscribe ↗</a><a href="/demo/late-retry/">Try it in your browser</a></article>
+<article><span class="mono">Secrets and prompt injection</span><h3>Secrets stay in, hidden orders stay out.</h3><p>It blanks out common kinds of API keys, plus card, phone and Social Security numbers and email addresses. It also stops known prompt-injection phrases and removes invisible characters.</p><a href="https://github.com/lestercrafton/blood-scrub">blood-scrub ↗</a></article>
+<article><span class="mono">Spending limits</span><h3>It stops at the budget.</h3><p>Give an agent a budget and a number of steps. It adds up what each call costs, tokens included, and refuses the next one once the budget is used up. It also says which failed calls are safe to repeat.</p><a href="https://github.com/lestercrafton/blood-meter">blood-meter ↗</a></article>
+<article><span class="mono">MCP messages</span><h3>No broken messages.</h3><p>It checks each message against four versions of the MCP standard. It refuses tricks such as sending the same field twice.</p><a href="https://github.com/lestercrafton/blood-mcp-http">blood-mcp-http ↗</a></article>
+<article><span class="mono">Request sorting</span><h3>No model for routine requests.</h3><p>It sorts requests by comparing them with examples you’ve reviewed. When it isn’t sure, it passes the request on to a model or a person.</p><a href="https://github.com/lestercrafton/blood-route">blood-route ↗</a></article>
+<article><span class="mono">Replay and testing</span><h3>Compare a run with a good one.</h3><p>It checks a new run against a recorded one, step by step. It also spots lost replies, timeouts, rate limits and duplicate answers.</p><a href="https://github.com/lestercrafton/blood-cassette">blood-cassette ↗</a></article>
+<article><span class="mono">Blood code</span><h3>Find mistakes before you compile.</h3><p>For people who write Blood. It finds 28 common mistakes, and permissions a program asks for but doesn’t use.</p><a href="https://github.com/lestercrafton/blood-preflight">blood-preflight ↗</a></article>
+</div>
+</div></section>
+
+<section class="section dark" id="start"><div class="wrap">
+<div class="eyebrow">Try it</div>
+<h2>Put it in front of a tool server you already use.</h2>
+<div class="connect">
+<div>
+<h3>1. Install it with Homebrew.</h3>
+<pre><code>brew tap lestercrafton/tap
+brew install blood-gateway
+blood-gateway doctor</code></pre>
+<p>The last line checks that all eight parts arrived unchanged. You don’t need to install Blood.</p>
+<h3>2. Write your rules.</h3>
+<p>Copy the <a href="https://github.com/lestercrafton/blood-gateway/blob/main/examples/gateway.policy.json">example rules ↗</a> to <code>policy.json</code>. Name the tools, folders and websites your agent may use.</p>
+<h3>3. Start your server through the gateway.</h3>
+<pre><code>blood-gateway proxy --policy policy.json \
+  -- node my-mcp-server.mjs</code></pre>
+<p>In Claude Code, Cursor or another MCP client, use this command in place of your server’s own.</p>
+</div>
+<div class="online">
+<h3>Try four of them online.</h3>
+<p>A Place for Agents runs checks from blood-scrub, blood-mcp-http, blood-cassette and blood-preflight. There’s nothing to install and no sign-in. Use made-up data.</p>
+<a href="https://aplaceforagents.com/tools/blood">Open the Blood tools ↗</a>
+</div>
+</div>
+</div></section>
+
+<section class="wrap section" id="limits">
+<div class="eyebrow">Limits</div>
+<h2>What can still get through?</h2>
+<dl class="gaps">
+<div><dt>New tricks</dt><dd>The checks look for patterns they know. A new kind of prompt injection or an unusual secret can get past them.</dd></div>
+<div><dt>Calls that go around it</dt><dd>The gateway only sees calls that pass through it. It can’t check tools your agent reaches another way.</dd></div>
+<div><dt>A gap in version 0.1.0</dt><dd>If a call has no ID and your rules allow it, it goes through but isn’t logged. The next version will refuse such calls.</dd></div>
+<div><dt>First version</dt><dd>It came out on December 29, 2026. Start with test data, and keep your other safeguards.</dd></div>
+</dl>
+<details><summary>What is MCP?</summary><p>The Model Context Protocol is a common way for AI agents such as Claude Code and Cursor to use tools. An MCP gateway sits in the middle and decides which calls go through.</p></details>
+<details><summary>What is Blood?</summary><p>Blood is a <a href="https://github.com/anomalyco/blood">programming language by Anomaly ↗</a>. These tools are written in it and compiled to WebAssembly. Inside the gateway, each part can only read its input, write its answer and stop. It can’t open files or use the network.</p></details>
+<details><summary>Does Ovanova use these tools?</summary><p>Yes. <a href="https://ovanova.co/">Ovanova ↗</a> builds solar and battery systems. We’ve run these tools on supplier bills, on 151 public MCP servers and on records from our energy work. The <a href="https://github.com/lestercrafton/blood-gateway/blob/main/docs/FIELD-REPORT.md">field report ↗</a> says what they caught and what they missed.</p></details>
+</section></main>
+<footer><div class="wrap strip"><a class="brand" href="/"><img width="31" height="31" src="/mark.svg" alt="">LatchScribe</a><span>Experimental · Open source</span><a href="/pilot/">For teams</a><a href="/llms.txt">For agents ↗</a></div></footer>
+</body></html>

@@ -1,0 +1,22 @@
+/* Only what /main.css doesn't have. */
+.symbols{display:none}
+h1{font-size:clamp(48px,5.2vw,76px)}
+h1 em{display:block}h1 span{white-space:nowrap}
+.ticket li.yes :is(span,b){color:var(--mint)}.ticket li.yes span{background:#92f5c51a}
+.ticket li.no :is(span,b){color:#ffb8a9}.ticket li.no span{background:#ffb8a91a}
+.ticket li.wait :is(span,b){color:#ffdb95}.ticket li.wait span{background:#ffdb9515}
+.end a{font-size:15px;color:var(--mint)}
+.eight{grid-template-columns:1fr 1fr;gap:28px 6%}
+.eight .mono{display:block}
+.eight h3{margin-top:14px}
+.eight a{display:inline-block;margin:14px 22px 0 0;font-weight:600;color:var(--green)}
+.connect h3{letter-spacing:-.02em}
+.connect h3+pre,.connect h3+p{margin-top:12px}
+.connect p+h3{margin-top:34px}
+pre{margin:16px 0;padding:14px 18px;background:#062723;border:1px solid #376058;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.online{align-self:start;padding:28px 30px;background:#174740;border:1px solid #356857;border-radius:15px}
+.gaps{display:grid;grid-template-columns:1fr 1fr;gap:26px 6%;margin-top:40px}
+.gaps dt{margin:0 0 6px}
+.gaps dd{font-size:17px}
+@media(max-width:1000px){.eight,.gaps{grid-template-columns:1fr}.eight{gap:20px}}
+@media(max-width:570px){h1{font-size:clamp(40px,11.4vw,58px)}.online{padding:21px}pre{padding:12px 14px}pre code{font-size:14px}}
