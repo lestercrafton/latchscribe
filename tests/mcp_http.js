@@ -5,6 +5,8 @@
 const assert = require("node:assert/strict");
 const { createServer } = require("node:http");
 const { once } = require("node:events");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
 
 const MODERN = "2026-07-28";
 const LEGACY = "2025-11-25";
@@ -249,6 +251,25 @@ async function localChecks() {
   console.log("PASS   Local transport boundaries, headers, strict parameters and unavailable operations");
 }
 
+// The site has one address. www sends every page on to the same page there. Written as "/:path*", the rule would skip addresses that end in a slash.
+function oneAddress() {
+  const read = name => readFileSync(join(__dirname, "..", name), "utf8");
+  const { redirects } = JSON.parse(read("vercel.json"));
+  const send = (host, path) => {
+    for (const { source, has, destination } of redirects) {
+      const pattern = new RegExp("^" + source + "$");
+      if (has.every(rule => rule.type === "host" && rule.value === host) && pattern.test(path)) return path.replace(pattern, destination);
+    }
+  };
+  const pages = [...read("public/sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+  assert.ok(pages.length > 0);
+  for (const page of pages) {
+    assert.equal(send("www.latchscribe.com", page.pathname), page.href);
+    assert.equal(send("latchscribe.com", page.pathname), undefined, "The main address must not forward to itself");
+  }
+  console.log("PASS   www sends all " + pages.length + " public pages on to the main address, and the main address stays put");
+}
+
 async function main() {
   if (process.argv[2]) {
     endpoint = new URL(process.argv[2]);
@@ -266,6 +287,7 @@ async function main() {
     await smoke();
     await localChecks();
     await plannerFixtures();
+    oneAddress();
   } finally {
     server.close();
     server.closeAllConnections();

@@ -4,6 +4,14 @@
   "buildCommand": "node site-build.js",
   "outputDirectory": "public",
   "functions": { "api/mcp.js": { "includeFiles": "public/power/*.wasm" } },
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.latchscribe.com" }],
+      "destination": "https://latchscribe.com/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/mcp",
