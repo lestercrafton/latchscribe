@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://latchscribe.com/</loc></url>
+  <url><loc>https://latchscribe.com/guardrails/</loc></url>
   <url><loc>https://latchscribe.com/demo/</loc></url>
   <url><loc>https://latchscribe.com/demo/late-retry/</loc></url>
   <url><loc>https://latchscribe.com/demo/changed-content/</loc></url>
