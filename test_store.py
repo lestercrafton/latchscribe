@@ -37,6 +37,34 @@ class StoreTests(unittest.TestCase):
         self.assertEqual([e["outcome"] for e in status["events"]],
                          ["response_lost", "reused", "blocked"])
 
+    def test_lost_reply_then_deletion_and_late_retry(self):
+        # An agent loses the acknowledgement for a successful create, asks for a
+        # deletion, receives operator approval, then retries the original create.
+        with self.assertRaises(TimeoutError):
+            self.store._apply("writer", "draft.create", "compose-1", "", "Brief",
+                              "Private draft", lose_reply=True)
+        # Deletion is requested and awaits operator approval.
+        delete = self.store.invoke("writer", "draft.delete", "remove-1", "d-001")
+        self.assertEqual(delete["outcome"], "awaiting_approval")
+        # Operator approves; the draft is removed.
+        approved = latch.Store(self.store.path).approve("remove-1", "d-001")
+        self.assertEqual(approved["outcome"], "deleted")
+        # Late retry reports the original ID without restoring the deleted content.
+        retry = self.store.invoke("writer", "draft.create", "compose-1",
+                                  subject="Brief", body="Private draft")
+        self.assertEqual((retry["decision"], retry["target"]), ("deduplicate", "d-001"))
+        # A read reports the draft is missing.
+        read = self.store.invoke("writer", "draft.read", "read-1", target="d-001")
+        self.assertEqual(read["outcome"], "missing")
+        # Budget stays at one and no draft remains.
+        status = self.store.status()
+        self.assertEqual((status["spent"], len(status["drafts"])), (1, 0))
+        # Replay agrees with the zero-draft state.
+        trace = self.store.trace()
+        self.assertEqual(latch.replay(trace),
+                         dict(matched=len(trace["events"]), drafts=0, spent=1,
+                              live_writes=0))
+
     def test_conflict_binds_exact_action_and_text(self):
         target = self.create()["target"]
         for r in (self.create(subject="Another brief"), self.create(body="Changed"),
