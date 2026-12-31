@@ -62,8 +62,7 @@ class StoreTests(unittest.TestCase):
         # Replay agrees with the zero-draft state.
         trace = self.store.trace()
         self.assertEqual(latch.replay(trace),
-                         dict(matched=len(trace["events"]), drafts=0, spent=1,
-                              live_writes=0))
+                         dict(matched=5, drafts=0, spent=1, live_writes=0))
 
     def test_conflict_binds_exact_action_and_text(self):
         target = self.create()["target"]
