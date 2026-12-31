@@ -52,6 +52,8 @@ The first launch initializes a new database with a three-draft limit. For a diff
 python3 latch.py --db /private/directory/drafts.sqlite3 init --limit 20
 ```
 
+See [DESK.md](DESK.md#unit-budgets-desk-25-vs-stdio-3) for a worked example comparing the 25-unit desk default with the 3-unit stdio default.
+
 | Startup role | Tools the client can discover and call |
 |---|---|
 | `researcher` (default) | None |
