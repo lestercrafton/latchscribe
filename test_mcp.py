@@ -88,6 +88,42 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNone(s.receive(notify("tools/call", call("draft_create", **DRAFT)["params"])))
         s.store.invoke.assert_not_called()
 
+    def test_unicode_length_boundaries_use_multi_byte_characters(self):
+        s = start()
+        s.store.invoke.return_value = {"decision": "allow"}
+        multi = "😀"
+        # Subject: exactly 160 multi-byte characters is accepted.
+        ok_subject = multi * 160
+        self.assertFalse(
+            s.receive(call("draft_create", key=DRAFT["key"], subject=ok_subject,
+                           body=DRAFT["body"]))["result"]["isError"])
+        # Subject: one character over the limit is rejected before the store is called.
+        s.store.invoke.reset_mock()
+        bad_subject = multi * 161
+        r = s.receive(call("draft_create", key=DRAFT["key"], subject=bad_subject,
+                           body=DRAFT["body"]))
+        self.assertTrue(r["result"]["isError"])
+        s.store.invoke.assert_not_called()
+        # Body: exactly 20,000 multi-byte characters is accepted.
+        s.store.invoke.return_value = {"decision": "allow"}
+        ok_body = multi * 20000
+        self.assertFalse(
+            s.receive(call("draft_create", key=DRAFT["key"], subject=DRAFT["subject"],
+                           body=ok_body))["result"]["isError"])
+        # Body: one character over the limit is rejected before the store is called.
+        s.store.invoke.reset_mock()
+        bad_body = multi * 20001
+        r = s.receive(call("draft_create", key=DRAFT["key"], subject=DRAFT["subject"],
+                           body=bad_body))
+        self.assertTrue(r["result"]["isError"])
+        s.store.invoke.assert_not_called()
+        # Malformed surrogate input is rejected before the store is called.
+        s.store.invoke.reset_mock()
+        r = s.receive(call("draft_create", key=DRAFT["key"], subject=DRAFT["subject"],
+                           body="a\ud800b"))
+        self.assertTrue(r["result"]["isError"])
+        s.store.invoke.assert_not_called()
+
     def test_mutations_forward_stable_keys_and_handle_pending(self):
         s = start()
         s.store.invoke.side_effect = [{"decision": v} for v in ("allow", "deduplicate", "pending", "deny")]
