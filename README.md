@@ -26,7 +26,7 @@ The local draft example has no email transport, model API, external Python depen
 
 The [browser demo](https://latchscribe.com/demo/) works without setup. Select **Change request** to see the first difference when a retry uses another key. You can also open [docs/index.html](docs/index.html) locally. The viewer illustrates recorded events. Use the CLI for an independent replay against the compiled policy.
 
-To run the real workflow, use a trusted local checkout on macOS or Linux with Blood **0.0.21**, Python **3.10+**, SQLite, Make and a supported native build toolchain already available. Tested on Apple silicon with Python 3.13. No software is installed by these commands. Without Make, run the commands in [Makefile](Makefile) with `BLOOD_OFFLINE=1` and `BLOOD_TOOLCHAIN_AUTO=0`.
+To run the real workflow, use a trusted local checkout on macOS or Linux with Blood **0.0.25**, Python **3.10+**, SQLite, Make and a supported native build toolchain already available. Tested on Apple silicon with Python 3.13. No software is installed by these commands. Without Make, run the commands in [Makefile](Makefile) with `BLOOD_OFFLINE=1` and `BLOOD_TOOLCHAIN_AUTO=0`.
 
 ```sh
 make demo

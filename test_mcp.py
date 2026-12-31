@@ -97,6 +97,9 @@ class ProtocolTests(unittest.TestCase):
         self.assertFalse(
             s.receive(call("draft_create", key=DRAFT["key"], subject=ok_subject,
                            body=DRAFT["body"]))["result"]["isError"])
+        s.store.invoke.assert_called_once_with(
+            "writer", "draft.create", DRAFT["key"], target="",
+            subject=ok_subject, body=DRAFT["body"])
         # Subject: one character over the limit is rejected before the store is called.
         s.store.invoke.reset_mock()
         bad_subject = multi * 161
@@ -110,6 +113,9 @@ class ProtocolTests(unittest.TestCase):
         self.assertFalse(
             s.receive(call("draft_create", key=DRAFT["key"], subject=DRAFT["subject"],
                            body=ok_body))["result"]["isError"])
+        s.store.invoke.assert_called_once_with(
+            "writer", "draft.create", DRAFT["key"], target="",
+            subject=DRAFT["subject"], body=ok_body)
         # Body: one character over the limit is rejected before the store is called.
         s.store.invoke.reset_mock()
         bad_body = multi * 20001

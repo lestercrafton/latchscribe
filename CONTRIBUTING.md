@@ -35,7 +35,7 @@ The public MCP endpoint at `https://latchscribe.com/mcp` uses synthetic fixtures
 
 ## Run the full loop
 
-Use a trusted checkout with Python 3.10+, SQLite, Make, a native compiler supported by Blood and [Blood v0.0.21](https://github.com/anomalyco/blood/releases/tag/v0.0.21) already installed. The [policy manifest](policy/package.blood) pins that version. These settings keep Blood from downloading a toolchain.
+Use a trusted checkout with Python 3.10+, SQLite, Make, a native compiler supported by Blood and [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) already installed. The [policy manifest](policy/package.blood) pins that version. These settings keep Blood from downloading a toolchain.
 
 ```sh
 export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
